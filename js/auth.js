@@ -45,6 +45,7 @@ const PERMISSOES = {
   aniversariantes: ["admin", "rh"],
   pops: ["admin", "educacao_permanente"],
   educacao: ["admin", "educacao_permanente"],
+  cursos: ["admin"],
   qualidade: ["admin", "qualidade"],
   notificacoes: ["admin", "qualidade", "direcao"],
   documentos: ["admin", "direcao"],

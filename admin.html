@@ -314,6 +314,107 @@
       <div id="listaNotif" style="margin-top:12px;">Carregando…</div>
     </div>
 
+
+    <!-- ÁREA: Cursos e Certificados -->
+    <div id="areaCursos" class="admin-section area-detalhe" style="display:none;">
+      <a href="#" class="voltar-menu" onclick="mostrarMenu(); return false;">← Voltar ao painel</a>
+
+      <div id="blocoCurso">
+        <h3 id="cursoFormTitulo">🎓 Cursos e Certificados</h3>
+        <p style="color:var(--ink-soft);font-size:13.5px;">Cadastre o curso, divulgue o link de inscrição, confirme a presença no dia e emita os certificados. A pessoa baixa o certificado sozinha, informando o CPF.</p>
+
+        <label>Nome do curso</label>
+        <input type="text" id="cursoTitulo" placeholder="Ex.: Capacitação em Punção Intraóssea">
+        <label>Descrição (opcional)</label>
+        <textarea id="cursoDescricao" rows="2" placeholder="Em poucas linhas, do que se trata"></textarea>
+
+        <div class="aniv-data-row" style="grid-template-columns:1fr 1fr 1fr;">
+          <div><label>Data de início</label><input type="date" id="cursoDataInicio"></div>
+          <div><label>Data de término (opcional)</label><input type="date" id="cursoDataFim"></div>
+          <div><label>Carga horária</label><input type="text" id="cursoCarga" placeholder="Ex.: 4 horas"></div>
+        </div>
+        <div class="aniv-data-row" style="grid-template-columns:1fr 1fr 1fr;">
+          <div><label>Horário (opcional)</label><input type="text" id="cursoHorario" placeholder="Ex.: 14h às 18h"></div>
+          <div><label>Local (opcional)</label><input type="text" id="cursoLocal" placeholder="Ex.: Auditório da UPED"></div>
+          <div><label>Vagas (0 = ilimitado)</label><input type="number" id="cursoVagas" min="0" value="0"></div>
+        </div>
+        <label>Instrutor / facilitador (opcional)</label>
+        <input type="text" id="cursoInstrutor" placeholder="Ex.: Enf. Maria Santos">
+
+        <div class="curso-switches">
+          <label class="switch-linha"><input type="checkbox" id="cursoInscricoes"> <span>Inscrições abertas</span></label>
+          <label class="switch-linha"><input type="checkbox" id="cursoCheckin"> <span>Check-in liberado (marque no dia do curso)</span></label>
+        </div>
+
+        <h3 style="margin-top:26px;">Assinatura 1 — facilitador</h3>
+        <p style="color:var(--ink-soft);font-size:13.5px;">A imagem é reduzida aqui no navegador antes de ser salva. Use PNG recortado, só a assinatura.</p>
+        <div class="assinatura-row">
+          <div>
+            <label>Arquivo da assinatura (PNG com fundo transparente)</label>
+            <input type="file" id="cursoAssArq1" accept="image/png,image/jpeg,image/webp" onchange="lerAssinatura(this, 1)">
+            <label>Nome</label>
+            <input type="text" id="cursoAssNome1" placeholder="Ex.: Dr. Rodrigo Mota">
+            <label>Cargo</label>
+            <input type="text" id="cursoAssCargo1" placeholder="Ex.: Médico Intensivista e Pediatra – Facilitador">
+            <label>Registro ou matrícula (opcional)</label>
+            <input type="text" id="cursoAssReg1" placeholder="Ex.: CREMEB 20408 · CREMEPE 17518">
+          </div>
+          <div class="assinatura-previa">
+            <span class="doc-meta">Pré-visualização</span>
+            <img id="cursoAssPrev1" alt="" style="display:none;">
+            <p id="cursoAssVazia1" class="doc-meta">Nenhuma assinatura enviada.</p>
+            <button type="button" class="btn-toggle excluir" id="btnRemoverAss1" style="display:none;" onclick="removerAssinatura(1)">Remover</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:26px;">Assinatura 2 — direção (opcional)</h3>
+        <p style="color:var(--ink-soft);font-size:13.5px;">Se ficar em branco, o certificado sai com uma assinatura só, centralizada.</p>
+        <div class="assinatura-row">
+          <div>
+            <label>Arquivo da assinatura (PNG com fundo transparente)</label>
+            <input type="file" id="cursoAssArq2" accept="image/png,image/jpeg,image/webp" onchange="lerAssinatura(this, 2)">
+            <label>Nome</label>
+            <input type="text" id="cursoAssNome2" placeholder="Ex.: Rafaela Alves Brandi Moreira">
+            <label>Cargo</label>
+            <input type="text" id="cursoAssCargo2" placeholder="Ex.: Diretora Administrativa">
+            <label>Registro ou matrícula (opcional)</label>
+            <input type="text" id="cursoAssReg2" placeholder="Ex.: Unidade Pediátrica – UPED · Mat. 45134">
+          </div>
+          <div class="assinatura-previa">
+            <span class="doc-meta">Pré-visualização</span>
+            <img id="cursoAssPrev2" alt="" style="display:none;">
+            <p id="cursoAssVazia2" class="doc-meta">Nenhuma assinatura enviada.</p>
+            <button type="button" class="btn-toggle excluir" id="btnRemoverAss2" style="display:none;" onclick="removerAssinatura(2)">Remover</button>
+          </div>
+        </div>
+
+        <label>Texto do certificado (opcional)</label>
+        <textarea id="cursoTextoCert" rows="3" placeholder="Deixe em branco para usar o texto padrão. Dá para usar {curso}, {carga}, {data} e {facilitador}, e deixar um trecho em negrito escrevendo **assim**."></textarea>
+
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button id="btnSalvarCurso" onclick="salvarCurso()">Cadastrar curso</button>
+          <button id="btnCancelarCurso" onclick="limparFormCurso()" style="display:none;background:#8a93a8;">Cancelar edição</button>
+        </div>
+        <p id="msgCurso" class="admin-msg"></p>
+
+        <h3 style="margin-top:28px;">Cursos cadastrados</h3>
+        <div id="listaCursos" style="margin-top:10px;">Carregando…</div>
+      </div>
+
+      <div id="blocoInscritos" style="display:none;">
+        <a href="#" class="voltar-menu" onclick="voltarParaCursos(); return false;">← Voltar para os cursos</a>
+        <h3 id="inscritosTitulo">Inscritos</h3>
+        <p id="inscritosResumo" class="doc-meta"></p>
+        <input type="search" id="buscaInscrito" placeholder="Buscar por nome" oninput="renderizarInscritos()">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button onclick="emitirTodos()">Emitir certificado de todos os presentes</button>
+          <button onclick="carregarInscritos()" style="background:#8a93a8;">Atualizar lista</button>
+        </div>
+        <p id="msgInscritos" class="admin-msg"></p>
+        <div id="listaInscritos" style="margin-top:12px;">Carregando…</div>
+      </div>
+    </div>
+
   </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
@@ -321,6 +422,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/cert.js"></script>
 <script>
   const DIAS = [
     { key: 'segunda', label: 'Segunda' }, { key: 'terca', label: 'Terça' },
@@ -341,6 +443,7 @@
     { area: 'qualidade', id: 'alertas', icone: '🛡️', titulo: 'Alertas de Segurança', elId: 'areaAlertas', onAbrir: () => carregarListaAlertas() },
     { area: 'qualidade', id: 'indicadores', icone: '📈', titulo: 'Indicadores de Qualidade', elId: 'areaInd', onAbrir: () => carregarListaInd() },
     { area: 'notificacoes', icone: '📨', titulo: 'Notificações Recebidas', elId: 'areaNotif', onAbrir: () => carregarListaNotif() },
+    { area: 'cursos', icone: '📜', titulo: 'Cursos e Certificados', elId: 'areaCursos', onAbrir: () => { voltarParaCursos(); carregarListaCursos(); } },
   ];
 
   let usuario = null;
@@ -1399,6 +1502,409 @@
     db.collection('notificacoes').doc(id).delete()
       .then(carregarListaNotif)
       .catch(e => alert('Erro ao excluir: ' + e.message));
+  }
+
+  // ---- Cursos e Certificados ----
+  let cursosCache = {};
+  let cursoEditandoId = null;
+  const assinaturas = { 1: '', 2: '' };
+  let cursoAbertoId = null;
+  let inscritosLista = [];
+
+  function dataBr(iso) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reverse().join('/') : '';
+  }
+
+  // Reduz a imagem no navegador: o Firestore guarda no máximo 1 MB por documento.
+  function lerAssinatura(input, n) {
+    const msg = document.getElementById('msgCurso');
+    const arq = input.files && input.files[0];
+    if (!arq) return;
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const tentar = largura => {
+          const escala = Math.min(1, largura / img.width);
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * escala);
+          c.height = Math.round(img.height * escala);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          return c.toDataURL('image/png');
+        };
+        let dataUrl = tentar(600);
+        if (dataUrl.length > 700000) dataUrl = tentar(380);
+        if (dataUrl.length > 700000) {
+          msg.textContent = 'A imagem da assinatura ficou grande demais. Use um PNG recortado só na assinatura, sem foto de fundo.';
+          msg.className = 'admin-msg err';
+          input.value = '';
+          return;
+        }
+        assinaturas[n] = dataUrl;
+        mostrarAssinatura(n);
+        msg.textContent = 'Assinatura carregada. Ela só é salva quando você clicar em cadastrar ou salvar o curso.';
+        msg.className = 'admin-msg ok';
+      };
+      img.onerror = () => {
+        msg.textContent = 'Não consegui ler essa imagem. Tente um arquivo PNG ou JPG.';
+        msg.className = 'admin-msg err';
+      };
+      img.src = leitor.result;
+    };
+    leitor.readAsDataURL(arq);
+  }
+
+  function mostrarAssinatura(n) {
+    const img = document.getElementById('cursoAssPrev' + n);
+    const vazio = document.getElementById('cursoAssVazia' + n);
+    const btn = document.getElementById('btnRemoverAss' + n);
+    if (assinaturas[n]) {
+      img.src = assinaturas[n];
+      img.style.display = 'block';
+      vazio.style.display = 'none';
+      btn.style.display = 'inline-block';
+    } else {
+      img.removeAttribute('src');
+      img.style.display = 'none';
+      vazio.style.display = 'block';
+      btn.style.display = 'none';
+    }
+  }
+
+  function removerAssinatura(n) {
+    assinaturas[n] = '';
+    document.getElementById('cursoAssArq' + n).value = '';
+    mostrarAssinatura(n);
+  }
+
+  function limparFormCurso() {
+    ['cursoTitulo','cursoDescricao','cursoDataInicio','cursoDataFim','cursoCarga','cursoHorario',
+     'cursoLocal','cursoInstrutor','cursoTextoCert',
+     'cursoAssArq1','cursoAssNome1','cursoAssCargo1','cursoAssReg1',
+     'cursoAssArq2','cursoAssNome2','cursoAssCargo2','cursoAssReg2'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('cursoVagas').value = '0';
+    document.getElementById('cursoInscricoes').checked = false;
+    document.getElementById('cursoCheckin').checked = false;
+    assinaturas[1] = ''; assinaturas[2] = '';
+    mostrarAssinatura(1); mostrarAssinatura(2);
+    cursoEditandoId = null;
+    document.getElementById('btnSalvarCurso').textContent = 'Cadastrar curso';
+    document.getElementById('btnCancelarCurso').style.display = 'none';
+    document.getElementById('cursoFormTitulo').textContent = '🎓 Cursos e Certificados';
+  }
+
+  async function salvarCurso() {
+    const msg = document.getElementById('msgCurso');
+    const erro = t => { msg.textContent = t; msg.className = 'admin-msg err'; };
+    const v = id => document.getElementById(id).value.trim();
+    const titulo = v('cursoTitulo');
+    const dataInicio = v('cursoDataInicio');
+    if (!titulo) return erro('Preencha o nome do curso.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dataInicio)) return erro('Escolha a data de início.');
+    const dataFim = v('cursoDataFim');
+    if (dataFim && dataFim < dataInicio) return erro('A data de término não pode ser anterior à de início.');
+    const dados = {
+      titulo,
+      descricao: v('cursoDescricao'),
+      dataInicio, dataFim,
+      cargaHoraria: v('cursoCarga'),
+      horario: v('cursoHorario'),
+      local: v('cursoLocal'),
+      instrutor: v('cursoInstrutor'),
+      vagas: parseInt(document.getElementById('cursoVagas').value, 10) || 0,
+      inscricoesAbertas: document.getElementById('cursoInscricoes').checked,
+      checkinAberto: document.getElementById('cursoCheckin').checked,
+      assinatura1: { img: assinaturas[1], nome: v('cursoAssNome1'), cargo: v('cursoAssCargo1'), registro: v('cursoAssReg1') },
+      assinatura2: { img: assinaturas[2], nome: v('cursoAssNome2'), cargo: v('cursoAssCargo2'), registro: v('cursoAssReg2') },
+      textoCertificado: v('cursoTextoCert'),
+      atualizadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+      atualizadoPor: usuario.nome || usuario.email,
+    };
+    try {
+      if (cursoEditandoId) {
+        await db.collection('cursos').doc(cursoEditandoId).update(dados);
+        msg.textContent = 'Curso atualizado!';
+      } else {
+        await db.collection('cursos').add({ ...dados, ativo: true });
+        msg.textContent = 'Curso cadastrado! Use o botão "Copiar link de inscrição" para divulgar.';
+      }
+      msg.className = 'admin-msg ok';
+      limparFormCurso();
+      carregarListaCursos();
+    } catch (e) {
+      erro('Erro ao salvar: ' + e.message);
+    }
+  }
+
+  function editarCurso(id) {
+    const c = cursosCache[id];
+    if (!c) return;
+    cursoEditandoId = id;
+    const set = (el, val) => document.getElementById(el).value = val ?? '';
+    set('cursoTitulo', c.titulo); set('cursoDescricao', c.descricao);
+    set('cursoDataInicio', c.dataInicio); set('cursoDataFim', c.dataFim);
+    set('cursoCarga', c.cargaHoraria); set('cursoHorario', c.horario);
+    set('cursoLocal', c.local); set('cursoInstrutor', c.instrutor);
+    set('cursoVagas', c.vagas ?? 0);
+    [1, 2].forEach(n => {
+      const a = c['assinatura' + n] || {};
+      set('cursoAssNome' + n, a.nome); set('cursoAssCargo' + n, a.cargo); set('cursoAssReg' + n, a.registro);
+      assinaturas[n] = a.img || '';
+      mostrarAssinatura(n);
+    });
+    set('cursoTextoCert', c.textoCertificado);
+    document.getElementById('cursoInscricoes').checked = c.inscricoesAbertas === true;
+    document.getElementById('cursoCheckin').checked = c.checkinAberto === true;
+    document.getElementById('btnSalvarCurso').textContent = 'Salvar alterações';
+    document.getElementById('btnCancelarCurso').style.display = 'inline-block';
+    document.getElementById('cursoFormTitulo').textContent = '✏️ Editando curso';
+    document.getElementById('msgCurso').textContent = '';
+    document.getElementById('areaCursos').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function excluirCurso(id) {
+    excluirItem('cursos', id, cursosCache[id]?.titulo || '', () => {
+      if (cursoEditandoId === id) limparFormCurso();
+      carregarListaCursos();
+    });
+  }
+
+  function linkInscricao(id) {
+    return location.href.replace(/admin\.html.*$/, '') + 'curso.html?id=' + encodeURIComponent(id);
+  }
+
+  function copiarLink(id) {
+    const url = linkInscricao(id);
+    const msg = document.getElementById('msgCurso');
+    const ok = () => { msg.textContent = 'Link copiado: ' + url; msg.className = 'admin-msg ok'; };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(ok).catch(() => prompt('Copie o link de inscrição:', url));
+    } else {
+      prompt('Copie o link de inscrição:', url);
+    }
+  }
+
+  async function carregarListaCursos() {
+    const el = document.getElementById('listaCursos');
+    try {
+      const snap = await db.collection('cursos').get();
+      cursosCache = {};
+      const itens = snap.docs.map(doc => {
+        const d = doc.data();
+        cursosCache[doc.id] = d;
+        return { id: doc.id, ...d };
+      }).sort((a, b) => (b.dataInicio || '').localeCompare(a.dataInicio || ''));
+      if (itens.length === 0) { el.innerHTML = '<p class="doc-meta">Nenhum curso cadastrado ainda.</p>'; return; }
+      el.innerHTML = itens.map(d => `
+        <div class="destaque-admin-row">
+          <div>
+            <p class="doc-title" style="margin:0;">${esc(d.titulo)}</p>
+            <p class="doc-meta" style="margin:0;">
+              ${dataBr(d.dataInicio)}${d.dataFim ? ' a ' + dataBr(d.dataFim) : ''}${d.cargaHoraria ? ' · ' + esc(d.cargaHoraria) : ''} ·
+              <span class="status-pill ${d.inscricoesAbertas ? 'status-visivel' : 'status-oculto'}">${d.inscricoesAbertas ? 'Inscrições abertas' : 'Inscrições fechadas'}</span>
+              ${d.checkinAberto ? '<span class="status-pill notif-pill-analise">Check-in liberado</span>' : ''}
+              ${d.assinatura1 && d.assinatura1.img ? '' : '<span class="status-pill status-oculto">Sem assinatura</span>'}
+            </p>
+          </div>
+          <div class="row-actions">
+            <button class="btn-toggle editar" onclick="abrirInscritos('${esc(d.id)}')">Inscritos</button>
+            <button class="btn-toggle reativar" onclick="copiarLink('${esc(d.id)}')">Copiar link</button>
+            <button class="btn-toggle editar" onclick="editarCurso('${esc(d.id)}')">Editar</button>
+            <button class="btn-toggle excluir" onclick="excluirCurso('${esc(d.id)}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      console.error('Erro ao listar cursos:', e);
+      el.innerHTML = `<p class="doc-meta">Não foi possível carregar a lista (${esc(e.code || e.message)}).</p>`;
+    }
+  }
+
+  // ---- Inscritos e presença ----
+  function voltarParaCursos() {
+    document.getElementById('blocoInscritos').style.display = 'none';
+    document.getElementById('blocoCurso').style.display = 'block';
+    cursoAbertoId = null;
+  }
+
+  function abrirInscritos(id) {
+    cursoAbertoId = id;
+    document.getElementById('blocoCurso').style.display = 'none';
+    document.getElementById('blocoInscritos').style.display = 'block';
+    document.getElementById('inscritosTitulo').textContent = cursosCache[id]?.titulo || 'Inscritos';
+    document.getElementById('buscaInscrito').value = '';
+    document.getElementById('msgInscritos').textContent = '';
+    carregarInscritos();
+  }
+
+  async function carregarInscritos() {
+    const el = document.getElementById('listaInscritos');
+    el.innerHTML = '<p class="doc-meta">Carregando…</p>';
+    try {
+      const [snapIns, snapChk] = await Promise.all([
+        db.collection('inscricoes').where('cursoId', '==', cursoAbertoId).get(),
+        db.collection('checkins').where('cursoId', '==', cursoAbertoId).get(),
+      ]);
+      const porHash = {};
+      snapIns.docs.forEach(doc => {
+        const d = doc.data();
+        porHash[d.cpfHash] = {
+          id: doc.id, nome: d.nome || '', cpfHash: d.cpfHash, email: d.email || '',
+          setor: d.setor || '', cargo: d.cargo || '', inscrito: true,
+          presente: d.presente === true, fezCheckin: false,
+        };
+      });
+      snapChk.docs.forEach(doc => {
+        const d = doc.data();
+        if (porHash[d.cpfHash]) {
+          porHash[d.cpfHash].fezCheckin = true;
+        } else {
+          porHash[d.cpfHash] = {
+            id: null, nome: d.nome || '', cpfHash: d.cpfHash, email: '', setor: '', cargo: '',
+            inscrito: false, presente: false, fezCheckin: true,
+          };
+        }
+      });
+      inscritosLista = Object.values(porHash)
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      renderizarInscritos();
+    } catch (e) {
+      console.error('Erro ao carregar inscritos:', e);
+      el.innerHTML = `<p class="doc-meta">Não foi possível carregar (${esc(e.code || e.message)}).</p>`;
+    }
+  }
+
+  function estaPresente(p) { return p.presente || p.fezCheckin; }
+
+  function renderizarInscritos() {
+    const el = document.getElementById('listaInscritos');
+    const termo = normalizarTxt(document.getElementById('buscaInscrito').value);
+    const presentes = inscritosLista.filter(estaPresente).length;
+    document.getElementById('inscritosResumo').textContent =
+      `${inscritosLista.length} pessoa(s) · ${presentes} com presença confirmada`;
+    if (inscritosLista.length === 0) {
+      el.innerHTML = '<p class="doc-meta">Ninguém inscrito ainda. Divulgue o link de inscrição do curso.</p>';
+      return;
+    }
+    const itens = inscritosLista.filter(p => !termo || normalizarTxt(p.nome).includes(termo));
+    if (itens.length === 0) { el.innerHTML = '<p class="doc-meta">Nenhum nome encontrado.</p>'; return; }
+    el.innerHTML = itens.map(p => {
+      const pres = estaPresente(p);
+      return `
+        <div class="destaque-admin-row ${pres ? '' : 'linha-oculta'}">
+          <div>
+            <p class="doc-title" style="margin:0;">${esc(p.nome)}</p>
+            <p class="doc-meta" style="margin:0;">
+              ${esc([p.setor, p.cargo].filter(Boolean).join(' · ') || 'sem setor informado')}
+              ${p.email ? ' · ' + esc(p.email) : ''}
+              ${p.inscrito ? '' : ' · <b>check-in sem inscrição</b>'}
+              · <span class="status-pill ${pres ? 'status-visivel' : 'status-oculto'}">${pres ? 'Presente' : 'Ausente'}</span>
+              ${p.fezCheckin ? '<span class="status-pill notif-pill-analise">check-in no dia</span>' : ''}
+            </p>
+          </div>
+          <div class="row-actions">
+            ${p.inscrito
+              ? `<button class="btn-toggle ${p.presente ? 'ocultar' : 'reativar'}" onclick="alternarPresenca('${esc(p.id)}', ${p.presente})">${p.presente ? 'Marcar ausente' : 'Marcar presente'}</button>`
+              : ''}
+            ${pres ? `<button class="btn-toggle editar" onclick="emitirUm('${esc(p.cpfHash)}')">Emitir certificado</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function alternarPresenca(idInscricao, presente) {
+    try {
+      await db.collection('inscricoes').doc(idInscricao).update({ presente: !presente });
+      carregarInscritos();
+    } catch (e) {
+      alert('Erro ao atualizar presença: ' + e.message);
+    }
+  }
+
+  // ---- Emissão de certificados ----
+  function dadosCertificado(curso, pessoa) {
+    const codigo = codigoCertificado(cursoAbertoId, pessoa.cpfHash);
+    const dataConclusao = curso.dataFim || curso.dataInicio || '';
+    return {
+      codigo,
+      validacao: {
+        nome: pessoa.nome,
+        cursoId: cursoAbertoId,
+        cursoTitulo: curso.titulo || '',
+        cargaHoraria: curso.cargaHoraria || '',
+        dataConclusao,
+        emitidoEm: firebase.firestore.FieldValue.serverTimestamp(),
+      },
+      item: {
+        codigo,
+        cursoId: cursoAbertoId,
+        cursoTitulo: curso.titulo || '',
+        cargaHoraria: curso.cargaHoraria || '',
+        data: dataConclusao,
+      },
+    };
+  }
+
+  async function gravarCertificados(pessoas) {
+    const curso = cursosCache[cursoAbertoId] || {};
+    const batch = db.batch();
+    pessoas.forEach(p => {
+      const d = dadosCertificado(curso, p);
+      batch.set(db.collection('validacoes').doc(d.codigo), d.validacao);
+      batch.set(db.collection('certificados').doc(p.cpfHash), {
+        nome: p.nome,
+        itens: firebase.firestore.FieldValue.arrayUnion(d.item),
+      }, { merge: true });
+    });
+    await batch.commit();
+  }
+
+  async function emitirUm(cpfHash) {
+    const msg = document.getElementById('msgInscritos');
+    const p = inscritosLista.find(x => x.cpfHash === cpfHash);
+    if (!p) return;
+    const curso = cursosCache[cursoAbertoId] || {};
+    if (!(curso.assinatura1 && curso.assinatura1.img)) {
+      msg.textContent = 'Cadastre a assinatura do curso antes de emitir — o certificado sairia sem ela.';
+      msg.className = 'admin-msg err';
+      return;
+    }
+    try {
+      await gravarCertificados([p]);
+      msg.innerHTML = `Certificado de ${esc(p.nome)} emitido. Código ${esc(codigoCertificado(cursoAbertoId, cpfHash))}.`;
+      msg.className = 'admin-msg ok';
+    } catch (e) {
+      msg.textContent = 'Erro ao emitir: ' + e.message;
+      msg.className = 'admin-msg err';
+    }
+  }
+
+  async function emitirTodos() {
+    const msg = document.getElementById('msgInscritos');
+    const curso = cursosCache[cursoAbertoId] || {};
+    const presentes = inscritosLista.filter(estaPresente);
+    if (presentes.length === 0) {
+      msg.textContent = 'Ninguém com presença confirmada ainda.';
+      msg.className = 'admin-msg err';
+      return;
+    }
+    if (!(curso.assinatura1 && curso.assinatura1.img)) {
+      msg.textContent = 'Cadastre a assinatura do curso antes de emitir — os certificados sairiam sem ela.';
+      msg.className = 'admin-msg err';
+      return;
+    }
+    if (!confirm(`Emitir certificado para ${presentes.length} pessoa(s)? Quem já tem certificado deste curso não recebe outro.`)) return;
+    try {
+      for (let i = 0; i < presentes.length; i += 200) {
+        await gravarCertificados(presentes.slice(i, i + 200));
+      }
+      msg.textContent = `${presentes.length} certificado(s) emitido(s). As pessoas já podem baixar informando o CPF na página de certificados.`;
+      msg.className = 'admin-msg ok';
+    } catch (e) {
+      msg.textContent = 'Erro ao emitir: ' + e.message;
+      msg.className = 'admin-msg err';
+    }
   }
 
   // ---- Alternar ativo/oculto (reaproveitado por destaque, comunicados e POPs) ----

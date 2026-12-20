@@ -92,6 +92,67 @@ service cloud.firestore {
                     && request.resource.data.criadoEm == request.time;
     }
 
+    // ---- Cursos, inscrições e certificados (Educação Permanente) ----
+
+    // Cursos — leitura pública (a página de inscrição não exige login), escrita só admin.
+    match /cursos/{id} {
+      allow read: if true;
+      allow write: if temPapel(["admin"]);
+    }
+
+    // Inscrições — qualquer pessoa se inscreve sem login, desde que as inscrições
+    // daquele curso estejam abertas. Só o admin lê, altera e apaga.
+    // O CPF não é gravado: o que entra é o cpfHash, gerado no navegador.
+    match /inscricoes/{id} {
+      allow read, update, delete: if temPapel(["admin"]);
+      allow create: if request.resource.data.keys().hasOnly(
+                         ["cursoId", "nome", "cpfHash", "email", "telefone", "setor", "cargo", "criadoEm"])
+                    && request.resource.data.keys().hasAll(
+                         ["cursoId", "nome", "cpfHash", "email", "telefone", "setor", "cargo", "criadoEm"])
+                    && request.resource.data.cursoId is string
+                    && exists(/databases/$(database)/documents/cursos/$(request.resource.data.cursoId))
+                    && get(/databases/$(database)/documents/cursos/$(request.resource.data.cursoId)).data.inscricoesAbertas == true
+                    && request.resource.data.nome is string
+                    && request.resource.data.nome.size() >= 3 && request.resource.data.nome.size() <= 120
+                    && request.resource.data.cpfHash is string && request.resource.data.cpfHash.size() == 32
+                    && request.resource.data.email is string && request.resource.data.email.size() <= 150
+                    && request.resource.data.telefone is string && request.resource.data.telefone.size() <= 30
+                    && request.resource.data.setor is string && request.resource.data.setor.size() <= 80
+                    && request.resource.data.cargo is string && request.resource.data.cargo.size() <= 80
+                    && request.resource.data.criadoEm == request.time;
+    }
+
+    // Check-in do dia — liberado enquanto o check-in daquele curso estiver aberto.
+    // Guarda só o nome e o cpfHash; só o admin lê.
+    match /checkins/{id} {
+      allow read: if temPapel(["admin"]);
+      allow delete: if temPapel(["admin"]);
+      allow create, update: if request.resource.data.keys().hasOnly(["cursoId", "nome", "cpfHash", "em"])
+                    && request.resource.data.keys().hasAll(["cursoId", "nome", "cpfHash", "em"])
+                    && request.resource.data.cursoId is string
+                    && exists(/databases/$(database)/documents/cursos/$(request.resource.data.cursoId))
+                    && get(/databases/$(database)/documents/cursos/$(request.resource.data.cursoId)).data.checkinAberto == true
+                    && request.resource.data.nome is string
+                    && request.resource.data.nome.size() >= 3 && request.resource.data.nome.size() <= 120
+                    && request.resource.data.cpfHash is string && request.resource.data.cpfHash.size() == 32
+                    && request.resource.data.em == request.time;
+    }
+
+    // Certificados emitidos. O documento só é encontrado por quem sabe o CPF
+    // (o id vem dele), e a coleção não pode ser listada por ninguém de fora.
+    match /certificados/{id} {
+      allow get: if true;
+      allow list: if temPapel(["admin"]);
+      allow write: if temPapel(["admin"]);
+    }
+
+    // Validação pública pelo código impresso no certificado.
+    match /validacoes/{codigo} {
+      allow get: if true;
+      allow list: if temPapel(["admin"]);
+      allow write: if temPapel(["admin"]);
+    }
+
     // Documentos Institucionais — leitura pública, escrita Direção/admin.
     match /documentos/{id} {
       allow read: if true;

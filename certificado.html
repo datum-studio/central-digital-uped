@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificado — UPED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">UP</div>
+      <div>
+        <h1>Certificado</h1>
+        <p id="sub">Carregando…</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button class="btn-enviar" id="btnBaixar" style="margin-top:0;display:none;" onclick="baixar()">Baixar PDF</button>
+      <a class="header-card" href="certificados.html" style="text-decoration:none;">← Voltar</a>
+    </div>
+  </header>
+
+  <div id="aviso"><p class="doc-meta">Gerando o certificado…</p></div>
+  <iframe id="visor" class="cert-visor" title="Prévia do certificado" style="display:none;"></iframe>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/cert-fontes.js"></script>
+<script src="js/cert-arte.js"></script>
+<script>
+  // Layout em milímetros, A4 paisagem (297 x 210), nas mesmas posições da arte
+  // aprovada nas capacitações da UPED.
+  const AZUL = [56, 66, 181], TINTA = [35, 31, 32], CINZA = [100, 100, 108];
+  const MEIO = 148.5;
+
+  const codigo = (new URLSearchParams(location.search).get('codigo') || '').trim().toUpperCase();
+  let pdfPronto = null, nomeArquivo = 'certificado.pdf';
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function dataExtenso(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return '';
+    const meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    const dia = Number(m[3]);
+    return `${dia === 1 ? '1º' : dia} de ${meses[Number(m[2]) - 1]} de ${m[1]}`;
+  }
+  function avisar(txt) {
+    document.getElementById('aviso').innerHTML = `<p class="doc-meta">${esc(txt)}</p>`;
+  }
+
+  function carregarImg(src) {
+    return new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = err; i.src = src; });
+  }
+
+  function qrPng(texto) {
+    const qr = qrcode(0, 'M'); qr.addData(texto); qr.make();
+    const n = qr.getModuleCount(), cel = 10, m = 2, cv = document.createElement('canvas');
+    cv.width = cv.height = (n + m * 2) * cel;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = '#231f20';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect((c + m) * cel, (r + m) * cel, cel, cel);
+    return cv.toDataURL('image/png');
+  }
+
+  // Texto centralizado com trechos em negrito marcados por **assim**.
+  function blocosDeTexto(doc, texto, maxW, tamanho) {
+    const palavras = [];
+    texto.split('**').forEach((parte, i) => {
+      parte.split(/(\s+)/).forEach(p => { if (p !== '') palavras.push({ t: p, b: i % 2 === 1 }); });
+    });
+    doc.setFontSize(tamanho);
+    const linhas = [];
+    let atual = [], larg = 0;
+    for (const it of palavras) {
+      doc.setFont('Nunito', it.b ? 'bold' : 'normal');
+      const w = doc.getTextWidth(it.t);
+      const branco = /^\s+$/.test(it.t);
+      if (larg + w > maxW && atual.length) {
+        linhas.push(atual); atual = []; larg = 0;
+        if (branco) continue;
+      }
+      if (branco && atual.length === 0) continue;
+      atual.push({ ...it, w });
+      larg += w;
+    }
+    if (atual.length) linhas.push(atual);
+    return linhas;
+  }
+
+  function escreverBloco(doc, linhas, y, lh, tamanho) {
+    doc.setFontSize(tamanho);
+    doc.setTextColor(...TINTA);
+    linhas.forEach((linha, i) => {
+      const total = linha.reduce((s, t) => s + t.w, 0);
+      let x = MEIO - total / 2;
+      linha.forEach(t => {
+        doc.setFont('Nunito', t.b ? 'bold' : 'normal');
+        doc.text(t.t, x, y + i * lh);
+        x += t.w;
+      });
+    });
+    return y + (linhas.length - 1) * lh;
+  }
+
+  async function gerarPDF(d, curso) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+    doc.addFileToVFS('Baloo2-ExtraBold.ttf', FONTES.baloo); doc.addFont('Baloo2-ExtraBold.ttf', 'Baloo', 'bold');
+    doc.addFileToVFS('Nunito-Regular.ttf', FONTES.nunito); doc.addFont('Nunito-Regular.ttf', 'Nunito', 'normal');
+    doc.addFileToVFS('Nunito-Bold.ttf', FONTES.nunitoB); doc.addFont('Nunito-Bold.ttf', 'Nunito', 'bold');
+    doc.setProperties({
+      title: 'Certificado – ' + d.nome,
+      subject: d.cursoTitulo || '',
+      author: 'UPED – Educação Permanente em Saúde',
+      creator: 'Datum Studio',
+    });
+
+    doc.addImage(ARTE_FUNDO, 'PNG', 0, 0, 297, 210, 'fundo', 'FAST');
+
+    // Nome, encolhendo até caber
+    doc.setFont('Baloo', 'bold'); doc.setTextColor(...AZUL);
+    let tam = 32; doc.setFontSize(tam);
+    while (doc.getTextWidth(d.nome) > 225 && tam > 16) { tam -= 1; doc.setFontSize(tam); }
+    doc.text(d.nome, MEIO, 102, { align: 'center' });
+
+    // Corpo: quebra em até 5 linhas, reduzindo a fonte se precisar
+    const padrao = 'participou do curso **{curso}**, promovido pela Direção da Unidade Pediátrica de Juazeiro – UPED, '
+                 + 'por meio da Educação Permanente em Saúde, realizado em **{data}**, com carga horária de **{carga}**{facilitador}.';
+    const facilitador = curso.instrutor ? `, facilitado por ${curso.instrutor}` : '';
+    const corpo = ((curso.textoCertificado || '').trim() || padrao)
+      .replace(/\{nome\}/g, d.nome || '')
+      .replace(/\{curso\}/g, d.cursoTitulo || '')
+      .replace(/\{carga\}/g, d.cargaHoraria || '')
+      .replace(/\{data\}/g, dataExtenso(d.dataConclusao))
+      .replace(/\{facilitador\}/g, facilitador)
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    let tamCorpo = 12.5, linhas = blocosDeTexto(doc, corpo, 215, tamCorpo);
+    while (linhas.length > 5 && tamCorpo > 9.5) {
+      tamCorpo -= 0.5;
+      linhas = blocosDeTexto(doc, corpo, 215, tamCorpo);
+    }
+    const ultimaY = escreverBloco(doc, linhas, 117, 7.3, tamCorpo);
+
+    // Local e data
+    if (d.dataConclusao) {
+      doc.setFont('Nunito', 'normal'); doc.setFontSize(11.5); doc.setTextColor(...CINZA);
+      doc.text(`Juazeiro – BA, ${dataExtenso(d.dataConclusao)}.`, MEIO, Math.max(147.9, ultimaY + 9), { align: 'center' });
+    }
+
+    // Assinaturas: duas colunas, ou uma centralizada
+    const assinantes = [curso.assinatura1, curso.assinatura2]
+      .filter(a => a && (a.nome || a.img));
+    const colunas = assinantes.length > 1 ? [95, 190] : [MEIO];
+    for (let i = 0; i < assinantes.length && i < 2; i++) {
+      const a = assinantes[i], cx = colunas[i];
+      if (a.img) {
+        try {
+          const im = await carregarImg(a.img);
+          let h = 26, w = h * im.width / im.height;
+          if (w > 60) { w = 60; h = w * im.height / im.width; }
+          doc.addImage(a.img, 'PNG', cx - w / 2, 176.3 - h, w, h, 'ass' + i);
+        } catch (e) { console.error('Assinatura não carregou:', e); }
+      }
+      doc.setDrawColor(...TINTA); doc.setLineWidth(0.4);
+      doc.line(cx - 38, 177, cx + 38, 177);
+      doc.setFont('Nunito', 'bold'); doc.setFontSize(11); doc.setTextColor(...TINTA);
+      doc.text(a.nome || '', cx, 181.5, { align: 'center' });
+      doc.setFont('Nunito', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...CINZA);
+      if (a.cargo) doc.text(a.cargo, cx, 186.2, { align: 'center' });
+      if (a.registro) doc.text(a.registro, cx, 190.8, { align: 'center' });
+    }
+
+    // QR e código de autenticidade
+    const base = location.href.replace(/certificado\.html.*$/, '');
+    const urlValida = base + 'certificados.html?v=' + encodeURIComponent(codigo);
+    doc.addImage(qrPng(urlValida), 'PNG', 17, 157, 22, 22, 'qr');
+    doc.setFont('Nunito', 'bold'); doc.setFontSize(7); doc.setTextColor(...TINTA);
+    doc.text('CÓDIGO DE AUTENTICIDADE', 28, 182.5, { align: 'center' });
+    doc.setFont('Nunito', 'normal'); doc.setFontSize(8.5);
+    doc.text(codigo, 28, 186.5, { align: 'center' });
+    doc.setFontSize(7); doc.setTextColor(...CINZA);
+    doc.text('Verifique a autenticidade pelo QR Code ou em ' + base.replace(/^https?:\/\//, '') + 'certificados.html',
+             MEIO, 196.2, { align: 'center' });
+
+    const limpo = (d.nome || 'certificado').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_');
+    return { doc, arq: 'Certificado_UPED_' + limpo + '.pdf' };
+  }
+
+  function baixar() {
+    if (pdfPronto) pdfPronto.save(nomeArquivo);
+  }
+
+  if (!codigo) {
+    avisar('Link incompleto. Volte e abra o certificado pela lista.');
+  } else {
+    db.collection('validacoes').doc(codigo).get().then(async doc => {
+      if (!doc.exists) { avisar('Certificado não encontrado. Confira o código.'); return; }
+      const d = doc.data();
+      let curso = {};
+      try {
+        const c = await db.collection('cursos').doc(d.cursoId || '').get();
+        if (c.exists) curso = c.data();
+      } catch (e) { console.error('Erro ao ler o curso:', e); }
+      document.getElementById('sub').textContent = `${d.nome} · ${d.cursoTitulo || ''}`;
+      document.title = 'Certificado — ' + (d.nome || '');
+      try {
+        const r = await gerarPDF(d, curso);
+        pdfPronto = r.doc; nomeArquivo = r.arq;
+        const visor = document.getElementById('visor');
+        visor.src = r.doc.output('bloburl');
+        visor.style.display = 'block';
+        document.getElementById('aviso').innerHTML = '';
+        document.getElementById('btnBaixar').style.display = 'inline-block';
+      } catch (e) {
+        console.error('Erro ao gerar o PDF:', e);
+        avisar('Não foi possível gerar o PDF neste navegador. Tente pelo Chrome ou por um computador.');
+      }
+    }).catch(e => {
+      console.error('Erro ao carregar certificado:', e);
+      avisar('Não foi possível carregar (' + (e.code || e.message) + ').');
+    });
+  }
+</script>
+</body>
+</html>

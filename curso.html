@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscrição — Central Digital UPED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">UP</div>
+      <div>
+        <h1 id="cursoNome">Carregando…</h1>
+        <p id="cursoSub">Inscrição em curso</p>
+      </div>
+    </div>
+    <a class="header-card" href="educacao.html" style="text-decoration:none;">← Educação Permanente</a>
+  </header>
+
+  <div id="conteudo"><p class="doc-meta">Carregando…</p></div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/cert.js"></script>
+<script>
+  const cursoId = new URLSearchParams(location.search).get('id') || '';
+  let curso = null;
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function dataBr(iso) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reverse().join('/') : '';
+  }
+
+  function render() {
+    const el = document.getElementById('conteudo');
+    document.getElementById('cursoNome').textContent = curso.titulo || 'Curso';
+    document.getElementById('cursoSub').textContent =
+      [dataBr(curso.dataInicio) + (curso.dataFim ? ' a ' + dataBr(curso.dataFim) : ''), curso.horario, curso.local]
+        .filter(Boolean).join(' · ');
+
+    const info = [
+      curso.cargaHoraria && ['Carga horária', curso.cargaHoraria],
+      curso.instrutor && ['Instrutor', curso.instrutor],
+      curso.local && ['Local', curso.local],
+      curso.horario && ['Horário', curso.horario],
+      curso.vagas > 0 && ['Vagas', String(curso.vagas)],
+    ].filter(Boolean);
+
+    let h = `
+      <div class="curso-topo">
+        ${curso.descricao ? `<p class="curso-desc">${esc(curso.descricao)}</p>` : ''}
+        ${info.length ? `<div class="curso-info">${info.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+      </div>`;
+
+    if (curso.inscricoesAbertas) {
+      h += `
+      <div class="notif-form" id="formInscricao">
+        <h2 class="edu-secao" style="margin-top:0;">Fazer inscrição</h2>
+        <label>Nome completo</label>
+        <input type="text" id="iNome" placeholder="Como deve sair no certificado">
+        <label>CPF</label>
+        <input type="text" id="iCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
+        <p class="doc-meta" style="margin:4px 0 0;">O CPF não fica guardado. Ele serve só para você encontrar o seu certificado depois.</p>
+        <div class="aniv-data-row" style="grid-template-columns:1fr 1fr;">
+          <div><label>E-mail (opcional)</label><input type="text" id="iEmail" placeholder="nome@exemplo.com"></div>
+          <div><label>Telefone (opcional)</label><input type="text" id="iTel" placeholder="(74) 90000-0000"></div>
+        </div>
+        <div class="aniv-data-row" style="grid-template-columns:1fr 1fr;">
+          <div><label>Setor (opcional)</label><input type="text" id="iSetor" placeholder="Ex.: Enfermaria"></div>
+          <div><label>Cargo (opcional)</label><input type="text" id="iCargo" placeholder="Ex.: Técnica de enfermagem"></div>
+        </div>
+        <button class="btn-enviar" id="btnInscrever" onclick="inscrever()">Confirmar inscrição</button>
+        <p id="msgInscricao" class="admin-msg"></p>
+      </div>`;
+    } else {
+      h += '<p class="doc-meta" style="margin:14px 4px;">As inscrições deste curso estão fechadas.</p>';
+    }
+
+    if (curso.checkinAberto) {
+      h += `
+      <div class="notif-form checkin-box" id="formCheckin">
+        <h2 class="edu-secao" style="margin-top:0;">Confirmar presença</h2>
+        <p class="notif-intro">Está participando agora? Confirme sua presença para liberar o certificado.</p>
+        <label>Nome completo</label>
+        <input type="text" id="cNome" placeholder="Seu nome">
+        <label>CPF</label>
+        <input type="text" id="cCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
+        <button class="btn-enviar" id="btnCheckin" onclick="fazerCheckin()">Confirmar presença</button>
+        <p id="msgCheckin" class="admin-msg"></p>
+      </div>`;
+    }
+
+    h += '<p class="doc-meta" style="margin:22px 4px;">Já participou de um curso e quer o certificado? <a href="certificados.html">Emitir certificado</a>.</p>';
+    el.innerHTML = h;
+
+    ['iCpf', 'cCpf'].forEach(id => {
+      const campo = document.getElementById(id);
+      if (campo) campo.addEventListener('input', () => { campo.value = formatarCpf(campo.value); });
+    });
+  }
+
+  async function inscrever() {
+    const msg = document.getElementById('msgInscricao');
+    const btn = document.getElementById('btnInscrever');
+    const erro = t => { msg.textContent = t; msg.className = 'admin-msg err'; };
+    const nome = document.getElementById('iNome').value.trim().replace(/\s+/g, ' ');
+    const cpf = document.getElementById('iCpf').value;
+    if (nome.length < 3) return erro('Escreva seu nome completo.');
+    if (!cpfValido(cpf)) return erro('Confira o CPF: os números digitados não formam um CPF válido.');
+    btn.disabled = true;
+    msg.textContent = 'Enviando…';
+    msg.className = 'admin-msg';
+    const hash = cpfHash(cpf);
+    try {
+      await db.collection('inscricoes').doc(cursoId + '_' + hash).set({
+        cursoId,
+        nome,
+        cpfHash: hash,
+        email: document.getElementById('iEmail').value.trim().slice(0, 150),
+        telefone: document.getElementById('iTel').value.trim().slice(0, 30),
+        setor: document.getElementById('iSetor').value.trim().slice(0, 80),
+        cargo: document.getElementById('iCargo').value.trim().slice(0, 80),
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      document.getElementById('formInscricao').innerHTML = `
+        <div class="notif-ok">
+          <p class="doc-title" style="margin:0 0 6px;">Inscrição confirmada.</p>
+          <p class="pop-desc" style="margin:0;">Guarde a data. No dia do curso, confirme sua presença por esta mesma página para liberar o certificado.</p>
+        </div>`;
+    } catch (e) {
+      console.error('Erro na inscrição:', e);
+      erro('Não foi possível concluir. Se você já se inscreveu neste curso, está tudo certo e não precisa repetir. Se não, tente de novo em alguns instantes.');
+      btn.disabled = false;
+    }
+  }
+
+  async function fazerCheckin() {
+    const msg = document.getElementById('msgCheckin');
+    const btn = document.getElementById('btnCheckin');
+    const erro = t => { msg.textContent = t; msg.className = 'admin-msg err'; };
+    const nome = document.getElementById('cNome').value.trim().replace(/\s+/g, ' ');
+    const cpf = document.getElementById('cCpf').value;
+    if (nome.length < 3) return erro('Escreva seu nome completo.');
+    if (!cpfValido(cpf)) return erro('Confira o CPF: os números digitados não formam um CPF válido.');
+    btn.disabled = true;
+    const hash = cpfHash(cpf);
+    try {
+      await db.collection('checkins').doc(cursoId + '_' + hash).set({
+        cursoId, nome, cpfHash: hash,
+        em: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      document.getElementById('formCheckin').innerHTML = `
+        <div class="notif-ok">
+          <p class="doc-title" style="margin:0 0 6px;">Presença confirmada.</p>
+          <p class="pop-desc" style="margin:0;">Quando a Educação Permanente emitir os certificados, o seu estará disponível na página de certificados, buscando pelo seu CPF.</p>
+        </div>`;
+    } catch (e) {
+      console.error('Erro no check-in:', e);
+      erro('Não foi possível confirmar. O check-in pode ter sido encerrado. Procure a Educação Permanente.');
+      btn.disabled = false;
+    }
+  }
+
+  if (!cursoId) {
+    document.getElementById('conteudo').innerHTML = '<p class="doc-meta">Link incompleto. Volte para a página de Educação Permanente e escolha o curso.</p>';
+  } else {
+    db.collection('cursos').doc(cursoId).get().then(doc => {
+      if (!doc.exists) {
+        document.getElementById('cursoNome').textContent = 'Curso não encontrado';
+        document.getElementById('conteudo').innerHTML = '<p class="doc-meta">Esse curso não existe mais ou o link está errado.</p>';
+        return;
+      }
+      curso = doc.data();
+      render();
+    }).catch(e => {
+      console.error('Erro ao carregar curso:', e);
+      document.getElementById('conteudo').innerHTML = `<p class="doc-meta">Não foi possível carregar (${esc(e.code || e.message)}).</p>`;
+    });
+  }
+</script>
+</body>
+</html>

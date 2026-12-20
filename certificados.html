@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificados — Central Digital UPED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">UP</div>
+      <div>
+        <h1>Certificados</h1>
+        <p>Emita o certificado dos cursos em que você teve presença confirmada</p>
+      </div>
+    </div>
+    <a class="header-card" href="educacao.html" style="text-decoration:none;">← Educação Permanente</a>
+  </header>
+
+  <div class="notif-form">
+    <label>Seu CPF</label>
+    <input type="text" id="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
+    <p class="doc-meta" style="margin:4px 0 0;">O CPF não é guardado em lugar nenhum. Ele só serve para localizar os seus certificados.</p>
+    <button class="btn-enviar" onclick="buscar()">Buscar meus certificados</button>
+    <p id="msg" class="admin-msg"></p>
+    <div id="resultado"></div>
+  </div>
+
+  <h2 class="edu-secao">Validar um certificado</h2>
+  <div class="notif-form">
+    <p class="notif-intro">Quem recebeu um certificado da UPED pode conferir se ele é autêntico pelo código impresso no rodapé.</p>
+    <label>Código do certificado</label>
+    <input type="text" id="codigo" placeholder="UPED-000-000-000">
+    <button class="btn-enviar" onclick="validar()">Validar</button>
+    <p id="msgVal" class="admin-msg"></p>
+    <div id="resultadoVal"></div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/cert.js"></script>
+<script>
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function dataBr(iso) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reverse().join('/') : '';
+  }
+
+  const campoCpf = document.getElementById('cpf');
+  campoCpf.addEventListener('input', () => { campoCpf.value = formatarCpf(campoCpf.value); });
+
+  async function buscar() {
+    const msg = document.getElementById('msg');
+    const res = document.getElementById('resultado');
+    res.innerHTML = '';
+    if (!cpfValido(campoCpf.value)) {
+      msg.textContent = 'Confira o CPF: os números digitados não formam um CPF válido.';
+      msg.className = 'admin-msg err';
+      return;
+    }
+    msg.textContent = 'Procurando…';
+    msg.className = 'admin-msg';
+    try {
+      const doc = await db.collection('certificados').doc(cpfHash(campoCpf.value)).get();
+      const itens = doc.exists ? (doc.data().itens || []) : [];
+      if (itens.length === 0) {
+        msg.textContent = 'Nenhum certificado encontrado para esse CPF. Pode ser que a Educação Permanente ainda não tenha emitido os certificados da turma.';
+        msg.className = 'admin-msg err';
+        return;
+      }
+      msg.textContent = '';
+      const nome = doc.data().nome || '';
+      const ord = [...itens].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+      res.innerHTML = `<p class="doc-meta" style="margin:16px 0 8px;">${esc(nome)} · ${ord.length} certificado(s)</p>` +
+        ord.map(i => `
+          <div class="cert-item">
+            <div>
+              <p class="doc-title" style="margin:0;">${esc(i.cursoTitulo)}</p>
+              <p class="doc-meta" style="margin:0;">${esc(i.cargaHoraria || '')}${i.cargaHoraria && i.data ? ' · ' : ''}${dataBr(i.data)} · código ${esc(i.codigo)}</p>
+            </div>
+            <a class="btn-toggle editar" href="certificado.html?codigo=${encodeURIComponent(i.codigo)}" target="_blank" rel="noopener">Abrir certificado</a>
+          </div>`).join('');
+    } catch (e) {
+      console.error('Erro ao buscar certificados:', e);
+      msg.textContent = 'Não foi possível consultar agora (' + (e.code || e.message) + ').';
+      msg.className = 'admin-msg err';
+    }
+  }
+
+  campoCpf.addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
+
+  // Abre já validado quando vem do QR Code do certificado
+  const codigoNaUrl = (new URLSearchParams(location.search).get('v') || '').trim().toUpperCase();
+  if (codigoNaUrl) {
+    document.getElementById('codigo').value = codigoNaUrl;
+    setTimeout(() => { validar(); document.getElementById('codigo').scrollIntoView({ behavior: 'smooth' }); }, 60);
+  }
+
+  async function validar() {
+    const msg = document.getElementById('msgVal');
+    const res = document.getElementById('resultadoVal');
+    res.innerHTML = '';
+    const codigo = document.getElementById('codigo').value.trim().toUpperCase();
+    if (!codigo) { msg.textContent = 'Digite o código impresso no certificado.'; msg.className = 'admin-msg err'; return; }
+    msg.textContent = 'Conferindo…';
+    msg.className = 'admin-msg';
+    try {
+      const doc = await db.collection('validacoes').doc(codigo).get();
+      if (!doc.exists) {
+        msg.textContent = 'Nenhum certificado com esse código. Confira a digitação.';
+        msg.className = 'admin-msg err';
+        return;
+      }
+      const d = doc.data();
+      msg.textContent = '';
+      res.innerHTML = `
+        <div class="cert-valido">
+          <span class="status-pill status-visivel">Certificado autêntico</span>
+          <p class="doc-title" style="margin:8px 0 2px;">${esc(d.nome)}</p>
+          <p class="doc-meta" style="margin:0;">${esc(d.cursoTitulo)}${d.cargaHoraria ? ' · ' + esc(d.cargaHoraria) : ''}${d.dataConclusao ? ' · ' + dataBr(d.dataConclusao) : ''}</p>
+        </div>`;
+    } catch (e) {
+      console.error('Erro ao validar:', e);
+      msg.textContent = 'Não foi possível conferir agora (' + (e.code || e.message) + ').';
+      msg.className = 'admin-msg err';
+    }
+  }
+</script>
+</body>
+</html>

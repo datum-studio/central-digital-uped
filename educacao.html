@@ -19,7 +19,10 @@
         <p>Treinamentos, materiais de apoio, certificados e cursos</p>
       </div>
     </div>
-    <a class="header-card" href="index.html" style="text-decoration:none;">← Voltar para a Home</a>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <a class="header-card" href="certificados.html" style="text-decoration:none;">📜 Emitir certificado</a>
+      <a class="header-card" href="index.html" style="text-decoration:none;">← Voltar para a Home</a>
+    </div>
   </header>
 
   <div class="pops-toolbar">
@@ -37,6 +40,7 @@
 <script src="js/firebase-config.js"></script>
 <script>
   const ABAS = [
+    { id: 'curso', nome: 'Cursos com certificado', vazio: 'Nenhum curso cadastrado ainda.' },
     { id: 'treinamento', nome: 'Treinamentos', vazio: 'Nenhum treinamento agendado.' },
     { id: 'material', nome: 'Materiais de apoio', vazio: 'Nenhum material publicado ainda.' },
     { id: 'certificado', nome: 'Certificados e listas', vazio: 'Nenhum certificado ou lista publicado ainda.' },
@@ -44,6 +48,7 @@
   ];
   const MESES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
   let itens = [];
+  let cursos = [];
   let abaAtiva = (ABAS.find(a => a.id === location.hash.slice(1)) || ABAS[0]).id;
 
   function esc(s) {
@@ -61,7 +66,9 @@
 
   function montarAbas() {
     document.getElementById('abas').innerHTML = ABAS.map(a => {
-      const n = itens.filter(i => i.tipo === a.id && (a.id !== 'treinamento' || !passou(i))).length;
+      const n = a.id === 'curso'
+        ? cursos.filter(c => c.inscricoesAbertas || c.checkinAberto).length
+        : itens.filter(i => i.tipo === a.id && (a.id !== 'treinamento' || !passou(i))).length;
       return `<button class="dia-tab ${a.id === abaAtiva ? 'dia-tab-ativa' : ''}" data-aba="${a.id}">${esc(a.nome)}${n ? ` (${n})` : ''}</button>`;
     }).join('');
     document.querySelectorAll('#abas .dia-tab').forEach(btn => btn.addEventListener('click', () => {
@@ -119,6 +126,8 @@
     const termo = normalizar(document.getElementById('busca').value.trim());
     const aba = ABAS.find(a => a.id === abaAtiva);
     const el = document.getElementById('conteudo');
+    if (abaAtiva === 'curso') { renderizarCursos(termo); return; }
+
     const doTipo = itens.filter(i => i.tipo === abaAtiva);
     const lista = doTipo.filter(i => !termo || normalizar(`${i.titulo} ${i.descricao} ${i.local} ${i.responsavel} ${i.publico}`).includes(termo));
 
@@ -142,6 +151,49 @@
       el.innerHTML = '<div class="pops-grid" style="margin-top:14px;">' + ord.map(cardArquivo).join('') + '</div>';
     }
   }
+
+
+  function dataBr(iso) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reverse().join('/') : '';
+  }
+
+  function renderizarCursos(termo) {
+    const el = document.getElementById('conteudo');
+    let h = '<p class="doc-meta" style="margin:16px 4px 0;">Já participou de um curso? <a href="certificados.html">Emita seu certificado aqui</a>, informando o CPF.</p>';
+    const lista = cursos.filter(c => !termo || normalizar(`${c.titulo} ${c.descricao} ${c.instrutor} ${c.local}`).includes(termo));
+    if (cursos.length === 0) {
+      el.innerHTML = h + '<p class="doc-meta" style="margin:14px 4px;">Nenhum curso cadastrado ainda.</p>';
+      return;
+    }
+    if (lista.length === 0) {
+      el.innerHTML = h + '<p class="doc-meta" style="margin:14px 4px;">Nada encontrado para essa busca.</p>';
+      return;
+    }
+    const ordem = [...lista].sort((a, b) => (b.dataInicio || '').localeCompare(a.dataInicio || ''));
+    h += '<div class="pops-grid" style="margin-top:14px;">' + ordem.map(c => {
+      const aberto = c.inscricoesAbertas === true;
+      const checkin = c.checkinAberto === true;
+      return `
+        <div class="pop-card">
+          <div class="pop-topo">
+            <span class="pop-categoria">${aberto ? 'Inscrições abertas' : checkin ? 'Em andamento' : 'Encerrado'}</span>
+            ${checkin ? '<span class="badge-new">CHECK-IN</span>' : ''}
+          </div>
+          <p class="doc-title">${esc(c.titulo)}</p>
+          ${c.descricao ? `<p class="pop-desc">${esc(c.descricao)}</p>` : ''}
+          <p class="doc-meta">${dataBr(c.dataInicio)}${c.dataFim ? ' a ' + dataBr(c.dataFim) : ''}${c.cargaHoraria ? ' · ' + esc(c.cargaHoraria) : ''}</p>
+          ${c.local ? `<p class="doc-meta">${esc(c.local)}</p>` : ''}
+          <a class="btn-block" style="display:block;text-align:center;text-decoration:none;" href="curso.html?id=${encodeURIComponent(c.id)}">${aberto ? 'Ver e inscrever-se' : checkin ? 'Confirmar presença' : 'Ver detalhes'}</a>
+        </div>`;
+    }).join('') + '</div>';
+    el.innerHTML = h;
+  }
+
+  db.collection('cursos').get().then(snap => {
+    cursos = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(c => c.ativo !== false);
+    montarAbas();
+    if (abaAtiva === 'curso') renderizar();
+  }).catch(e => console.error('Erro ao carregar cursos:', e));
 
   db.collection('educacao').get().then(snap => {
     itens = snap.docs.map(doc => {

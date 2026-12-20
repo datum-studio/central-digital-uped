@@ -220,3 +220,26 @@ footer{margin-top:40px;background:var(--navy);color:#fff;border-radius:16px;padd
 .status-pill.notif-pill-nova{background:#FDEAEA;color:var(--coral);}
 .status-pill.notif-pill-analise{background:var(--card-amber);color:var(--card-amber-b);}
 .status-pill.notif-pill-concluida{background:#E8F5E9;color:var(--card-green-b);}
+
+/* ---- Cursos e certificados ---- */
+.curso-switches{display:flex;flex-direction:column;gap:8px;margin-top:18px;background:#F8F9FC;border-radius:12px;padding:12px 14px;}
+.switch-linha{display:flex !important;align-items:center;gap:10px;margin:0 !important;font-size:13.5px;color:var(--navy);cursor:pointer;}
+.switch-linha input{width:auto !important;margin:0;transform:scale(1.2);}
+.assinatura-row{display:grid;grid-template-columns:1fr 280px;gap:18px;align-items:start;}
+@media(max-width:640px){.assinatura-row{grid-template-columns:1fr;}}
+.assinatura-previa{background:#F8F9FC;border:1px dashed #d8dce8;border-radius:12px;padding:14px;text-align:center;min-height:120px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;}
+.assinatura-previa img{max-width:100%;max-height:90px;}
+.admin-section input[type=file]{padding:8px;background:#fff;}
+
+.curso-topo{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 4px 16px rgba(27,42,92,.06);margin-bottom:20px;}
+.curso-desc{font-size:14.5px;line-height:1.55;color:var(--ink-soft);margin:0 0 12px;}
+.curso-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+.curso-info div{background:#F8F9FC;border-radius:10px;padding:10px 12px;}
+.curso-info span{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);font-weight:800;}
+.curso-info b{font-size:14px;color:var(--navy);}
+.checkin-box{margin-top:18px;border-left:5px solid var(--teal);}
+
+.cert-item{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#F8F9FC;border-radius:12px;padding:12px 14px;margin-bottom:10px;}
+.cert-item .btn-toggle{text-decoration:none;display:inline-block;}
+.cert-valido{background:#E8F5E9;border-radius:12px;padding:14px 16px;margin-top:14px;}
+.cert-visor{width:100%;height:min(76vh,620px);border:none;border-radius:16px;box-shadow:0 8px 30px rgba(27,42,92,.12);background:#fff;}

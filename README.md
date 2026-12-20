@@ -18,10 +18,11 @@ editáveis de verdade.
 No Console do Firebase, vá em **Firestore Database → Regras** e cole o conteúdo
 de `firestore.rules` deste projeto. Clique em **Publicar**.
 
-> A leitura de `cardapio`, `destaque`, `comunicados` e `aniversariantes` é
+> A leitura de `cardapio`, `destaque`, `comunicados`, `aniversariantes`, `pops`,
+> `documentos`, `educacao`, `alertas` e `indicadores` é
 > pública de propósito — a Home não exige login, só as telas de edição exigem.
 > Se você editar as regras direto no Console (em vez de colar este arquivo),
-> confira se ficou `allow read: if true;` nessas quatro coleções — do
+> confira se ficou `allow read: if true;` nessas coleções — do
 > contrário a Home trava em "Carregando…" pra sempre.
 
 ## 3. Criar os primeiros usuários
@@ -34,7 +35,7 @@ vai editar conteúdo:
 3. **Firestore Database → Iniciar coleção** → nome `usuarios`
 4. Crie um documento com **ID = o UID copiado**, com os campos:
    - `nome` (string) — ex.: "Maria Nutricionista"
-   - `papel` (string) — um de: `admin`, `nutricao`, `educacao_permanente`, `direcao`, `rh`
+   - `papel` (string) — um de: `admin`, `nutricao`, `educacao_permanente`, `direcao`, `rh`, `qualidade`
 
 Repita para cada pessoa que vai alimentar conteúdo. A Direção pode ter papel `admin`
 para editar tudo.
@@ -68,6 +69,14 @@ aniversariantes/{id}     → { nome, dia, mes, atualizadoPor }   (editável pelo
 comunicados/{id}         → { titulo, corpo, data, ativo, atualizadoPor }   (já editável pelo painel: Direção)
 pops/{id}                → { titulo, categoria, versao, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pelo NEP/admin; página pública pops.html)
 educacao/{id}            → { tipo (treinamento|material|certificado|link), titulo, data (AAAA-MM-DD), horario, local, publico, responsavel, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pelo NEP/admin; página pública educacao.html)
+alertas/{id}             → { titulo, corpo, nivel (informativo|atencao|urgente), ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; aparece em qualidade.html)
+indicadores/{id}         → { nome, mes (AAAA-MM), valor, meta, unidade, sentido (maior|menor), observacao, ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; um lançamento por indicador/mês)
+notificacoes/{id}        → { tipo, dataEvento, setor, descricao, dano, contato, status (nova|analise|concluida), criadoEm }   (qualquer pessoa CRIA sem login; só Qualidade/Direção/admin leem, alteram e excluem)
+cursos/{id}              → { titulo, descricao, dataInicio, dataFim, cargaHoraria, horario, local, instrutor, vagas, inscricoesAbertas, checkinAberto, assinaturaImg (PNG em base64), assinaturaNome, assinaturaCargo, textoCertificado, ativo, atualizadoEm, atualizadoPor }   (só admin escreve; leitura pública)
+inscricoes/{cursoId}_{cpfHash} → { cursoId, nome, cpfHash, email, telefone, setor, cargo, criadoEm, presente }   (criação pública enquanto as inscrições estiverem abertas; leitura só do admin)
+checkins/{cursoId}_{cpfHash}   → { cursoId, nome, cpfHash, em }   (criação pública enquanto o check-in estiver aberto; leitura só do admin)
+certificados/{cpfHash}   → { nome, itens: [ { codigo, cursoId, cursoTitulo, cargaHoraria, data } ] }   (get público pelo id; a coleção não pode ser listada)
+validacoes/{codigo}      → { nome, cursoId, cursoTitulo, cargaHoraria, dataConclusao, emitidoEm }   (get público, para validar o código impresso)
 documentos/{id}          → { titulo, categoria, referencia, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pela Direção/admin; página pública documentos.html)
 ```
 
@@ -79,3 +88,56 @@ documentos/{id}          → { titulo, categoria, referencia, descricao, arquivo
   Indicadores, Banco de Ideias e Contatos
 - Painel administrativo unificado (hoje o `admin.html` já segue esse padrão,
   só falta crescer com as novas seções)
+
+## Notificação de evento adverso
+
+A coleção `notificacoes` é a única em que qualquer pessoa pode **criar** um
+documento sem estar logada — é o que permite a notificação anônima pela página
+`qualidade.html`. As regras não deixam ninguém **ler**, alterar ou apagar sem o
+papel `qualidade`, `direcao` ou `admin`, e limitam o tamanho e os campos do que
+entra. O formulário tem ainda um campo-armadilha invisível contra robôs.
+
+Se algum dia o portal passar a receber envios automatizados indevidos, as saídas
+são: exigir login para notificar, trocar o formulário por um Google Forms, ou
+colocar o App Check do Firebase na frente da coleção.
+
+## Cursos e certificados
+
+Fluxo: o admin cadastra o curso no painel e sobe a imagem da assinatura; divulga o
+link `curso.html?id=...`; a pessoa se inscreve; no dia, o admin marca "Check-in
+liberado" e a pessoa confirma presença pela mesma página (ou o admin marca a
+presença na lista); por fim o admin clica em emitir e cada pessoa baixa o
+certificado em `certificados.html`, informando o CPF.
+
+**O CPF não é gravado.** O navegador transforma o CPF num código de 32 caracteres
+(`cpfHash`, em `js/cert.js`) e é esse código que vai para o banco. Por isso:
+
+- o documento do certificado só é encontrado por quem sabe o CPF, já que o id vem dele;
+- as regras proíbem listar as coleções `certificados` e `validacoes`, então ninguém
+  consegue varrer os nomes;
+- `inscricoes` e `checkins` só podem ser lidos por quem tem papel `admin`.
+
+A assinatura é guardada como PNG em base64 dentro do documento do curso, porque o
+Firebase Storage exigiria o plano Blaze. O navegador reduz a imagem antes de salvar;
+o limite do Firestore é 1 MB por documento.
+
+O campo de vagas é informativo: como a lista de inscritos é privada, a página de
+inscrição não tem como contar quantas vagas restam e não bloqueia sozinha.
+
+O certificado usa a **mesma arte aprovada** nas capacitações de Punção Intraóssea e
+Doenças Infecciosas e Febris. A arte virou um fundo genérico (`js/cert-arte.js`):
+o texto do curso foi removido da imagem e agora é desenhado por cima, então a mesma
+arte serve a qualquer curso. As fontes Baloo 2 e Nunito vão embutidas em
+`js/cert-fontes.js`, como no projeto original, para o PDF não depender de fonte
+instalada no computador de quem baixa.
+
+`certificado.html` gera o PDF em A4 paisagem com jsPDF, mostra a prévia na tela e
+oferece o download. O QR Code aponta para `certificados.html?v=CODIGO`, que abre a
+tela de validação já preenchida. Bibliotecas usadas, as mesmas do projeto antigo:
+jsPDF 2.5.2 e qrcode-generator 1.4.4, ambas por CDN.
+
+Cada curso tem duas assinaturas: a 1 (facilitador) e a 2 (direção, opcional). Com
+uma só, ela sai centralizada. Cada assinatura tem imagem, nome, cargo e registro.
+
+O texto do corpo pode ser trocado por curso no campo "Texto do certificado", com
+`{curso}`, `{carga}`, `{data}` e `{facilitador}`, e negrito escrito como `**assim**`.

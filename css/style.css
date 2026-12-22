@@ -245,3 +245,18 @@ footer{margin-top:40px;background:var(--navy);color:#fff;border-radius:16px;padd
 .cert-visor{width:100%;height:min(76vh,620px);border:none;border-radius:16px;box-shadow:0 8px 30px rgba(27,42,92,.12);background:#fff;}
 .painel-curso{border-left:5px solid var(--navy);}
 .curso-estado{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+
+/* ---- Faixa de sessão nas páginas públicas ---- */
+.header-acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;}
+#sessao{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.sessao-chip{background:#fff;border-radius:14px;padding:8px 16px;box-shadow:0 4px 14px rgba(27,42,92,.08);line-height:1.2;}
+.sessao-nome{display:block;font-family:'Fredoka';font-weight:600;font-size:13.5px;color:var(--navy);}
+.sessao-papel{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--teal);}
+a.header-card.sessao-acao{background:var(--navy);color:#fff;text-decoration:none;}
+a.header-card.sessao-entrar{text-decoration:none;}
+
+/* Chamada para emitir certificado, no corpo da página */
+.cert-cta{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border-radius:16px;padding:16px 20px;margin:16px 0 4px;box-shadow:0 4px 16px rgba(27,42,92,.06);border-left:5px solid var(--teal);}
+.cert-cta p{margin:0;font-size:14px;color:var(--ink-soft);}
+.cert-cta b{color:var(--navy);}
+.cert-cta a{background:var(--navy);color:#fff;text-decoration:none;border-radius:12px;padding:11px 22px;font-family:'Fredoka';font-weight:600;font-size:14px;white-space:nowrap;}

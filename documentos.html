@@ -19,7 +19,10 @@
         <p>Normas, regimentos, organograma, memorandos e modelos oficiais</p>
       </div>
     </div>
-    <a class="header-card" href="index.html" style="text-decoration:none;">← Voltar para a Home</a>
+    <div class="header-acoes">
+      <div id="sessao"></div>
+      <a class="header-card" href="index.html" style="text-decoration:none;">← Voltar para a Home</a>
+    </div>
   </header>
 
   <div class="pops-toolbar">
@@ -39,6 +42,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sessao.js"></script>
 <script>
   let todosDocs = [];
   let categoriaAtiva = 'Todas';
@@ -127,6 +132,7 @@
   });
 
   document.getElementById('busca').addEventListener('input', renderizar);
+  montarSessao([{ area: 'documentos', rotulo: 'Cadastrar documento' }]);
 </script>
 </body>
 </html>

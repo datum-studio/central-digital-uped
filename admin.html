@@ -1994,6 +1994,13 @@
     }
 
     montarMenu();
+
+    // Atalho vindo das páginas públicas: admin.html?area=educacao abre direto a área.
+    const pedida = new URLSearchParams(location.search).get('area');
+    if (pedida) {
+      const def = areasLiberadas.find(a => a.id === pedida) || areasLiberadas.find(a => a.area === pedida);
+      if (def) abrirArea(def.id || def.area);
+    }
   })();
 </script>
 </body>

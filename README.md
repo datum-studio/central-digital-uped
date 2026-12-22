@@ -188,3 +188,10 @@ Quem está logado com papel `admin` vê, em `curso.html`, o controle do curso no
 do formulário de inscrição: abrir e fechar inscrições, liberar e fechar o check-in e
 atalho para os inscritos. Para conferir como a equipe vê a página, abra o link numa
 janela anônima. Esses mesmos botões também estão na lista de cursos do painel.
+
+## Faixa de sessão nas páginas públicas
+
+Todas as páginas mostram, no topo, quem está logado e o papel. Quem tem permissão
+na área daquela página ganha também o atalho que abre a parte certa do painel —
+`js/sessao.js` monta isso e `admin.html?area=educacao` abre a área direto. Quem não
+está logado vê apenas o link Entrar.

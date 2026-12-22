@@ -19,7 +19,10 @@
         <p>Emita o certificado dos cursos em que você teve presença confirmada</p>
       </div>
     </div>
-    <a class="header-card" href="educacao.html" style="text-decoration:none;">← Educação Permanente</a>
+    <div class="header-acoes">
+      <div id="sessao"></div>
+      <a class="header-card" href="educacao.html" style="text-decoration:none;">← Educação Permanente</a>
+    </div>
   </header>
 
   <div class="notif-form">
@@ -47,6 +50,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sessao.js"></script>
 <script src="js/cert.js"></script>
 <script>
   function esc(s) {
@@ -135,6 +140,7 @@
       msg.className = 'admin-msg err';
     }
   }
+  montarSessao([{ area: 'cursos', rotulo: 'Cursos e certificados' }]);
 </script>
 </body>
 </html>

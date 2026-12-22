@@ -21,7 +21,7 @@
     </div>
     <div style="display:flex;align-items:center;gap:12px;">
       <div class="header-card" id="dataHoje">Carregando data…</div>
-      <a class="header-card" id="loginLink" href="login.html" style="text-decoration:none;">Entrar</a>
+      <div id="sessao"></div>
     </div>
   </header>
 
@@ -149,6 +149,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/sessao.js"></script>
 <script>
   // Data de hoje no cabeçalho
   const hoje = new Date();
@@ -157,14 +158,8 @@
   document.getElementById('dataHoje').textContent =
     `📅 ${hoje.getDate()} de ${meses[hoje.getMonth()]} de ${hoje.getFullYear()} · ${diasSemana[hoje.getDay()]}`;
 
-  // Link de login/painel muda conforme sessão
-  getUsuarioAtual().then(u => {
-    const link = document.getElementById('loginLink');
-    if (u && u.papel) {
-      link.textContent = `Painel (${u.nome || u.email})`;
-      link.href = 'admin.html';
-    }
-  });
+  // Faixa de sessão: quem está logado e atalho para o painel
+  montarSessao([]);
 
   // ---- Documento em destaque (lista completa, sem limite; ocultos não aparecem) ----
   db.collection('destaque').orderBy('atualizadoEm', 'desc').get().then(snap => {

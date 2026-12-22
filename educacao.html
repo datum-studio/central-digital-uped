@@ -19,8 +19,8 @@
         <p>Treinamentos, materiais de apoio, certificados e cursos</p>
       </div>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-      <a class="header-card" href="certificados.html" style="text-decoration:none;">📜 Emitir certificado</a>
+    <div class="header-acoes">
+      <div id="sessao"></div>
       <a class="header-card" href="index.html" style="text-decoration:none;">← Voltar para a Home</a>
     </div>
   </header>
@@ -28,6 +28,11 @@
   <div class="pops-toolbar">
     <input type="search" id="busca" class="pops-busca" placeholder="Buscar por título ou palavra-chave..." autocomplete="off">
     <div id="abas" class="pops-filtros"></div>
+  </div>
+
+  <div class="cert-cta">
+    <p>Participou de um curso da UPED? <b>Emita seu certificado</b> informando o CPF.</p>
+    <a href="certificados.html">Emitir certificado</a>
   </div>
 
   <div id="conteudo" style="margin-top:8px;"><p class="doc-meta">Carregando…</p></div>
@@ -38,6 +43,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sessao.js"></script>
 <script>
   const ABAS = [
     { id: 'curso', nome: 'Cursos com certificado', vazio: 'Nenhum curso cadastrado ainda.' },
@@ -159,7 +166,7 @@
 
   function renderizarCursos(termo) {
     const el = document.getElementById('conteudo');
-    let h = '<p class="doc-meta" style="margin:16px 4px 0;">Já participou de um curso? <a href="certificados.html">Emita seu certificado aqui</a>, informando o CPF.</p>';
+    let h = '';
     const lista = cursos.filter(c => !termo || normalizar(`${c.titulo} ${c.descricao} ${c.instrutor} ${c.local}`).includes(termo));
     if (cursos.length === 0) {
       el.innerHTML = h + '<p class="doc-meta" style="margin:14px 4px;">Nenhum curso cadastrado ainda.</p>';
@@ -209,6 +216,7 @@
 
   document.getElementById('busca').addEventListener('input', renderizar);
   montarAbas();
+  montarSessao([{ area: 'educacao', rotulo: 'Cadastrar conteúdo' }, { area: 'cursos', rotulo: 'Cursos e certificados' }]);
 </script>
 </body>
 </html>

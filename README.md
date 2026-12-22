@@ -141,3 +141,50 @@ uma só, ela sai centralizada. Cada assinatura tem imagem, nome, cargo e registr
 
 O texto do corpo pode ser trocado por curso no campo "Texto do certificado", com
 `{curso}`, `{carga}`, `{data}` e `{facilitador}`, e negrito escrito como `**assim**`.
+
+## Aviso automático no UPED News
+
+Todo curso cadastrado gera um aviso no UPED News da Home, com data, local, carga
+horária e link de inscrição. Se um aviso ficar obsoleto, oculte ou exclua pela área
+UPED News (Comunicados) do painel — apagar o curso não apaga o aviso.
+
+## E-mail de confirmação (Apps Script)
+
+A Central é um site estático: não tem servidor e, sozinha, não envia e-mail. O envio
+é feito por um app da web do Apps Script, na conta Google da Datum Studio, igual ao
+sistema das capacitações. São duas mensagens: confirmação de inscrição e aviso de
+certificado disponível.
+
+Para ligar:
+
+1. Em https://script.google.com, crie um projeto novo e cole o conteúdo de
+   `apps-script/Code.gs`.
+2. Troque a linha `var CHAVE = 'troque-esta-chave';` por uma frase sua.
+3. Implantar → Nova implantação → Tipo: **app da Web** → Executar como: **eu** →
+   Quem pode acessar: **qualquer pessoa** → Implantar. Autorize na primeira vez.
+4. Copie o endereço gerado (termina em `/exec`).
+5. Em `js/email-config.js`, preencha `EMAIL_URL` com esse endereço e `EMAIL_CHAVE`
+   com a mesma frase do passo 2. Suba o arquivo.
+6. Para testar, abra o endereço no navegador: ele responde com quantas mensagens
+   foram enviadas hoje.
+
+Enquanto `EMAIL_URL` estiver em branco, tudo funciona normalmente e nada é enviado.
+O e-mail é sempre melhor esforço: se o envio falhar, a inscrição e a emissão do
+certificado já foram gravadas e não são afetadas.
+
+Limites e cuidados:
+
+- Conta Google comum envia até 100 destinatários por dia; o script tem uma trava
+  própria em 120 mensagens diárias, ajustável em `LIMITE_DIARIO`.
+- A chave fica visível no código da página, como qualquer coisa publicada num site
+  estático. Ela evita uso casual do endereço, não um abuso determinado. A proteção
+  real é o script só montar dois modelos de texto fixo: ninguém consegue usá-lo para
+  enviar conteúdo próprio, e os dados recebidos passam por limpeza antes de entrar
+  na mensagem.
+
+## Página do curso vista pelo admin
+
+Quem está logado com papel `admin` vê, em `curso.html`, o controle do curso no lugar
+do formulário de inscrição: abrir e fechar inscrições, liberar e fechar o check-in e
+atalho para os inscritos. Para conferir como a equipe vê a página, abra o link numa
+janela anônima. Esses mesmos botões também estão na lista de cursos do painel.

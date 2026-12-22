@@ -30,10 +30,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
 <script src="js/cert.js"></script>
+<script src="js/email-config.js"></script>
+<script src="js/email.js"></script>
 <script>
   const cursoId = new URLSearchParams(location.search).get('id') || '';
   let curso = null;
+  let ehAdmin = false;
 
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -62,6 +66,26 @@
         ${curso.descricao ? `<p class="curso-desc">${esc(curso.descricao)}</p>` : ''}
         ${info.length ? `<div class="curso-info">${info.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
       </div>`;
+
+    if (ehAdmin) {
+      h += `
+      <div class="notif-form painel-curso">
+        <h2 class="edu-secao" style="margin-top:0;">Controle do curso</h2>
+        <p class="notif-intro">Você está vendo esta página como administradora, então ela mostra o controle no lugar do formulário de inscrição. Para testar como a equipe vê, abra o link numa janela anônima.</p>
+        <div class="curso-estado">
+          <span class="status-pill ${curso.inscricoesAbertas ? 'status-visivel' : 'status-oculto'}">${curso.inscricoesAbertas ? 'Inscrições abertas' : 'Inscrições fechadas'}</span>
+          <span class="status-pill ${curso.checkinAberto ? 'status-visivel' : 'status-oculto'}">${curso.checkinAberto ? 'Check-in liberado' : 'Check-in fechado'}</span>
+        </div>
+        <div class="row-actions" style="margin-top:14px;">
+          <button class="btn-toggle ${curso.inscricoesAbertas ? 'ocultar' : 'reativar'}" onclick="alternarCurso('inscricoesAbertas')">${curso.inscricoesAbertas ? 'Fechar inscrições' : 'Abrir inscrições'}</button>
+          <button class="btn-toggle ${curso.checkinAberto ? 'ocultar' : 'reativar'}" onclick="alternarCurso('checkinAberto')">${curso.checkinAberto ? 'Fechar check-in' : 'Liberar check-in'}</button>
+          <a class="btn-toggle editar" href="admin.html" style="text-decoration:none;">Inscritos e certificados</a>
+        </div>
+        <p id="msgPainel" class="admin-msg"></p>
+      </div>`;
+      el.innerHTML = h;
+      return;
+    }
 
     if (curso.inscricoesAbertas) {
       h += `
@@ -133,10 +157,17 @@
         cargo: document.getElementById('iCargo').value.trim().slice(0, 80),
         criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
       });
+      emailInscricao({
+        para: document.getElementById('iEmail').value.trim(),
+        nome, curso: curso.titulo || '',
+        data: dataBr(curso.dataInicio) + (curso.dataFim ? ' a ' + dataBr(curso.dataFim) : ''),
+        horario: curso.horario || '', local: curso.local || '',
+        linkCurso: location.href,
+      });
       document.getElementById('formInscricao').innerHTML = `
         <div class="notif-ok">
           <p class="doc-title" style="margin:0 0 6px;">Inscrição confirmada.</p>
-          <p class="pop-desc" style="margin:0;">Guarde a data. No dia do curso, confirme sua presença por esta mesma página para liberar o certificado.</p>
+          <p class="pop-desc" style="margin:0;">Guarde a data. No dia do curso, confirme sua presença por esta mesma página para liberar o certificado.${emailLigado() && document.getElementById('iEmail').value.trim() ? ' Você também vai receber a confirmação por e-mail.' : ''}</p>
         </div>`;
     } catch (e) {
       console.error('Erro na inscrição:', e);
@@ -172,10 +203,26 @@
     }
   }
 
+  async function alternarCurso(campo) {
+    const msg = document.getElementById('msgPainel');
+    try {
+      await db.collection('cursos').doc(cursoId).update({ [campo]: !curso[campo] });
+      curso[campo] = !curso[campo];
+      render();
+    } catch (e) {
+      msg.textContent = 'Não foi possível alterar: ' + e.message;
+      msg.className = 'admin-msg err';
+    }
+  }
+
   if (!cursoId) {
     document.getElementById('conteudo').innerHTML = '<p class="doc-meta">Link incompleto. Volte para a página de Educação Permanente e escolha o curso.</p>';
   } else {
-    db.collection('cursos').doc(cursoId).get().then(doc => {
+    Promise.all([
+      db.collection('cursos').doc(cursoId).get(),
+      getUsuarioAtual().catch(() => null),
+    ]).then(([doc, u]) => {
+      ehAdmin = !!(u && podeEditar('cursos', u.papel));
       if (!doc.exists) {
         document.getElementById('cursoNome').textContent = 'Curso não encontrado';
         document.getElementById('conteudo').innerHTML = '<p class="doc-meta">Esse curso não existe mais ou o link está errado.</p>';

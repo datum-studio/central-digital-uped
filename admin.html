@@ -423,6 +423,8 @@
 <script src="js/firebase-config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/cert.js"></script>
+<script src="js/email-config.js"></script>
+<script src="js/email.js"></script>
 <script>
   const DIAS = [
     { key: 'segunda', label: 'Segunda' }, { key: 'terca', label: 'Terça' },
@@ -1625,14 +1627,35 @@
         await db.collection('cursos').doc(cursoEditandoId).update(dados);
         msg.textContent = 'Curso atualizado!';
       } else {
-        await db.collection('cursos').add({ ...dados, ativo: true });
-        msg.textContent = 'Curso cadastrado! Use o botão "Copiar link de inscrição" para divulgar.';
+        const ref = await db.collection('cursos').add({ ...dados, ativo: true });
+        await avisarNoNews(ref.id, dados);
+        msg.textContent = 'Curso cadastrado e anunciado no UPED News. Use "Copiar link" para divulgar.';
       }
       msg.className = 'admin-msg ok';
       limparFormCurso();
       carregarListaCursos();
     } catch (e) {
       erro('Erro ao salvar: ' + e.message);
+    }
+  }
+
+  // Todo curso novo é anunciado no UPED News da Home.
+  // Se quiser tirar do ar, basta ocultar o aviso na área UPED News (Comunicados).
+  async function avisarNoNews(id, dados) {
+    const quando = dataBr(dados.dataInicio) + (dados.dataFim && dados.dataFim !== dados.dataInicio ? ' a ' + dataBr(dados.dataFim) : '');
+    const partes = [quando, dados.horario, dados.local, dados.cargaHoraria && 'Carga horária: ' + dados.cargaHoraria]
+      .filter(Boolean).map(esc).join(' · ');
+    const link = linkInscricao(id);
+    try {
+      await db.collection('comunicados').add({
+        titulo: 'Novo curso: ' + dados.titulo,
+        corpo: `${partes}. <a href="${esc(link)}">Ver e inscrever-se</a>`,
+        ativo: true,
+        data: firebase.firestore.FieldValue.serverTimestamp(),
+        atualizadoPor: usuario.nome || usuario.email,
+      });
+    } catch (e) {
+      console.error('Curso salvo, mas o aviso no UPED News falhou:', e);
     }
   }
 
@@ -1684,6 +1707,21 @@
     }
   }
 
+  async function alternarCampoCurso(id, campo, valor) {
+    const msg = document.getElementById('msgCurso');
+    try {
+      await db.collection('cursos').doc(id).update({ [campo]: !valor });
+      msg.textContent = campo === 'checkinAberto'
+        ? (!valor ? 'Check-in liberado. A equipe já pode confirmar presença pela página do curso.' : 'Check-in fechado.')
+        : (!valor ? 'Inscrições abertas.' : 'Inscrições fechadas.');
+      msg.className = 'admin-msg ok';
+      carregarListaCursos();
+    } catch (e) {
+      msg.textContent = 'Não foi possível alterar: ' + e.message;
+      msg.className = 'admin-msg err';
+    }
+  }
+
   async function carregarListaCursos() {
     const el = document.getElementById('listaCursos');
     try {
@@ -1708,6 +1746,8 @@
           </div>
           <div class="row-actions">
             <button class="btn-toggle editar" onclick="abrirInscritos('${esc(d.id)}')">Inscritos</button>
+            <button class="btn-toggle ${d.inscricoesAbertas ? 'ocultar' : 'reativar'}" onclick="alternarCampoCurso('${esc(d.id)}', 'inscricoesAbertas', ${d.inscricoesAbertas === true})">${d.inscricoesAbertas ? 'Fechar inscrições' : 'Abrir inscrições'}</button>
+            <button class="btn-toggle ${d.checkinAberto ? 'ocultar' : 'reativar'}" onclick="alternarCampoCurso('${esc(d.id)}', 'checkinAberto', ${d.checkinAberto === true})">${d.checkinAberto ? 'Fechar check-in' : 'Liberar check-in'}</button>
             <button class="btn-toggle reativar" onclick="copiarLink('${esc(d.id)}')">Copiar link</button>
             <button class="btn-toggle editar" onclick="editarCurso('${esc(d.id)}')">Editar</button>
             <button class="btn-toggle excluir" onclick="excluirCurso('${esc(d.id)}')">Excluir</button>
@@ -1849,6 +1889,7 @@
   async function gravarCertificados(pessoas) {
     const curso = cursosCache[cursoAbertoId] || {};
     const batch = db.batch();
+    const emails = [];
     pessoas.forEach(p => {
       const d = dadosCertificado(curso, p);
       batch.set(db.collection('validacoes').doc(d.codigo), d.validacao);
@@ -1856,8 +1897,16 @@
         nome: p.nome,
         itens: firebase.firestore.FieldValue.arrayUnion(d.item),
       }, { merge: true });
+      if (p.email) emails.push({ para: p.email, nome: p.nome, curso: curso.titulo || '', codigo: d.codigo });
     });
     await batch.commit();
+    // Avisos por e-mail: nunca travam a emissão, que já está gravada acima.
+    const base = location.href.replace(/admin\.html.*$/, '');
+    emails.forEach(m => emailCertificado({
+      para: m.para, nome: m.nome, curso: m.curso,
+      linkCertificado: base + 'certificado.html?codigo=' + encodeURIComponent(m.codigo),
+    }));
+    return emails.length;
   }
 
   async function emitirUm(cpfHash) {
@@ -1899,7 +1948,8 @@
       for (let i = 0; i < presentes.length; i += 200) {
         await gravarCertificados(presentes.slice(i, i + 200));
       }
-      msg.textContent = `${presentes.length} certificado(s) emitido(s). As pessoas já podem baixar informando o CPF na página de certificados.`;
+      msg.textContent = `${presentes.length} certificado(s) emitido(s). As pessoas já podem baixar informando o CPF na página de certificados.`
+        + (emailLigado() ? ' Quem deixou e-mail na inscrição recebeu o aviso.' : '');
       msg.className = 'admin-msg ok';
     } catch (e) {
       msg.textContent = 'Erro ao emitir: ' + e.message;

@@ -243,3 +243,5 @@ footer{margin-top:40px;background:var(--navy);color:#fff;border-radius:16px;padd
 .cert-item .btn-toggle{text-decoration:none;display:inline-block;}
 .cert-valido{background:#E8F5E9;border-radius:12px;padding:14px 16px;margin-top:14px;}
 .cert-visor{width:100%;height:min(76vh,620px);border:none;border-radius:16px;box-shadow:0 8px 30px rgba(27,42,92,.12);background:#fff;}
+.painel-curso{border-left:5px solid var(--navy);}
+.curso-estado{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}

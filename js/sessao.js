@@ -9,6 +9,7 @@ const NOMES_PAPEL = {
   direcao: 'Direção',
   rh: 'RH',
   qualidade: 'Qualidade',
+  equipe: 'Equipe',
 };
 
 function escSessao(s) {
@@ -17,7 +18,7 @@ function escSessao(s) {
 
 /**
  * @param {Array} atalhos  [{ area: 'educacao', rotulo: 'Cadastrar conteúdo' }, ...]
- *                         Só aparece o atalho da área em que o papel pode escrever.
+ *                         Só aparece o atalho do módulo liberado para a pessoa.
  */
 async function montarSessao(atalhos) {
   const el = document.getElementById('sessao');
@@ -30,9 +31,9 @@ async function montarSessao(atalhos) {
     return null;
   }
 
-  const papel = NOMES_PAPEL[u.papel] || 'sem papel definido';
+  const papel = u.ativo === false ? 'acesso bloqueado' : (NOMES_PAPEL[u.papel] || 'sem acesso liberado');
   const botoes = (atalhos || [])
-    .filter(a => podeEditar(a.area, u.papel))
+    .filter(a => podeEditar(a.area, u))
     .map(a => `<a class="header-card sessao-acao" href="admin.html?area=${encodeURIComponent(a.area)}">${escSessao(a.rotulo)}</a>`)
     .join('');
 

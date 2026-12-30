@@ -228,7 +228,7 @@
       db.collection('cursos').doc(cursoId).get(),
       getUsuarioAtual().catch(() => null),
     ]).then(([doc, u]) => {
-      ehAdmin = !!(u && podeEditar('cursos', u.papel));
+      ehAdmin = !!(u && podeEditar('cursos', u));
       if (!doc.exists) {
         document.getElementById('cursoNome').textContent = 'Curso não encontrado';
         document.getElementById('conteudo').innerHTML = '<p class="doc-meta">Esse curso não existe mais ou o link está errado.</p>';

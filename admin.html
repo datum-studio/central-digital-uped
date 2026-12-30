@@ -26,10 +26,10 @@
 
     <div id="semPermissao" class="admin-section" style="display:none;">
       <h3>Sem acesso liberado</h3>
-      <p>Seu usuário ainda não tem um papel atribuído. Peça para a Direção liberar seu acesso no painel administrativo.</p>
+      <p>Seu usuário não tem nenhum módulo liberado no momento. Peça a quem administra o portal para liberar seu acesso.</p>
     </div>
 
-    <!-- MENU: grade de áreas clicáveis, só as que o papel do usuário libera -->
+    <!-- MENU: grade de áreas clicáveis, só os módulos liberados para a pessoa -->
     <div id="menuSecoes" class="menu-secoes-grid" style="display:none;"></div>
 
     <!-- ÁREA: Cardápio -->
@@ -304,7 +304,7 @@
     <div id="areaNotif" class="admin-section area-detalhe" style="display:none;">
       <a href="#" class="voltar-menu" onclick="mostrarMenu(); return false;">← Voltar ao painel</a>
       <h3>📨 Notificações Recebidas</h3>
-      <p style="color:var(--ink-soft);font-size:13.5px;">Enviadas pela equipe na página Qualidade e Segurança. Só quem tem papel Qualidade, Direção ou admin consegue ver este conteúdo.</p>
+      <p style="color:var(--ink-soft);font-size:13.5px;">Enviadas pela equipe na página Qualidade e Segurança. Só quem tem este módulo liberado consegue ver este conteúdo.</p>
       <select id="notifFiltro" onchange="renderizarListaNotif()">
         <option value="">Todas</option>
         <option value="nova">Novas</option>
@@ -407,12 +407,66 @@
         <p id="inscritosResumo" class="doc-meta"></p>
         <input type="search" id="buscaInscrito" placeholder="Buscar por nome" oninput="renderizarInscritos()">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button id="btnAbrirInscManual" onclick="abrirInscManual()">+ Inscrever alguém</button>
           <button onclick="emitirTodos()">Emitir certificado de todos os presentes</button>
           <button onclick="carregarInscritos()" style="background:#8a93a8;">Atualizar lista</button>
+        </div>
+        <div id="formInscManual" style="display:none;margin-top:18px;padding:4px 18px 18px;border:1px solid #ddd;border-radius:14px;">
+          <label>Nome completo</label>
+          <input type="text" id="mNome" maxlength="120" placeholder="Como deve sair no certificado">
+          <label>CPF</label>
+          <input type="text" id="mCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" oninput="this.value = formatarCpf(this.value)">
+          <p class="doc-meta" style="margin:4px 0 0;">O CPF não fica guardado. É com ele que a pessoa encontra o certificado depois.</p>
+          <div class="aniv-data-row" style="grid-template-columns:1fr 1fr;">
+            <div><label>E-mail (opcional)</label><input type="text" id="mEmail" maxlength="150" placeholder="nome@exemplo.com"></div>
+            <div><label>Telefone (opcional)</label><input type="text" id="mTel" maxlength="30" placeholder="(74) 90000-0000"></div>
+          </div>
+          <div class="aniv-data-row" style="grid-template-columns:1fr 1fr;">
+            <div><label>Setor (opcional)</label><input type="text" id="mSetor" maxlength="80" placeholder="Ex.: Enfermaria"></div>
+            <div><label>Cargo (opcional)</label><input type="text" id="mCargo" maxlength="80" placeholder="Ex.: Técnica de enfermagem"></div>
+          </div>
+          <div class="curso-switches">
+            <label class="switch-linha"><input type="checkbox" id="mPresente"> <span>Já marcar como presente</span></label>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button id="btnInscManual" onclick="inscreverManual()">Inscrever</button>
+            <button onclick="fecharInscManual()" style="background:#8a93a8;">Fechar</button>
+          </div>
+          <p id="msgInscManual" class="admin-msg"></p>
         </div>
         <p id="msgInscritos" class="admin-msg"></p>
         <div id="listaInscritos" style="margin-top:12px;">Carregando…</div>
       </div>
+    </div>
+
+    <!-- ÁREA: Acessos (só admin) -->
+    <div id="areaAcessos" class="admin-section area-detalhe" style="display:none;">
+      <a href="#" class="voltar-menu" onclick="mostrarMenu(); return false;">← Voltar ao painel</a>
+      <h3 id="acessoFormTitulo">🔑 Acessos</h3>
+      <p style="color:var(--ink-soft);font-size:13.5px;">Cadastre quem entra no painel e marque o que cada pessoa pode usar. Ela recebe um e-mail com o link para criar a própria senha.</p>
+      <label for="acessoNome">Nome</label>
+      <input type="text" id="acessoNome" maxlength="120" placeholder="Ex.: Maria Santos">
+      <label for="acessoEmail">E-mail</label>
+      <input type="email" id="acessoEmail" maxlength="150" placeholder="maria@exemplo.com">
+      <label for="acessoTipo">Tipo de acesso</label>
+      <select id="acessoTipo" onchange="atualizarTipoAcesso()">
+        <option value="equipe">Só os módulos marcados</option>
+        <option value="admin">Administrador: usa tudo e cadastra pessoas</option>
+      </select>
+      <div id="acessoModulosBloco">
+        <label>Módulos liberados</label>
+        <div id="acessoModulos" class="curso-switches"></div>
+        <a href="#" onclick="marcarTodosModulos(); return false;" style="color:var(--teal);font-size:13px;font-weight:700;">Marcar ou desmarcar todos</a>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button id="btnSalvarAcesso" onclick="salvarAcesso()">Cadastrar pessoa</button>
+        <button id="btnCancelarAcesso" onclick="limparFormAcesso()" style="display:none;background:#8a93a8;">Cancelar edição</button>
+      </div>
+      <p id="msgAcesso" class="admin-msg"></p>
+
+      <h3 style="margin-top:28px;">Pessoas cadastradas</h3>
+      <p style="color:var(--ink-soft);font-size:13.5px;">Bloquear tira o acesso na hora e mantém o cadastro, para liberar de novo se precisar.</p>
+      <div id="listaAcessos" style="margin-top:10px;">Carregando…</div>
     </div>
 
   </div>
@@ -446,6 +500,9 @@
     { area: 'qualidade', id: 'indicadores', icone: '📈', titulo: 'Indicadores de Qualidade', elId: 'areaInd', onAbrir: () => carregarListaInd() },
     { area: 'notificacoes', icone: '📨', titulo: 'Notificações Recebidas', elId: 'areaNotif', onAbrir: () => carregarListaNotif() },
     { area: 'cursos', icone: '📜', titulo: 'Cursos e Certificados', elId: 'areaCursos', onAbrir: () => { voltarParaCursos(); carregarListaCursos(); } },
+    // Área com href abre uma página própria em vez de um bloco deste painel.
+    { area: 'boletim', icone: '📊', titulo: 'Boletim Epidemiológico', href: 'boletim.html' },
+    { area: 'acessos', icone: '🔑', titulo: 'Acessos', elId: 'areaAcessos', onAbrir: () => { limparFormAcesso(); carregarListaAcessos(); } },
   ];
 
   let usuario = null;
@@ -455,13 +512,14 @@
 
   // ---- Navegação do painel (menu de cards -> área específica -> voltar) ----
   function mostrarMenu() {
-    AREAS.forEach(a => document.getElementById(a.elId).style.display = 'none');
+    AREAS.filter(a => a.elId).forEach(a => document.getElementById(a.elId).style.display = 'none');
     document.getElementById('menuSecoes').style.display = 'grid';
   }
 
   function abrirArea(area) {
-    document.getElementById('menuSecoes').style.display = 'none';
     const def = AREAS.find(a => (a.id || a.area) === area);
+    if (def.href) { window.location.href = def.href; return; }
+    document.getElementById('menuSecoes').style.display = 'none';
     document.getElementById(def.elId).style.display = 'block';
     def.onAbrir();
   }
@@ -1774,6 +1832,7 @@
     document.getElementById('inscritosTitulo').textContent = cursosCache[id]?.titulo || 'Inscritos';
     document.getElementById('buscaInscrito').value = '';
     document.getElementById('msgInscritos').textContent = '';
+    fecharInscManual();
     carregarInscritos();
   }
 
@@ -1851,6 +1910,80 @@
         </div>
       `;
     }).join('');
+  }
+
+  // ---- Inscrição feita pelo admin (quem chegou sem se inscrever, por exemplo) ----
+  // Vale mesmo com as inscrições fechadas. O id é o mesmo da inscrição pública,
+  // então a mesma pessoa nunca fica inscrita duas vezes no mesmo curso.
+  function limparInscManual() {
+    ['mNome', 'mCpf', 'mEmail', 'mTel', 'mSetor', 'mCargo'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('mPresente').checked = false;
+  }
+
+  function abrirInscManual() {
+    document.getElementById('formInscManual').style.display = 'block';
+    document.getElementById('mNome').focus();
+  }
+
+  function fecharInscManual() {
+    limparInscManual();
+    document.getElementById('msgInscManual').textContent = '';
+    document.getElementById('formInscManual').style.display = 'none';
+  }
+
+  async function inscreverManual() {
+    const msg = document.getElementById('msgInscManual');
+    const btn = document.getElementById('btnInscManual');
+    const erro = t => { msg.textContent = t; msg.className = 'admin-msg err'; };
+    const v = id => document.getElementById(id).value.trim();
+    const idCurso = cursoAbertoId;
+    const curso = cursosCache[idCurso] || {};
+    const nome = v('mNome').replace(/\s+/g, ' ');
+    const email = v('mEmail');
+    const presente = document.getElementById('mPresente').checked;
+    if (nome.length < 3) return erro('Escreva o nome completo da pessoa.');
+    if (!cpfValido(v('mCpf'))) return erro('Confira o CPF: os números digitados não formam um CPF válido.');
+    if (email && !/.+@.+\..+/.test(email)) return erro('Confira o e-mail ou deixe o campo em branco.');
+    const hash = cpfHash(v('mCpf'));
+    const dados = {
+      cursoId: idCurso, nome, cpfHash: hash, email,
+      telefone: v('mTel'), setor: v('mSetor'), cargo: v('mCargo'),
+      criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+    };
+    if (presente) dados.presente = true;
+    btn.disabled = true;
+    msg.textContent = 'Inscrevendo…';
+    msg.className = 'admin-msg';
+    try {
+      const ref = db.collection('inscricoes').doc(idCurso + '_' + hash);
+      const existente = await ref.get();
+      if (existente.exists) {
+        return erro(`Este CPF já está inscrito neste curso, em nome de ${existente.data().nome || 'outra pessoa'}.`);
+      }
+      await ref.set(dados);
+      // Quem já está presente não precisa da confirmação com data e horário.
+      if (email && !presente) {
+        emailInscricao({
+          para: email, nome, curso: curso.titulo || '',
+          data: dataBr(curso.dataInicio) + (curso.dataFim ? ' a ' + dataBr(curso.dataFim) : ''),
+          horario: curso.horario || '', local: curso.local || '',
+          linkCurso: linkInscricao(idCurso),
+        });
+      }
+      if (cursoAbertoId !== idCurso) return;
+      limparInscManual();
+      msg.textContent = `${nome} foi inscrito(a)${presente ? ' e já está com presença confirmada' : ''}. Se quiser, inscreva a próxima pessoa.`;
+      msg.className = 'admin-msg ok';
+      document.getElementById('mNome').focus();
+      carregarInscritos();
+    } catch (e) {
+      console.error('Erro na inscrição manual:', e);
+      erro(e.code === 'permission-denied'
+        ? 'O banco recusou a inscrição. Publique a versão nova do firestore.rules no Firebase e tente de novo.'
+        : 'Não foi possível inscrever: ' + e.message);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   async function alternarPresenca(idInscricao, presente) {
@@ -1957,6 +2090,224 @@
     }
   }
 
+  // ---- Acessos: quem entra no painel e quais módulos usa (só admin) ----
+  let acessosCache = {};
+  let acessoEditandoId = null;
+
+  function msgAcesso(texto, tipo) {
+    const msg = document.getElementById('msgAcesso');
+    msg.textContent = texto;
+    msg.className = 'admin-msg' + (tipo ? ' ' + tipo : '');
+  }
+
+  function desenharModulos(marcados) {
+    document.getElementById('acessoModulos').innerHTML = Object.entries(MODULOS).map(([id, m]) => `
+      <label class="switch-linha"><input type="checkbox" value="${esc(id)}" ${marcados.includes(id) ? 'checked' : ''}>
+        <span>${esc(m.nome)}${m.aviso ? ` <small style="font-weight:400;">(${esc(m.aviso)})</small>` : ''}</span></label>`).join('');
+  }
+
+  function modulosMarcados() {
+    return [...document.querySelectorAll('#acessoModulos input:checked')].map(i => i.value);
+  }
+
+  function marcarTodosModulos() {
+    const caixas = [...document.querySelectorAll('#acessoModulos input')];
+    const marcar = caixas.some(c => !c.checked);
+    caixas.forEach(c => { c.checked = marcar; });
+  }
+
+  function atualizarTipoAcesso() {
+    const admin = document.getElementById('acessoTipo').value === 'admin';
+    document.getElementById('acessoModulosBloco').style.display = admin ? 'none' : 'block';
+  }
+
+  function limparFormAcesso() {
+    acessoEditandoId = null;
+    document.getElementById('acessoNome').value = '';
+    const email = document.getElementById('acessoEmail');
+    email.value = '';
+    email.disabled = false;
+    const tipo = document.getElementById('acessoTipo');
+    tipo.value = 'equipe';
+    tipo.disabled = false;
+    desenharModulos([]);
+    atualizarTipoAcesso();
+    document.getElementById('acessoFormTitulo').textContent = '🔑 Acessos';
+    document.getElementById('btnSalvarAcesso').textContent = 'Cadastrar pessoa';
+    document.getElementById('btnCancelarAcesso').style.display = 'none';
+    msgAcesso('');
+  }
+
+  function editarAcesso(id) {
+    const p = acessosCache[id];
+    if (!p) return;
+    limparFormAcesso();
+    acessoEditandoId = id;
+    document.getElementById('acessoNome').value = p.nome || '';
+    const email = document.getElementById('acessoEmail');
+    email.value = p.email || '';
+    email.disabled = !!p.email; // o e-mail é o login; só dá para completar quando falta
+    const tipo = document.getElementById('acessoTipo');
+    tipo.value = p.papel === 'admin' ? 'admin' : 'equipe';
+    tipo.disabled = id === usuario.uid; // ninguém tira o próprio acesso de administrador
+    desenharModulos(p.papel === 'admin' ? [] : modulosDoUsuario({ ...p, ativo: true }));
+    atualizarTipoAcesso();
+    document.getElementById('acessoFormTitulo').textContent = '🔑 Editar acesso';
+    document.getElementById('btnSalvarAcesso').textContent = 'Salvar alterações';
+    document.getElementById('btnCancelarAcesso').style.display = 'inline-block';
+    document.getElementById('areaAcessos').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function erroAcesso(e) {
+    const conhecidos = {
+      'auth/email-already-in-use': 'Este e-mail já tem uma conta. Procure a pessoa na lista abaixo e use Editar ou Desbloquear. Se ela não estiver na lista, a conta foi criada direto no Firebase e precisa ser ligada por lá.',
+      'auth/invalid-email': 'Confira o e-mail digitado.',
+      'auth/admin-restricted-operation': 'O Firebase está bloqueando a criação de contas. Em Authentication, Configurações, Ações do usuário, marque "Ativar criação (inscrição)".',
+      'auth/operation-not-allowed': 'O Firebase está bloqueando a criação de contas. Confira se o login por E-mail/senha está ativo em Authentication.',
+      'auth/too-many-requests': 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.',
+      'auth/network-request-failed': 'Sem conexão. Confira a internet e tente de novo.',
+      'permission-denied': 'O Firebase recusou a gravação. Confira se as regras novas (firestore.rules) foram publicadas.',
+    };
+    return conhecidos[e.code] || 'Erro: ' + e.message;
+  }
+
+  // Cria a conta num app do Firebase à parte: criar pelo principal trocaria o
+  // login do administrador pelo da pessoa nova.
+  async function criarContaComAcesso(email, dados) {
+    const app = firebase.initializeApp(firebaseConfig, 'cadastro-' + Date.now());
+    try {
+      const authCadastro = app.auth();
+      await authCadastro.setPersistence(firebase.auth.Auth.Persistence.NONE);
+      const sorteio = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const { user } = await authCadastro.createUserWithEmailAndPassword(email, 'Aa1!' + sorteio);
+      try {
+        await db.collection('usuarios').doc(user.uid).set(dados);
+      } catch (e) {
+        // Sem o cadastro, a conta ficaria solta e o e-mail preso: desfaz.
+        await user.delete().catch(err => console.error('Conta criada não pôde ser desfeita:', err));
+        throw e;
+      }
+    } finally {
+      await app.delete().catch(() => {});
+    }
+  }
+
+  async function salvarAcesso() {
+    const nome = document.getElementById('acessoNome').value.trim();
+    const email = document.getElementById('acessoEmail').value.trim().toLowerCase();
+    const admin = document.getElementById('acessoTipo').value === 'admin';
+    const modulos = admin ? [] : modulosMarcados();
+    const id = acessoEditandoId;
+    const antes = id ? acessosCache[id] : null;
+    if (!nome) return msgAcesso('Preencha o nome.', 'err');
+    if (!email && !id) return msgAcesso('Preencha o e-mail.', 'err');
+    if (!admin && modulos.length === 0) return msgAcesso('Marque pelo menos um módulo. Para tirar todo o acesso, use Bloquear na lista.', 'err');
+    if (admin && (!antes || antes.papel !== 'admin')
+      && !confirm(`${nome} vai poder usar todos os módulos e também cadastrar e bloquear pessoas. Confirmar?`)) return;
+
+    // Quem já tinha papel de setor (nutricao, rh...) continua com ele como rótulo.
+    const papel = admin ? 'admin' : (antes && antes.papel && antes.papel !== 'admin' ? antes.papel : 'equipe');
+    const dados = {
+      nome, email, papel, modulos,
+      atualizadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+      atualizadoPor: usuario.nome || usuario.email,
+    };
+    const btn = document.getElementById('btnSalvarAcesso');
+    btn.disabled = true;
+    msgAcesso('Salvando…');
+    try {
+      if (id) {
+        await db.collection('usuarios').doc(id).update(dados);
+        limparFormAcesso();
+        msgAcesso(`Acesso de ${nome} atualizado.`, 'ok');
+      } else {
+        await criarContaComAcesso(email, { ...dados, ativo: true });
+        limparFormAcesso();
+        try {
+          await enviarLinkSenha(email);
+          msgAcesso(`${nome} foi cadastrado(a). O link para criar a senha foi para ${email} e vale por cerca de 1 hora. Peça para olhar também o spam.`, 'ok');
+        } catch (e) {
+          console.error('Link de senha:', e);
+          msgAcesso(`${nome} foi cadastrado(a), mas o e-mail não saiu. Use "Enviar link de senha" na lista.`, 'err');
+        }
+      }
+      carregarListaAcessos();
+    } catch (e) {
+      console.error('Erro ao salvar acesso:', e);
+      msgAcesso(erroAcesso(e), 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function alternarBloqueio(id) {
+    const p = acessosCache[id];
+    if (!p) return;
+    const bloquear = p.ativo !== false;
+    if (bloquear && !confirm(`Bloquear o acesso de ${p.nome || p.email || 'esta pessoa'}? Ela deixa de usar o painel na hora.`)) return;
+    try {
+      await db.collection('usuarios').doc(id).update({
+        ativo: !bloquear,
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+        atualizadoPor: usuario.nome || usuario.email,
+      });
+      if (acessoEditandoId === id) limparFormAcesso();
+      msgAcesso(bloquear ? 'Acesso bloqueado.' : 'Acesso liberado de novo.', 'ok');
+      carregarListaAcessos();
+    } catch (e) {
+      msgAcesso(erroAcesso(e), 'err');
+    }
+  }
+
+  async function reenviarLinkSenha(id) {
+    const p = acessosCache[id];
+    if (!p || !p.email) return;
+    try {
+      await enviarLinkSenha(p.email);
+      msgAcesso(`Link de senha enviado para ${p.email}. Vale por cerca de 1 hora.`, 'ok');
+    } catch (e) {
+      msgAcesso(erroAcesso(e), 'err');
+    }
+    document.getElementById('msgAcesso').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function carregarListaAcessos() {
+    const el = document.getElementById('listaAcessos');
+    try {
+      const snap = await db.collection('usuarios').get();
+      acessosCache = {};
+      const itens = snap.docs.map(doc => {
+        acessosCache[doc.id] = doc.data();
+        return { id: doc.id, ...doc.data() };
+      }).sort((a, b) => (a.ativo === false) - (b.ativo === false)
+        || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+      el.innerHTML = itens.map(p => {
+        const ativo = p.ativo !== false;
+        const mods = modulosDoUsuario({ ...p, ativo: true });
+        const resumo = p.papel === 'admin' ? 'Administrador: todos os módulos'
+          : (mods.map(m => MODULOS[m].nome).join(', ') || 'Nenhum módulo liberado');
+        const euMesmo = p.id === usuario.uid;
+        return `
+          <div class="destaque-admin-row ${ativo ? '' : 'linha-oculta'}">
+            <div>
+              <p class="doc-title" style="margin:0;">${esc(p.nome || p.email || 'Sem nome')}${euMesmo ? ' (você)' : ''}
+                ${ativo ? '' : '<span class="status-pill status-oculto">Bloqueado</span>'}</p>
+              <p class="doc-meta" style="margin:0;">${esc(p.email || 'e-mail não registrado: use Editar para completar')}</p>
+              <p class="doc-meta" style="margin:0;">${esc(resumo)}</p>
+            </div>
+            <div class="row-actions">
+              <button class="btn-toggle editar" onclick="editarAcesso('${esc(p.id)}')">Editar</button>
+              ${p.email && ativo ? `<button class="btn-toggle reativar" onclick="reenviarLinkSenha('${esc(p.id)}')">Enviar link de senha</button>` : ''}
+              ${euMesmo ? '' : `<button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarBloqueio('${esc(p.id)}')">${ativo ? 'Bloquear' : 'Desbloquear'}</button>`}
+            </div>
+          </div>`;
+      }).join('');
+    } catch (e) {
+      console.error('Erro ao listar acessos:', e);
+      el.innerHTML = `<p class="doc-meta">${esc(erroAcesso(e))}</p>`;
+    }
+  }
+
   // ---- Alternar ativo/oculto (reaproveitado por destaque, comunicados e POPs) ----
   async function alternarAtivo(colecao, id, estavaAtivo, recarregar) {
     try {
@@ -1984,9 +2335,9 @@
     if (!usuario) { window.location.href = 'login.html'; return; }
 
     document.getElementById('usuarioInfo').textContent =
-      `${usuario.nome || usuario.email} · ${usuario.papel || 'sem papel'}`;
+      `${usuario.nome || usuario.email}${ehAdministrador(usuario) ? ' · administrador' : ''}`;
 
-    areasLiberadas = AREAS.filter(def => podeEditar(def.area, usuario.papel));
+    areasLiberadas = AREAS.filter(def => podeEditar(def.area, usuario));
 
     if (areasLiberadas.length === 0) {
       document.getElementById('semPermissao').style.display = 'block';

@@ -7,75 +7,107 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function papel() {
-      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.papel;
+    function usuario() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
     }
 
-    function temPapel(papeis) {
-      return logado() && papel() in papeis;
+    function ativo(u) {
+      return u.get("ativo", true) == true;
     }
 
-    // Cada funcionário só lê o próprio documento de usuário (nome/papel).
-    // A criação/edição de usuários é feita manualmente pelo admin no Console.
+    function ehAdmin() {
+      return logado() && ativo(usuario()) && usuario().get("papel", "") == "admin";
+    }
+
+    // Quem pode usar um módulo: admin sempre; os demais, se o módulo estiver na lista
+    // "modulos" do cadastro (tela Acessos). Cadastros antigos, sem essa lista, seguem
+    // valendo pelo papel. Os nomes dos módulos são os mesmos de js/auth.js.
+    function pode(modulo, papeisAntigos) {
+      return logado() && ativo(usuario())
+        && (usuario().get("papel", "") == "admin"
+            || ("modulos" in usuario()
+                ? modulo in usuario().modulos
+                : usuario().get("papel", "") in papeisAntigos));
+    }
+
+    // Cadastro de pessoas — cada uma lê só o próprio; o admin lê e grava todos.
+    // O admin não consegue bloquear nem rebaixar a si mesmo, para o portal nunca
+    // ficar sem ninguém que administre. Ninguém apaga: para tirar o acesso, bloqueia.
     match /usuarios/{uid} {
-      allow read: if logado() && request.auth.uid == uid;
-      allow write: if false;
+      allow read: if logado() && (request.auth.uid == uid || ehAdmin());
+      allow create: if ehAdmin() && cadastroValido();
+      allow update: if ehAdmin() && cadastroValido()
+                    && (request.auth.uid != uid
+                        || (request.resource.data.papel == "admin"
+                            && request.resource.data.get("ativo", true) == true));
+      allow delete: if false;
+    }
+
+    function cadastroValido() {
+      let d = request.resource.data;
+      return d.papel is string && d.papel.size() <= 40
+        && d.get("nome", "") is string && d.get("nome", "").size() <= 120
+        && d.get("email", "") is string && d.get("email", "").size() <= 150
+        && d.get("modulos", []) is list && d.get("modulos", []).size() <= 40
+        && d.get("ativo", true) is bool;
     }
 
     // Cardápio da semana — leitura pública (a Home não exige login), escrita só Nutrição/admin.
     match /cardapio/{semanaId} {
       allow read: if true;
-      allow write: if temPapel(["admin", "nutricao"]);
+      allow write: if pode("cardapio", ["nutricao"]);
     }
 
     // Documento em destaque — leitura pública, escrita Direção/NEP/admin.
     match /destaque/{docId} {
       allow read: if true;
-      allow write: if temPapel(["admin", "direcao", "educacao_permanente"]);
+      allow write: if pode("destaque", ["direcao", "educacao_permanente"]);
     }
 
     // Comunicados — leitura pública, escrita Direção/admin.
     match /comunicados/{id} {
       allow read: if true;
-      allow write: if temPapel(["admin", "direcao"]);
+      allow write: if pode("comunicados", ["direcao"]);
+      // Quem cuida dos cursos só publica o aviso automático de curso novo.
+      allow create: if pode("cursos", []) && request.resource.data.titulo.matches("Novo curso: .*");
     }
 
     // Aniversariantes — leitura pública, escrita RH/admin.
     match /aniversariantes/{id} {
       allow read: if true;
-      allow write: if temPapel(["admin", "rh"]);
+      allow write: if pode("aniversariantes", ["rh"]);
     }
 
     // Protocolos e POPs — leitura pública, escrita NEP/admin.
     match /pops/{id} {
       allow read: if true;
-      allow write: if temPapel(["admin", "educacao_permanente"]);
+      allow write: if pode("pops", ["educacao_permanente"]);
     }
 
     // Educação Permanente (treinamentos, materiais, certificados, links) — leitura pública, escrita NEP/admin.
     match /educacao/{id} {
       allow read: if true;
-      allow write: if temPapel(["admin", "educacao_permanente"]);
+      allow write: if pode("educacao", ["educacao_permanente"]);
     }
 
     // Mural de alertas de segurança — leitura pública, escrita Qualidade/admin.
     match /alertas/{id} {
       allow read: if true;
-      allow write: if temPapel(["admin", "qualidade"]);
+      allow write: if pode("qualidade", ["qualidade"]);
     }
 
     // Indicadores de qualidade — leitura pública, escrita Qualidade/admin.
     match /indicadores/{id} {
       allow read: if true;
-      allow write: if temPapel(["admin", "qualidade"]);
+      allow write: if pode("qualidade", ["qualidade"]);
     }
 
     // Notificações de evento adverso.
     // Qualquer pessoa pode ENVIAR (sem login, para permitir notificação anônima),
-    // mas ninguém pode ler, alterar ou apagar sem ser Qualidade/Direção/admin.
+    // mas ninguém pode ler, alterar ou apagar sem ter o módulo Notificações.
     // A validação abaixo limita o tamanho e os campos do que entra.
     match /notificacoes/{id} {
-      allow read, update, delete: if temPapel(["admin", "qualidade", "direcao"]);
+      allow read, update, delete: if pode("notificacoes", ["qualidade", "direcao"]);
       allow create: if request.resource.data.keys().hasOnly(
                          ["tipo", "dataEvento", "setor", "descricao", "dano", "contato", "status", "criadoEm"])
                     && request.resource.data.keys().hasAll(
@@ -94,17 +126,18 @@ service cloud.firestore {
 
     // ---- Cursos, inscrições e certificados (Educação Permanente) ----
 
-    // Cursos — leitura pública (a página de inscrição não exige login), escrita só admin.
+    // Cursos — leitura pública (a página de inscrição não exige login), escrita de quem tem o módulo Cursos.
     match /cursos/{id} {
       allow read: if true;
-      allow write: if temPapel(["admin"]);
+      allow write: if pode("cursos", []);
     }
 
     // Inscrições — qualquer pessoa se inscreve sem login, desde que as inscrições
-    // daquele curso estejam abertas. Só o admin lê, altera e apaga.
+    // daquele curso estejam abertas. Só quem tem o módulo Cursos lê, altera e apaga, e também
+    // pode inscrever alguém pelo painel, mesmo com as inscrições fechadas.
     // O CPF não é gravado: o que entra é o cpfHash, gerado no navegador.
     match /inscricoes/{id} {
-      allow read, update, delete: if temPapel(["admin"]);
+      allow read, write: if pode("cursos", []);
       allow create: if request.resource.data.keys().hasOnly(
                          ["cursoId", "nome", "cpfHash", "email", "telefone", "setor", "cargo", "criadoEm"])
                     && request.resource.data.keys().hasAll(
@@ -123,10 +156,10 @@ service cloud.firestore {
     }
 
     // Check-in do dia — liberado enquanto o check-in daquele curso estiver aberto.
-    // Guarda só o nome e o cpfHash; só o admin lê.
+    // Guarda só o nome e o cpfHash; só quem tem o módulo Cursos lê.
     match /checkins/{id} {
-      allow read: if temPapel(["admin"]);
-      allow delete: if temPapel(["admin"]);
+      allow read: if pode("cursos", []);
+      allow delete: if pode("cursos", []);
       allow create, update: if request.resource.data.keys().hasOnly(["cursoId", "nome", "cpfHash", "em"])
                     && request.resource.data.keys().hasAll(["cursoId", "nome", "cpfHash", "em"])
                     && request.resource.data.cursoId is string
@@ -142,21 +175,28 @@ service cloud.firestore {
     // (o id vem dele), e a coleção não pode ser listada por ninguém de fora.
     match /certificados/{id} {
       allow get: if true;
-      allow list: if temPapel(["admin"]);
-      allow write: if temPapel(["admin"]);
+      allow list: if pode("cursos", []);
+      allow write: if pode("cursos", []);
     }
 
     // Validação pública pelo código impresso no certificado.
     match /validacoes/{codigo} {
       allow get: if true;
-      allow list: if temPapel(["admin"]);
-      allow write: if temPapel(["admin"]);
+      allow list: if pode("cursos", []);
+      allow write: if pode("cursos", []);
+    }
+
+    // Boletim Epidemiológico: destaques da semana e se ela está no site.
+    // O público só lê semana publicada; rascunho, só quem tem o módulo Boletim, que também escreve.
+    match /boletins/{semanaId} {
+      allow read: if resource.data.publicado == true || pode("boletim", ["direcao"]);
+      allow write: if pode("boletim", ["direcao"]);
     }
 
     // Documentos Institucionais — leitura pública, escrita Direção/admin.
     match /documentos/{id} {
       allow read: if true;
-      allow write: if temPapel(["admin", "direcao"]);
+      allow write: if pode("documentos", ["direcao"]);
     }
   }
 }

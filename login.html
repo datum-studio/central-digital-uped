@@ -16,6 +16,8 @@
     <label>Senha</label>
     <input type="password" id="senha" placeholder="••••••••">
     <button onclick="entrar()">Entrar</button>
+    <p style="text-align:center;margin-top:14px;"><a href="#" onclick="pedirSenha(); return false;" style="color:var(--teal);font-size:13px;font-weight:700;">Primeiro acesso ou esqueci a senha</a></p>
+    <p id="aviso" class="admin-msg ok" style="text-align:center;"></p>
     <p style="text-align:center;margin-top:16px;"><a href="index.html" style="color:var(--ink-soft);font-size:13px;">← Voltar para o portal</a></p>
   </div>
 
@@ -37,6 +39,25 @@
       erro.textContent = 'E-mail ou senha inválidos. Confira e tente novamente.';
       console.error(e);
     }
+  }
+  // Manda o link do Firebase para a pessoa criar ou trocar a própria senha.
+  async function pedirSenha() {
+    const email = document.getElementById('email').value.trim();
+    const erro = document.getElementById('erro');
+    const aviso = document.getElementById('aviso');
+    erro.textContent = '';
+    aviso.textContent = '';
+    if (!email) { erro.textContent = 'Digite seu e-mail acima e clique de novo.'; return; }
+    try {
+      await enviarLinkSenha(email);
+    } catch (e) {
+      if (e.code !== 'auth/user-not-found') {
+        erro.textContent = e.code === 'auth/invalid-email' ? 'Confira o e-mail digitado.' : 'Não foi possível enviar agora. Tente de novo em alguns minutos.';
+        console.error(e);
+        return;
+      }
+    }
+    aviso.textContent = 'Se este e-mail estiver cadastrado, o link para criar a senha chega em instantes. Olhe também o spam.';
   }
   document.getElementById('senha').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
 </script>

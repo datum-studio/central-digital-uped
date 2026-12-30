@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boletim Epidemiológico — Central Digital UPED</title>
+<link rel="icon" type="image/png" href="img/boletim/icone.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul-ped:#1B6CA8;
+    --azul-escuro:#0F4A78;
+    --azul-claro:#E9F3FB;
+    --risco-azul:#2E86DE;
+    --risco-verde:#27AE60;
+    --risco-amarelo:#F0A500;
+    --risco-vermelho:#E5484D;
+    --bg:#F3F6F9;
+    --card:#FFFFFF;
+    --texto:#1D2939;
+    --texto-suave:#5B6675;
+    --borda:#E3E9EF;
+    --radius:16px;
+    --font-display:'Baloo 2', sans-serif;
+    --font-body:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--texto);
+    font-family:var(--font-body);
+    padding:24px; display:flex; justify-content:center;
+  }
+  .boletim{ width:100%; max-width:1100px; }
+
+  /* ---------- LOADER / UPLOAD ---------- */
+  .loader-screen{
+    background:var(--card); border-radius:var(--radius); padding:48px 32px;
+    text-align:center; border:2px dashed var(--borda);
+  }
+  .loader-screen h2{ font-family:var(--font-display); color:var(--azul-escuro); margin-top:0;}
+  .loader-screen p{ color:var(--texto-suave); margin-bottom:24px;}
+  .upload-row{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:20px;}
+  .upload-box{
+    border:2px solid var(--borda); border-radius:12px; padding:20px; width:220px;
+    background:var(--azul-claro); cursor:pointer; transition:.15s;
+  }
+  .upload-box:hover{ border-color:var(--azul-ped); }
+  .upload-box.filled{ border-color:var(--risco-verde); background:#EAF9EF; }
+  #loaderChecklist{ text-align:left; margin-top:18px; display:none; }
+  #loaderChecklist .diag-secao-titulo:first-child{ margin-top:0; }
+  .upload-box input{ display:none; }
+  .upload-box .label{ font-weight:700; color:var(--azul-escuro); display:block; margin-bottom:4px;}
+  .upload-box .status{ font-size:13px; color:var(--texto-suave); }
+  .btn{
+    background:var(--azul-ped); color:#fff; border:none; padding:12px 28px;
+    border-radius:10px; font-weight:700; font-family:var(--font-body); cursor:pointer; font-size:15px;
+  }
+  .btn:disabled{ background:#B7C6D3; cursor:not-allowed; }
+  .firebase-note{ font-size:12.5px; color:var(--texto-suave); margin-top:24px; border-top:1px solid var(--borda); padding-top:16px;}
+  .firebase-note code{ background:#F0F3F6; padding:1px 6px; border-radius:4px; }
+
+  /* ---------- HEADER ---------- */
+  .header-wrap{
+    position:relative; background:#fff; overflow:visible; margin-bottom:18px;
+    padding:0 0 16px; border-radius:4px;
+  }
+  .header-bg{ position:absolute; inset:0; z-index:0; pointer-events:none; }
+  .header{
+    position:relative; z-index:1;
+    display:flex; align-items:center; padding:16px 28px 4px; gap:0; background:transparent;
+  }
+  .header .brand{ display:flex; flex-direction:column; align-items:flex-start; flex-shrink:0; background:transparent; border:none; box-shadow:none; outline:none; }
+  .brand-mark{ height:104px; display:block; border:none; box-shadow:none; border-radius:0; outline:none; background:transparent; }
+  .divisor-vert{
+    width:3px; background:var(--azul-ped); border-radius:3px;
+    margin:2px 30px; align-self:stretch; min-height:110px;
+  }
+  .titulo-bloco{ flex:1; min-width:0; }
+  .header h1{
+    font-family:var(--font-display); margin:0; line-height:.95; color:var(--azul-escuro);
+    font-weight:800; text-transform:uppercase; letter-spacing:.005em;
+  }
+  .header h1 .linha1{ font-size:72px; display:block; }
+  .header h1 .linha2{ font-size:33px; display:block; letter-spacing:.005em; margin-top:1px; }
+  .linha-deco{ display:block; margin-top:9px; }
+  .mascote-header{
+    height:160px; max-height:160px; width:auto; object-fit:contain; object-position:top center;
+    flex-shrink:0; align-self:flex-start; margin:6px -4px 0 12px;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.10));
+  }
+
+  /* faixa da semana epidemiológica */
+  .faixa-se{
+    position:relative; z-index:1;
+    margin:6px 28px 0; background:#fff;
+    border:2.5px solid var(--azul-ped); border-radius:32px;
+    padding:11px 26px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  }
+  .faixa-se .bloco{ display:flex; align-items:center; gap:11px; }
+  .faixa-se .rot{
+    font-family:var(--font-body); font-weight:800; font-size:15px;
+    color:var(--azul-escuro); text-transform:uppercase; letter-spacing:.01em; white-space:nowrap;
+  }
+  .faixa-se .caixa-se{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:104px; height:32px; padding:0 12px;
+    border:2px solid var(--azul-ped); border-radius:9px;
+    font-family:var(--font-display); font-weight:800; font-size:17px; color:var(--azul-escuro);
+  }
+  .faixa-se .sep-vert{ width:2px; height:34px; background:var(--azul-ped); border-radius:2px; flex-shrink:0; }
+  .faixa-se .datas{
+    display:flex; align-items:baseline; gap:5px;
+    font-weight:800; font-size:16px; color:var(--azul-escuro); font-family:var(--font-body);
+  }
+  .faixa-se .camp{
+    display:inline-block; min-width:0; text-align:center; padding:0 1px;
+    border:none;
+  }
+  .faixa-se .camp.ano{ min-width:0; }
+  .faixa-se .barra{ color:var(--azul-escuro); font-weight:800; }
+  .faixa-se .liga{ margin:0 7px; font-weight:800; }
+  .header .incompleto{
+    display:inline-block; margin-top:6px; background:#F0A500; color:#4A3300;
+    font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px;
+  }
+
+  /* ---------- SECTION WRAPPER ---------- */
+  .section{
+    background:var(--card); border-radius:var(--radius); margin-bottom:18px;
+    border:1px solid var(--borda); overflow:hidden;
+  }
+  .section-title{
+    font-family:var(--font-display); font-size:14.5px; color:#fff;
+    display:flex; align-items:center; gap:8px; margin:0; font-weight:700;
+    text-transform:uppercase; letter-spacing:.03em; padding:11px 22px;
+  }
+  .section-title .ico{ font-size:16px; }
+  .section-body{ padding:20px 22px; }
+  .bar-cenario{ background:#6C4BA6; }
+  .bar-alerta{ background:#E5484D; }
+  .bar-dashboard{ background:var(--azul-ped); }
+  .bar-producao{ background:#2F8F5B; }
+  .bar-comparativo{ background:#4B3F8F; }
+  .bar-destaques{ background:#F0A500; }
+
+  /* ---------- KPI CARDS ---------- */
+  /* ── INDICADORES PRINCIPAIS — painel e aba ─────────────────── */
+  .indicadores-panel{
+    border:1.5px solid var(--azul-ped); border-radius:14px;
+    background:#fff; margin-bottom:18px; overflow:hidden;
+  }
+  .indicadores-header-row{
+    display:flex; align-items:stretch;
+  }
+  .indicadores-tab{
+    background:#1B6CA8; color:#fff;
+    font-family:var(--font-display); font-weight:700; font-size:15px; line-height:1;
+    text-transform:uppercase; letter-spacing:.04em;
+    padding:9px 24px; white-space:nowrap;
+    border-radius:0 0 14px 0; /* canto direito-inferior curvo; top-left clipped pelo painel */
+  }
+
+  /* ── INDICADORES PRINCIPAIS — cards ───────────────────────── */
+  .indicadores-panel .kpi-grid{
+    display:grid; grid-template-columns:repeat(6,1fr); gap:8px;
+    padding:8px 12px 12px;
+  }
+  @media(max-width:900px){ .indicadores-panel .kpi-grid{ grid-template-columns:repeat(3,1fr); gap:8px; } }
+  @media(max-width:560px){ .indicadores-panel .kpi-grid{ grid-template-columns:repeat(2,1fr); gap:6px; } }
+  .kpi{
+    background:#fff; border-radius:12px; border:1.5px solid; padding:10px 6px 8px;
+    text-align:center; display:flex; flex-direction:column; align-items:center; gap:3px;
+  }
+  .kpi .kpi-ico{ width:54px; height:54px; flex-shrink:0; }
+  .kpi .kpi-label{
+    font-size:10.5px; font-weight:700; color:#354764;
+    text-transform:uppercase; letter-spacing:.02em; line-height:1.3;
+    min-height:32px; display:flex; align-items:center; justify-content:center;
+  }
+  .kpi .kpi-value-box{
+    border:1.5px solid; border-radius:8px; padding:2px 8px; margin-top:3px;
+    font-family:var(--font-display); font-size:24px; font-weight:800;
+    color:inherit; width:calc(100% - 8px); box-sizing:border-box;
+  }
+  .kpi .kpi-compare{ font-size:9px; color:var(--texto-suave); font-weight:500; margin-top:2px; }
+  .kpi .kpi-var-box{
+    border:1.5px solid; border-radius:8px; padding:2px 6px; margin-top:1px;
+    width:calc(100% - 8px); box-sizing:border-box; text-align:center; background:#fff;
+  }
+  .kpi .kpi-var{ font-size:11px; font-weight:700; }
+  .kpi .kpi-var.up{ color:#27AE60; }
+  .kpi .kpi-var.down{ color:#E5484D; }
+  .kpi .kpi-var.flat{ color:var(--texto-suave); }
+  .kpi.pendente{ opacity:.55; }
+
+  /* ── CENÁRIO + ALERTA (dois painéis lado a lado) ────────────── */
+  .cenario-alerta-row{
+    display:flex; gap:14px; margin-bottom:18px; align-items:stretch;
+  }
+
+  /* --- Painel esquerdo: Cenário Epidemiológico --- */
+  .cenario-panel{
+    flex:1.65; border:1.5px solid #6C4BA6; border-radius:14px;
+    background:#fff; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .cenario-header-row{ display:flex; align-items:stretch; }
+  .cenario-tab{
+    background:#6C4BA6; color:#fff;
+    font-family:var(--font-display); font-weight:700; font-size:15px; line-height:1;
+    text-transform:uppercase; letter-spacing:.04em;
+    padding:9px 22px; white-space:nowrap;
+    border-radius:0 0 14px 0;
+  }
+  .cenario-body{ padding:16px 16px 14px; flex:1; display:flex; flex-direction:column; }
+
+  /* NÍVEL 1 — Circulação viral: grid 60/40, alinhado à esquerda */
+  .cenario-viral-row{
+    display:grid; grid-template-columns:1.5fr 1fr; align-items:flex-start;
+    padding-bottom:12px; margin-bottom:18px; border-bottom:1px solid #EDE8F5;
+  }
+  .cenario-viral-item{ display:flex; align-items:flex-start; gap:9px; min-width:0; }
+  .cenario-viral-item.secundario{ border-left:1px solid #EDE8F5; padding-left:16px; margin-left:4px; }
+  .cenario-viral-item .c-ico{ width:34px; height:34px; flex-shrink:0; margin-top:1px; }
+  .cenario-viral-txt{ min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .cenario-viral-lbl{
+    font-size:9px; font-weight:600; color:var(--texto-suave);
+    text-transform:uppercase; letter-spacing:.02em; white-space:nowrap;
+  }
+  .cenario-viral-valor{
+    font-size:22px; font-weight:800; color:var(--texto);
+    font-family:var(--font-display); overflow-wrap:break-word; line-height:1.1; min-height:24px;
+  }
+
+  /* NÍVEL 2 — Indicadores laboratoriais: faixa única, divisores discretos */
+  .cenario-lab-faixa{
+    display:grid; grid-template-columns:1fr 1fr 1fr;
+    background:#FAFAFC; border-radius:10px; padding:9px 4px; margin-bottom:16px;
+  }
+  .cenario-lab-item{
+    display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px;
+    padding:2px 6px;
+  }
+  .cenario-lab-item + .cenario-lab-item{ border-left:1px solid #E7E4EF; }
+  .cenario-lab-item .c-ico{ width:27px; height:27px; }
+  .cenario-lab-lbl{
+    font-size:9.5px; font-weight:700; color:var(--texto-suave);
+    text-transform:uppercase; letter-spacing:.02em;
+  }
+  .cenario-lab-num{ font-size:28px; font-weight:800; color:#6C4BA6; font-family:var(--font-display); line-height:1; margin-top:1px; }
+  #cAmostrasPositivas.cenario-lab-num{ color:#E5484D; }
+  #cPositividade.cenario-lab-num{ color:#00897B; }
+
+  /* NÍVEL 3 — Principais vírus detectados: síntese editorial com chips */
+  .cenario-detectados-row{ display:flex; align-items:center; gap:9px; }
+  .cenario-detectados-row .c-ico{ width:26px; height:26px; flex-shrink:0; }
+  .cenario-detectados-lbl{
+    font-size:11px; font-weight:700; color:var(--texto-suave);
+    text-transform:uppercase; letter-spacing:.02em; white-space:nowrap; flex-shrink:0;
+  }
+  .c-virus-lista{
+    flex:1; display:flex; align-items:center; flex-wrap:wrap; gap:7px;
+    min-height:24px;
+  }
+  .virus-chip{
+    display:inline-flex; align-items:baseline; gap:5px;
+    background:#F7F9FB; border-radius:7px; padding:3px 10px;
+  }
+  .virus-chip strong{ font-size:12px; font-weight:700; color:var(--texto); }
+  .virus-chip .virus-qtd{ font-size:12px; font-weight:800; color:#6C4BA6; }
+  .virus-vazio{ color:var(--texto-suave); font-style:italic; font-size:12px; }
+    /* --- Painel direito: Alerta da Semana --- */
+  .alerta-panel{
+    flex:1; border:1.5px solid #E5484D; border-radius:14px;
+    background:#fff; overflow:hidden; display:flex; flex-direction:column;
+    position:relative;
+  }
+  .alerta-header{
+    background:#E5484D; padding:8px 16px 8px 10px;
+    display:flex; align-items:center; gap:10px;
+    color:#fff; font-family:var(--font-display); font-weight:700;
+    font-size:15px; line-height:1; text-transform:uppercase; letter-spacing:.04em;
+  }
+  .alerta-sino{
+    width:34px; height:34px; background:#fff; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .alerta-body{
+    flex:1; padding:12px 14px 12px;
+  }
+  .alerta-content{ font-size:13px; }
+
+  /* alerta-box (gerado pelo renderAlerta) — versão flat sem fundo colorido */
+  .alerta-box{ padding:0; display:flex; gap:10px; align-items:flex-start; }
+  .alerta-icon{ font-size:18px; flex-shrink:0; }
+  .alerta-box ul{ margin:4px 0 0 0; padding-left:16px; }
+  .alerta-box li{ margin-bottom:4px; font-size:13px; }
+  .alerta-box .titulo{ font-weight:700; font-size:13px; }
+
+  /* Mascote como elemento gráfico sobreposto ao canto inferior direito.
+     float:right (em vez de position:absolute) faz o texto fluir ao redor
+     dele: linhas acima do float usam a largura total do painel; só as
+     últimas linhas convivem com a área do jacaré. margin-top empurra o
+     mascote para baixo, liberando as primeiras linhas de texto por completo.
+     A ordem no HTML importa: o wrapper do mascote precisa vir ANTES do
+     texto no DOM para que o float afete o conteúdo seguinte. */
+  .alerta-mascote-wrap{
+    float:right; margin:22px 0 0 12px; position:relative;
+  }
+  .mascote-alerta{ height:129px; width:auto; object-fit:contain; display:block; }
+
+  /* ---------- DASHBOARD ---------- */
+  /* painel estilo aba — igual ao INDICADORES PRINCIPAIS */
+  .dash-panel{
+    border:1.5px solid var(--azul-ped); border-radius:14px;
+    background:#fff; margin-bottom:18px; overflow:hidden;
+  }
+  .dash-header-row{ display:flex; align-items:stretch; }
+  .dash-tab{
+    background:var(--azul-ped); color:#fff;
+    font-family:var(--font-display); font-weight:700; font-size:15px; line-height:1;
+    text-transform:uppercase; letter-spacing:.04em;
+    padding:9px 24px; white-space:nowrap;
+    border-radius:0 0 14px 0;
+  }
+  .dash-body{ padding:14px 18px 16px; }
+  .dash-grid{
+    display:grid; grid-template-columns:1.1fr 1.1fr 0.9fr; gap:0;
+  }
+  @media(max-width:900px){ .dash-grid{ grid-template-columns:1fr; } }
+  /* divisores verticais sutis */
+  .dash-col{ padding:0 18px; min-width:0; overflow:hidden; }
+  .dash-col + .dash-col{ border-left:1px solid #E3E9EF; }
+  .dash-col:first-child{ padding-left:0; }
+  .dash-col:last-child{ padding-right:0; }
+  .chart-title{
+    font-size:12px; font-weight:700; color:var(--texto-suave);
+    text-align:center; margin-bottom:8px; text-transform:uppercase; letter-spacing:.02em;
+  }
+  .chart-box{ position:relative; height:210px; }
+  /* Manchester: rosca + legenda lado a lado */
+  .risco-body{ display:flex; align-items:center; justify-content:center; gap:14px; margin-top:6px; }
+  .donut-wrap{ width:205px; height:205px; flex-shrink:0; position:relative; }
+  .donut-wrap canvas{ width:100% !important; height:100% !important; display:block; }
+  .donut-legend{ display:flex; flex-direction:column; gap:7px; }
+  .donut-legend span{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+  .donut-legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; flex-shrink:0; }
+
+  /* ---------- PRODUÇÃO ASSISTENCIAL ---------- */
+  .prod-panel{
+    border:1.5px solid #2F8F5B; border-radius:14px;
+    background:#fff; margin-bottom:18px; overflow:hidden;
+  }
+  .prod-header-row{ display:flex; align-items:stretch; }
+  .prod-tab{
+    background:#2F8F5B; color:#fff;
+    font-family:var(--font-display); font-weight:700; font-size:15px; line-height:1;
+    text-transform:uppercase; letter-spacing:.04em;
+    padding:9px 24px; white-space:nowrap; border-radius:0 0 14px 0;
+  }
+  .prod-body{ padding:10px 14px 8px; }
+  .prod-grid{ display:grid; grid-template-columns:repeat(8,1fr); gap:8px; }
+  @media(max-width:900px){ .prod-grid{ grid-template-columns:repeat(4,1fr); gap:8px; } }
+  @media(max-width:560px){ .prod-grid{ grid-template-columns:repeat(2,1fr); gap:6px; } }
+  .prod-tipo-leito{
+    margin-top:8px; padding:9px 12px 9px;
+    background:#F4FAF6; border:1px solid #E3F1E9; border-radius:9px;
+  }
+  .prod-tipo-leito.vazio{ display:none; }
+  .prod-tipo-leito-header{ display:flex; align-items:center; gap:5px; margin-bottom:6px; }
+  .prod-tipo-leito-header svg{ width:11px; height:11px; flex-shrink:0; }
+  .prod-tipo-leito-titulo{
+    font-size:8px; font-weight:600; color:#2F8F5B;
+    text-transform:uppercase; letter-spacing:.03em;
+  }
+  /* Duas metades lado a lado: esquerda = Internamentos por Tipo de Leito,
+     direita = Motivo das Saídas (novo). Mesmo orçamento de altura de antes —
+     a largura de cada item é que diminui, por isso o grid da esquerda passa
+     de 4 colunas para 2x2 (mais espaço por número, permitindo aumentá-los). */
+  .prod-tipo-leito-row{ display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:0 14px; }
+  .prod-tipo-leito-col{ min-width:0; }
+  .prod-tipo-leito-col-dir{ border-left:1px solid #D9EDE1; padding-left:14px; }
+  .prod-tipo-leito-col-vazio{
+    font-size:7.3px; color:var(--texto-suave); font-style:italic; padding-top:2px;
+  }
+  .prod-tipo-leito-col-esq .prod-tipo-leito-itens{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:5px 4px;
+  }
+  .prod-tipo-leito-item{ padding:0 4px; text-align:center; }
+  .prod-tipo-leito-item{ border-left:none; }
+  .prod-tipo-leito-item:nth-child(2n){ border-left:1px solid #D9EDE1; }
+  .prod-tipo-leito-item .n{
+    font-size:28px; font-weight:800; color:#2F8F5B; font-family:var(--font-display); line-height:1;
+  }
+  .prod-tipo-leito-item .lbl{
+    font-size:7px; font-weight:600; color:var(--texto-suave);
+    text-transform:uppercase; letter-spacing:.02em; margin-top:1px;
+  }
+  /* Motivo das Saídas — KPI visual em mini barras horizontais, estilo
+     dashboard executivo: rótulo + barra espessa + percentual, uma linha
+     por categoria. Tamanhos maiores aqui (tela) para leitura imediata;
+     impressão e mobile mantêm suas próprias regras, mais compactas. */
+  .prod-motivo-itens{ display:flex; flex-direction:column; justify-content:center; gap:9px; height:100%; }
+  .prod-motivo-item{ display:flex; align-items:center; gap:9px; }
+  .prod-motivo-lbl{
+    font-size:12px; font-weight:700; color:var(--texto-suave);
+    text-transform:uppercase; letter-spacing:.01em; width:110px; flex-shrink:0;
+    white-space:nowrap;
+  }
+  .prod-motivo-bar-track{
+    flex:1; height:11px; background:#E3F1E9; border-radius:5px; overflow:hidden;
+  }
+  .prod-motivo-bar-fill{ height:100%; border-radius:5px; }
+  .prod-motivo-pct{
+    font-size:14px; font-weight:800; font-family:var(--font-display);
+    width:46px; text-align:right; flex-shrink:0;
+  }
+  @media(max-width:560px){
+    .prod-tipo-leito-row{ grid-template-columns:1fr; gap:10px 0; }
+    .prod-tipo-leito-col-dir{ border-left:none; padding-left:0; border-top:1px solid #D9EDE1; padding-top:8px; }
+    .prod-tipo-leito-col-esq .prod-tipo-leito-itens{ grid-template-columns:repeat(4,1fr); gap:2px; }
+    .prod-tipo-leito-item:nth-child(2n){ border-left:none; }
+    .prod-tipo-leito-item + .prod-tipo-leito-item{ border-left:1px solid #D9EDE1; }
+    .prod-tipo-leito-item .n{ font-size:22px; }
+    .prod-motivo-itens{ gap:4px; }
+    .prod-motivo-item{ gap:6px; }
+    .prod-motivo-lbl{ font-size:7px; width:56px; }
+    .prod-motivo-bar-track{ height:7px; }
+    .prod-motivo-pct{ font-size:11px; width:30px; }
+  }
+  .prod-card{
+    background:#fff; border:1.5px solid #D6EEE0; border-radius:10px;
+    padding:8px 5px 6px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+  }
+  .prod-card .prod-ico{ width:36px; height:36px; flex-shrink:0; }
+  .prod-card .prod-ico svg{ width:36px; height:36px; display:block; }
+  .prod-card .prod-label{
+    font-size:9.5px; font-weight:700; color:#354764;
+    text-transform:uppercase; letter-spacing:.02em; line-height:1.25;
+    min-height:24px; display:flex; align-items:center; justify-content:center;
+  }
+  .prod-card .prod-value{
+    border:1.5px solid #2F8F5B; border-radius:7px; padding:2px 6px; margin-top:2px;
+    width:calc(100% - 8px); box-sizing:border-box;
+    font-family:var(--font-display); font-size:20px; font-weight:800; color:#2F8F5B;
+  }
+  .prod-card.pendente .prod-value{ color:#B7C6D3; border-color:#E3E9EF; }
+  .prod-card .prod-note{ font-size:8px; color:#B7C6D3; margin-top:1px; }
+
+  /* ---------- COMPARATIVO + DESTAQUES (lado a lado) ---------- */
+  .comp-dest-row{
+    display:flex; flex-wrap:nowrap; gap:12px; margin-bottom:18px; align-items:stretch;
+  }
+
+  /* painel comparativo (esquerdo) */
+  .comp-panel{
+    flex:1.85; min-width:0; border:1.5px solid #4B3F8F; border-radius:14px;
+    background:#fff; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .comp-header-row{ display:flex; align-items:stretch; }
+  .comp-tab{
+    background:#4B3F8F; color:#fff;
+    font-family:var(--font-display); font-weight:700; font-size:15px; line-height:1;
+    text-transform:uppercase; letter-spacing:.04em;
+    padding:9px 24px; white-space:nowrap; border-radius:0 0 14px 0;
+  }
+  .comp-body{ padding:8px 14px 10px; flex:1; display:flex; flex-direction:column; }
+  table.comparativo{
+    width:100%; border-collapse:collapse; font-size:12.5px; table-layout:fixed;
+  }
+  table.comparativo thead tr{ background:#4B3F8F; }
+  table.comparativo th{
+    text-align:left; padding:6px 8px; color:#fff;
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.02em; font-weight:700;
+  }
+  table.comparativo th:first-child{ width:40%; }
+  table.comparativo td{ padding:6px 8px; border-bottom:1px solid var(--borda); font-size:12.5px; }
+  table.comparativo tr:last-child td{ border-bottom:none; }
+  .var-up{ color:var(--risco-verde); font-weight:700; }
+  .var-down{ color:var(--risco-vermelho); font-weight:700; }
+  .var-flat{ color:var(--texto-suave); font-weight:700; }
+  .comp-mascotes{ display:flex; justify-content:flex-end; gap:6px; align-items:flex-end; min-height:40px; margin-top:6px; }
+  .comp-mascotes img{ height:80px; object-fit:contain; }
+
+  /* painel destaques (direito) */
+  .dest-panel{
+    flex:1; min-width:0; border:1.5px solid #F0A500; border-radius:14px;
+    background:#fff; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .dest-header-row{ display:flex; align-items:stretch; }
+  .dest-tab{
+    background:#F0A500; color:#fff;
+    font-family:var(--font-display); font-weight:700; font-size:15px; line-height:1;
+    text-transform:uppercase; letter-spacing:.04em;
+    padding:9px 20px; white-space:nowrap; border-radius:0 0 14px 0;
+    display:flex; align-items:center; gap:8px;
+  }
+  .dest-body{ padding:10px 14px 10px; flex:1; display:flex; flex-direction:column; gap:0; }
+  .dest-lines-wrap{ flex:1; position:relative; min-height:120px; }
+  textarea.destaques{
+    position:absolute; inset:0;
+    width:100%; height:100%; min-height:0;
+    border:1px solid #F0E0A0; border-radius:8px;
+    padding:10px 12px; font-family:var(--font-body); font-size:13px;
+    resize:none; color:var(--texto); background:transparent; z-index:2;
+    box-sizing:border-box; outline:none;
+  }
+  textarea.destaques::placeholder{ color:#B7C6D3; }
+  /* linhas guia suaves */
+  .dest-lines{
+    position:absolute; inset:0; padding:10px 12px;
+    display:flex; flex-direction:column; justify-content:space-around; z-index:1;
+    pointer-events:none;
+  }
+  .dest-line{
+    height:1px; background:rgba(240,165,0,.18); width:100%;
+  }
+  .dest-mascote-wrap{ display:flex; justify-content:flex-end; margin-top:6px; min-height:40px; }
+  .mascote-destaques{ height:90px; object-fit:contain; }
+
+  .footer-actions{
+    text-align:center; margin-top:8px;
+    display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;
+  }
+  .btn-secundario{
+    background:#fff; color:var(--azul-ped); border:1.5px solid var(--azul-ped);
+    padding:11px 22px; border-radius:10px; font-weight:700; cursor:pointer; font-family:var(--font-body);
+  }
+  .se-consulta{
+    display:inline-flex; align-items:center; gap:8px;
+    background:#F7FAFD; border:1.5px solid var(--azul-ped); border-radius:10px;
+    padding:8px 16px; font-family:var(--font-body);
+  }
+  .se-consulta label{ font-weight:700; color:var(--azul-escuro); font-size:13.5px; white-space:nowrap; }
+  .se-consulta select{
+    border:1px solid var(--azul-ped); border-radius:7px; background:#fff;
+    color:var(--azul-escuro); font-weight:700; font-size:13.5px; padding:5px 8px; cursor:pointer;
+  }
+
+  /* --- Painel de Diagnóstico de Dados da Semana ---------------------------
+     Só existe em tela (nunca é impresso — fica fora do fluxo do .boletim e
+     também tem uma trava extra em @media print, por segurança). Verifica se
+     os 14 registros esperados de producao/censo (7 dias x 2 turnos) estão
+     completos, e se cenário/produção assistencial existem para a semana. */
+  .diag-overlay{
+    display:none; position:fixed; inset:0; background:rgba(15,35,55,.55);
+    z-index:9999; align-items:flex-start; justify-content:center; padding:32px 16px;
+    overflow-y:auto;
+  }
+  .diag-overlay.aberto{ display:flex; }
+  .diag-modal{
+    background:#fff; border-radius:14px; width:100%; max-width:560px;
+    box-shadow:0 12px 40px rgba(0,0,0,.25); overflow:hidden;
+  }
+  .diag-modal-header{
+    background:var(--azul-ped); color:#fff; padding:16px 20px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .diag-modal-header h3{ margin:0; font-family:var(--font-display); font-size:17px; }
+  .diag-modal-close{
+    background:rgba(255,255,255,.18); border:none; color:#fff; width:28px; height:28px;
+    border-radius:50%; cursor:pointer; font-size:16px; line-height:1; flex-shrink:0;
+  }
+  .diag-modal-body{ padding:16px 20px 20px; max-height:70vh; overflow-y:auto; }
+  .diag-secao-titulo{
+    font-family:var(--font-display); font-weight:700; font-size:13px; color:var(--azul-escuro);
+    text-transform:uppercase; letter-spacing:.02em; margin:16px 0 6px; display:flex; align-items:center; gap:6px;
+  }
+  .diag-secao-titulo:first-child{ margin-top:0; }
+  .diag-secao-status{
+    font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; margin-left:auto;
+  }
+  .diag-secao-status.ok{ background:#E3F1E9; color:#2F8F5B; }
+  .diag-secao-status.falha{ background:#FBE3E3; color:#C0392B; }
+  .diag-grid{ display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; }
+  .diag-row{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    font-size:12.5px; padding:5px 9px; border-radius:7px; background:#F7FAFD;
+  }
+  .diag-row.falha{ background:#FBE9E9; color:#C0392B; font-weight:600; }
+  .diag-row.ok{ color:#2F6B45; }
+  .diag-badge{ font-size:11px; font-weight:700; }
+  .diag-resumo{
+    font-size:13px; padding:10px 12px; border-radius:8px; margin-bottom:4px;
+    background:#F7FAFD; border:1.5px solid var(--azul-ped); color:var(--azul-escuro);
+  }
+  .diag-resumo.falha{ background:#FBE9E9; border-color:#C0392B; color:#C0392B; font-weight:600; }
+  @media print{
+    .diag-overlay{ display:none !important; }
+    #loaderScreen{ display:none !important; }
+  }
+  .se-consulta svg{ flex-shrink:0; }
+
+/* mascotes comp/dest — ver .comp-mascotes e .dest-mascote-wrap */
+
+  /* ---------- RODAPÉ INSTITUCIONAL ---------- */
+  .footer-boletim{
+    position:relative; width:100%; margin-top:10px;
+  }
+  .footer-mascotes{
+    position:absolute; left:0; right:0; bottom:52px; z-index:2;
+    display:flex; justify-content:space-between; align-items:flex-end;
+    padding:0 9%; pointer-events:none;
+  }
+  .footer-mascote-left{ height:180px; width:auto; object-fit:contain; }
+  .footer-mascote-right{ height:165px; width:auto; object-fit:contain; }
+
+  .footer-waves-back{ position:relative; z-index:1; width:100%; display:block; margin-top:56px; line-height:0; }
+  .footer-waves-back svg{ display:block; width:100%; height:auto; }
+
+  .footer-wave-front{ position:relative; z-index:3; width:100%; display:block; margin-top:-2px; line-height:0; }
+  .footer-wave-front svg{ display:block; width:100%; height:auto; }
+
+  .footer-faixa{
+    position:relative; z-index:3; background:#0F3D66;
+    margin-top:-2px; padding:9px 20px; text-align:center;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .footer-frase{
+    color:#fff; font-family:var(--font-display); font-weight:800; font-size:14px;
+    text-transform:uppercase; letter-spacing:.03em; white-space:nowrap;
+  }
+  .footer-heart{ width:15px; height:15px; flex-shrink:0; }
+
+  .footer-dots{ position:absolute; bottom:8px; z-index:4; pointer-events:none; }
+  .footer-dots.left{ left:16px; }
+  .footer-dots.right{ right:16px; }
+
+  @media(max-width:820px){
+    .header{ flex-wrap:wrap; }
+    .header h1 .linha1{ font-size:44px; }
+    .header h1 .linha2{ font-size:21px; }
+    .brand-mark{ height:70px; }
+    .divisor-vert{ margin:0 16px; min-height:70px; }
+    .mascote-header{ height:140px; width:auto; object-fit:contain; align-self:flex-end; margin:0 0 -8px 4px; }
+    .faixa-se{ border-radius:20px; padding:10px 16px; gap:12px; }
+    .faixa-se .rot{ font-size:12px; }
+  }
+  @media(max-width:560px){
+    .mascote-header{ display:none; }
+    .header h1 .linha1{ font-size:34px; }
+    .header h1 .linha2{ font-size:16px; }
+  }
+
+
+  /* =========================================================================
+     RESPONSIVO MOBILE — @media screen and (max-width:600px)
+     Camada isolada. Não toca desktop nem impressão. Reorganiza componentes
+     em vez de apenas encolher fontes.
+     ========================================================================= */
+  @media screen and (max-width:600px){
+
+    /* ---- 1. Regra geral: sem overflow horizontal, respiro lateral pequeno ---- */
+    html, body{ overflow-x:hidden; }
+    body{ padding:10px 8px; }
+    .boletim{ max-width:100%; width:100%; }
+    .header, .faixa-se, .faixa-se .bloco,
+    .cenario-alerta-row, .comp-dest-row,
+    .cenario-viral-row, .cenario-viral-item, .cenario-viral-txt,
+    .cenario-lab-faixa, .cenario-lab-item,
+    .dash-grid, .dash-col, .kpi-grid, .prod-grid,
+    .c-virus-lista, table.comparativo{ min-width:0; }
+
+    /* ---- 2. Cabeçalho: SE e Período empilhados, sem extrapolar ---- */
+    .faixa-se{
+      flex-direction:column; align-items:stretch; gap:10px;
+      margin:6px 8px 0; padding:10px 14px;
+    }
+    .faixa-se .bloco{ flex-wrap:wrap; }
+    .faixa-se .sep-vert{ display:none; }
+    .faixa-se .rot{ white-space:normal; }
+    .faixa-se .datas{ flex-wrap:wrap; }
+
+    /* ---- 4. Cenário Epidemiológico + Alerta: empilhados ---- */
+    .cenario-alerta-row{ flex-direction:column; gap:14px; }
+    .cenario-panel, .alerta-panel{ flex:none; width:100%; }
+
+    .cenario-viral-row{ grid-template-columns:1fr; row-gap:12px; }
+    .cenario-viral-item.secundario{
+      border-left:none; padding-left:0; margin-left:0;
+      padding-top:10px; border-top:1px solid #EDE8F5;
+    }
+    .cenario-viral-valor{ overflow-wrap:normal; word-break:normal; white-space:normal; }
+
+    .cenario-lab-item{ padding:2px 3px; }
+    .cenario-lab-lbl{ font-size:8.3px; }
+    .cenario-lab-num{ font-size:22px; }
+
+    .c-virus-lista{ flex-wrap:wrap; }
+
+    .mascote-alerta{ height:88px; }
+    .alerta-mascote-wrap{ margin-top:16px; }
+
+    /* ---- 5. Dashboard: 3 gráficos empilhados ---- */
+    .dash-body{ padding:14px 14px 16px; }
+    .dash-grid{ grid-template-columns:1fr; gap:22px; }
+    .dash-col{ padding:0; }
+    .dash-col + .dash-col{ border-left:none; border-top:1px solid #E3E9EF; padding-top:16px; }
+    .chart-box{ height:230px; }
+    .risco-body{ flex-direction:column; gap:12px; }
+    .donut-wrap{ width:190px; height:190px; margin:0 auto; }
+    .donut-legend{ flex-direction:row; flex-wrap:wrap; justify-content:center; gap:10px; }
+
+    /* ---- 7. Comparativo + Destaques: empilhados ---- */
+    .comp-dest-row{ flex-direction:column; gap:14px; }
+    .comp-panel, .dest-panel{ flex:none; width:100%; }
+
+    /* ---- 8. Tabela do Comparativo: larguras proporcionais, sem sobreposição ---- */
+    table.comparativo th:nth-child(1), table.comparativo td:nth-child(1){ width:40%; }
+    table.comparativo th:nth-child(2), table.comparativo td:nth-child(2){ width:18%; }
+    table.comparativo th:nth-child(3), table.comparativo td:nth-child(3){ width:20%; }
+    table.comparativo th:nth-child(4), table.comparativo td:nth-child(4){ width:22%; }
+    table.comparativo th{ font-size:8.5px; padding:5px 3px; white-space:normal; line-height:1.2; }
+    table.comparativo td{
+      font-size:10px; padding:5px 3px; white-space:normal;
+      overflow-wrap:normal; word-break:normal; line-height:1.25;
+    }
+
+    /* ---- 9. Destaques: campo em largura total ---- */
+    .dest-lines-wrap{ min-height:110px; }
+
+    /* ---- 10. Mascotes do rodapé: reduzidos só no mobile, sem sobrepor ---- */
+    .footer-mascotes{ padding:0 5%; bottom:40px; }
+    .footer-mascote-left{ height:105px; }
+    .footer-mascote-right{ height:95px; }
+    .footer-frase{ font-size:11px; }
+
+    /* ---- 11. Títulos das abas: nunca cortados ---- */
+    .indicadores-tab, .cenario-tab, .dash-tab, .prod-tab, .comp-tab, .dest-tab, .alerta-header{
+      width:auto; max-width:100%; white-space:normal; font-size:11.5px;
+      padding:7px 14px; line-height:1.25;
+    }
+  }
+
+  /* ---------- FAIXA DA CENTRAL DIGITAL (não sai na impressão) ---------- */
+  .faixa-central{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .faixa-central .header-card{ background:#fff; border-radius:12px; padding:10px 16px; font-size:14px; font-weight:700; color:#1B2A5C; text-decoration:none; box-shadow:0 4px 14px rgba(27,42,92,.08); }
+  #sessao{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .sessao-chip{ background:#fff; border-radius:12px; padding:7px 14px; line-height:1.25; box-shadow:0 4px 14px rgba(27,42,92,.08); }
+  .sessao-nome{ display:block; font-weight:700; font-size:13px; color:#1B2A5C; }
+  .sessao-papel{ display:block; font-size:11px; font-weight:800; text-transform:uppercase; color:#0B7F88; }
+  .publicar-barra{ display:none; background:#fff; border:1.5px solid var(--borda); border-left:5px solid #0FA3AE; border-radius:14px; padding:14px 18px; margin-bottom:18px; }
+  .publicar-topo{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .publicar-topo label{ font-weight:700; color:var(--azul-escuro); }
+  .publicar-topo select{ border:1px solid var(--azul-ped); border-radius:7px; background:#fff; color:var(--azul-escuro); font:700 14px var(--font-body); padding:7px 8px; max-width:100%; }
+  .publicar-botoes{ display:flex; gap:10px; flex-wrap:wrap; }
+  .publicar-barra .btn, .publicar-barra .btn-secundario{ padding:10px 18px; font-size:14px; }
+  .publicar-estado{ display:inline-block; margin-left:8px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; background:#FDF0D8; color:#7A4F00; }
+  .publicar-estado.no-ar{ background:#E3F5E9; color:#1C6B3C; }
+  .publicar-ajuda{ margin:10px 0 0; font-size:13.5px; color:var(--texto-suave); line-height:1.45; }
+  .publicar-msg{ margin:8px 0 0; font-size:13.5px; font-weight:700; min-height:1.2em; }
+  .publicar-msg.ok{ color:#1C6B3C; } .publicar-msg.err{ color:#C22F34; }
+  textarea.destaques[readonly]{ cursor:default; }
+  textarea.destaques.editavel{ border-color:#F0A500; background:#FFFDF6; }
+  .destaques-impressao{ display:none; }
+
+  /* ---------- IMPRESSÃO ---------- */
+  @media print{
+    @page{ size:A4 portrait; margin:6mm; }
+    *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; color-adjust:exact !important; }
+    html{ font-size:11px; }
+    body{ background:#fff; padding:0; }
+    .boletim{ max-width:100%; }
+    .footer-actions, .faixa-central, .publicar-barra{ display:none !important; }
+    /* O texto dos destaques é impresso como texto comum: um textarea corta o que passa da caixa. */
+    textarea.destaques{ display:none; }
+    .destaques-impressao{ display:block; font-size:8.6px; line-height:1.3; white-space:pre-wrap; overflow-wrap:anywhere; padding:3px 2px; }
+    .section, .header-wrap{ break-inside:avoid; page-break-inside:avoid; box-shadow:none; }
+    .header-wrap{ margin-bottom:4px; padding-bottom:4px; }
+    .header{ padding:6px 12px 0; }
+    .header h1 .linha1{ font-size:34px; }
+    .header h1 .linha2{ font-size:16px; }
+    .brand-mark{ height:50px; }
+    .divisor-vert{ margin:2px 14px; min-height:52px; width:2px; }
+    .linha-deco{ width:180px; height:9px; margin-top:4px; }
+    .mascote-header{ height:110px; width:auto; object-fit:contain; align-self:flex-end; margin:0 0 -6px 6px; }
+    .faixa-se{ margin:3px 12px 0; padding:5px 14px; gap:12px; border-width:1.5px; border-radius:20px; }
+    .faixa-se .rot{ font-size:9px; }
+    .faixa-se .caixa-se{ min-width:60px; height:19px; font-size:11px; border-width:1.5px; border-radius:6px; }
+    .faixa-se .datas{ font-size:10px; }
+    .faixa-se .camp{ min-width:0; border:none; }
+    .faixa-se .camp.ano{ min-width:0; }
+    .faixa-se .sep-vert{ height:20px; }
+    .faixa-se svg{ width:14px; height:14px; }
+    .section{ border:1px solid var(--borda); margin-bottom:6px; padding:0; border-radius:10px; }
+    .section-title{ font-size:9.5px; padding:5px 12px; }
+    .section-body{ padding:8px 12px; }
+    .indicadores-panel{ border-width:1px; border-radius:10px; margin-bottom:4px; }
+    .indicadores-tab{ font-size:10px; padding:5px 12px; border-radius:0 0 10px 0; }
+    .indicadores-panel .kpi-grid{ grid-template-columns:repeat(6,1fr); gap:4px; padding:8px 8px 10px; }
+    .kpi .kpi-ico{ width:30px; height:30px; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+    .kpi .kpi-ico svg{ width:30px !important; height:30px !important; display:block; }
+    .kpi{ padding:6px 4px 5px; border-radius:7px; gap:3px; border-width:1px; }
+    .kpi .kpi-label{ font-size:7px; min-height:18px; line-height:1.25; }
+    .kpi .kpi-value-box{ font-size:15.5px; padding:2px 4px; border-width:1px; border-radius:4px; width:calc(100% - 6px); margin-top:2px; }
+    .kpi .kpi-compare{ font-size:6.5px; margin-top:2px; }
+    .kpi .kpi-var-box{ padding:2px 4px; border-width:1px; border-radius:4px; width:calc(100% - 6px); margin-top:1px; }
+    .kpi .kpi-var{ font-size:7px; }
+    .cenario-alerta-row{ gap:6px; margin-bottom:4px; }
+    .cenario-panel{ border-width:1px; border-radius:10px; }
+    .cenario-tab{ font-size:10px; padding:5px 12px; border-radius:0 0 10px 0; }
+    .cenario-body{ padding:5px 7px 4px; }
+    .cenario-viral-row{ grid-template-columns:1.5fr 1fr; padding-bottom:5px; margin-bottom:6px; }
+    .cenario-viral-item.secundario{ padding-left:8px; margin-left:2px; }
+    .cenario-viral-item .c-ico{ width:16px; height:16px; }
+    .cenario-viral-item .c-ico svg{ width:16px !important; height:16px !important; }
+    .cenario-viral-lbl{ font-size:6.3px; font-weight:600; }
+    .cenario-viral-valor{ font-size:12.5px; font-weight:800; min-height:0; }
+    .cenario-lab-faixa{ padding:4px 2px; margin-bottom:9px; border-radius:6px; }
+    .cenario-lab-item{ padding:1px 3px; }
+    .cenario-lab-item .c-ico{ width:14px; height:14px; }
+    .cenario-lab-item .c-ico svg{ width:14px !important; height:14px !important; }
+    .cenario-lab-lbl{ font-size:6.8px; }
+    .cenario-lab-num{ font-size:15px; margin-top:0; }
+    .cenario-detectados-row{ gap:5px; }
+    .cenario-detectados-row .c-ico{ width:14px; height:14px; }
+    .cenario-detectados-row .c-ico svg{ width:14px !important; height:14px !important; }
+    .cenario-detectados-lbl{ font-size:7.3px; }
+    .c-virus-lista{ gap:3px; min-height:0; }
+    .virus-chip{ padding:1.5px 5px; border-radius:4px; }
+    .virus-chip strong{ font-size:7.5px; }
+    .virus-chip .virus-qtd{ font-size:7.5px; }
+    .virus-vazio{ font-size:7.5px; }
+        .alerta-panel{ border-width:1px; border-radius:10px; }
+    .alerta-header{ padding:5px 8px 5px 8px; font-size:10px; gap:5px; }
+    .alerta-sino{ width:20px; height:20px; }
+    .alerta-sino svg{ width:12px; height:12px; }
+    .alerta-body{ padding:4px 8px; min-height:0; }
+    .alerta-box .titulo{ font-size:10px; }
+    .alerta-box li{ font-size:9.3px; margin-bottom:1px; }
+    .mascote-alerta{ height:79px; width:auto; }
+    .alerta-content{ padding-right:64px; }
+    .alerta-mascote-wrap{ right:6px; bottom:8px; }
+    .dash-panel{ border-width:1px; border-radius:10px; break-inside:avoid; margin-bottom:4px; }
+    .dash-tab{ font-size:10px; padding:5px 12px; border-radius:0 0 10px 0; }
+    .dash-body{ padding:5px 10px 7px; }
+    .dash-grid{ grid-template-columns:1fr 1fr 1fr; width:100%; table-layout:fixed; }
+    .dash-col{ padding:0 6px; min-width:0; overflow:hidden; }
+    .chart-title{ font-size:8.2px; margin-bottom:2px; }
+    .chart-box{ height:120px; overflow:hidden; position:relative; }
+    .chart-box canvas{ max-width:100% !important; width:100% !important; height:100% !important; }
+    .risco-body{ gap:8px; margin-top:2px; }
+    .donut-wrap{ width:120px !important; height:120px !important; }
+    .donut-wrap canvas{ width:100% !important; height:100% !important; display:block; }
+    .donut-legend{ gap:3px; }
+    .donut-legend span{ font-size:7px; gap:4px; }
+    .donut-legend i{ width:7px; height:7px; }
+    .prod-panel{ border-width:1px; border-radius:10px; margin-bottom:4px; }
+    .prod-tab{ font-size:10px; padding:5px 14px; border-radius:0 0 10px 0; }
+    .prod-body{ padding:3px 8px 4px; }
+    .prod-grid{ grid-template-columns:repeat(8,1fr); gap:4px; }
+    .prod-tipo-leito{ margin-top:1px; padding:1px 4px 1px; border-radius:5px; }
+    .prod-tipo-leito-header{ margin-bottom:1px; gap:3px; }
+    .prod-tipo-leito-header svg{ width:8px; height:8px; }
+    .prod-tipo-leito-titulo{ font-size:6.8px; line-height:1; }
+    .prod-tipo-leito-row{ gap:0 8px; }
+    .prod-tipo-leito-col-dir{ padding-left:8px; }
+    .prod-tipo-leito-col-vazio{ font-size:5.6px; }
+    .prod-tipo-leito-col-esq .prod-tipo-leito-itens{ grid-template-columns:repeat(4,1fr); gap:1px; }
+    .prod-tipo-leito-item .n{ font-size:9.5px; }
+    .prod-tipo-leito-item .lbl{ font-size:5.8px; font-weight:600; margin-top:0.5px; line-height:1; }
+    .prod-motivo-itens{ gap:1px; }
+    .prod-motivo-item{ gap:3px; }
+    .prod-motivo-lbl{ font-size:5.4px; width:36px; line-height:1; }
+    .prod-motivo-bar-track{ height:3px; }
+    .prod-motivo-pct{ font-size:7.5px; width:18px; line-height:1; }
+    .prod-card{ padding:5px 3px 4px; border-radius:7px; border-width:1px; gap:2px; }
+    .prod-card .prod-ico{ width:18px; height:18px; }
+    .prod-card .prod-ico svg{ width:18px !important; height:18px !important; }
+    .prod-card .prod-label{ font-size:7px; min-height:14px; }
+    .prod-card .prod-value{ font-size:15px; padding:1px 3px; border-radius:4px; border-width:1px; }
+    .prod-card .prod-note{ font-size:6.5px; }
+    .mascote-header{ height:80px; object-fit:contain; align-self:flex-end; margin:0 0 -4px 0; }
+    /* comp+dest lado a lado na impressão */
+    .comp-dest-row{ gap:6px; margin-bottom:2px; flex-wrap:nowrap; break-inside:avoid; }
+    .comp-panel{ border-width:1px; border-radius:10px; }
+    .comp-tab{ font-size:10px; padding:5px 12px; border-radius:0 0 10px 0; }
+    .comp-body{ padding:2px 7px 4px; }
+    table.comparativo{ line-height:1.2; }
+    table.comparativo th{ padding:2.5px 4px; font-size:8.8px; }
+    table.comparativo td{ padding:2px 4px; font-size:8.6px; }
+    table.comparativo td:first-child{ font-weight:500; }
+    .dest-panel{ border-width:1px; border-radius:10px; }
+    .dest-tab{ font-size:10px; padding:5px 12px; border-radius:0 0 10px 0; gap:5px; }
+    .dest-tab svg{ width:9px !important; height:9px !important; }
+    .dest-body{ padding:2px 7px 4px; }
+    .comp-mascotes{ min-height:0; margin-top:2px; }
+    .dest-lines-wrap{ min-height:0; }
+    .dest-mascote-wrap{ min-height:0; margin-top:2px; }
+    textarea.destaques{ font-size:6.5px; }
+    textarea.destaques::placeholder{ color:transparent; }
+    .dest-lines{ display:none; }
+    .comp-mascotes img{ height:32px; }
+    .mascote-destaques{ height:32px; }
+  
+    /* Rodapé no print: caixa única compacta e indivisível.
+       Ondas + faixa saem do fluxo normal (absolute) para não serem
+       tratadas como caixas fragmentáveis separadas na paginação. */
+    .footer-boletim{
+      margin-top:2px; height:86px; overflow:visible;
+      break-inside:avoid; page-break-inside:avoid;
+    }
+    .footer-waves-back{ position:absolute; top:0; left:0; right:0; margin-top:0; }
+    .footer-waves-back svg{ height:34px !important; }
+    .footer-wave-front{ position:absolute; left:0; right:0; top:28px; margin-top:0; }
+    .footer-wave-front svg{ height:40px !important; }
+    .footer-faixa{ position:absolute; left:0; right:0; bottom:0; margin-top:0; padding:5px 12px; gap:6px; }
+    .footer-mascotes{ bottom:33px; padding:0 10%; }
+    .footer-mascote-left{ height:78px; }
+    .footer-mascote-right{ height:70px; }
+    .footer-frase{ font-size:9px; letter-spacing:.02em; }
+    .footer-heart{ width:9px; height:9px; }
+    .footer-dots{ bottom:4px; }
+    .footer-dots svg{ width:20px; height:14px; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="boletim">
+
+  <div class="faixa-central">
+    <a class="header-card" href="index.html">← Voltar para a Home</a>
+    <div id="sessao"></div>
+  </div>
+
+  <!-- Só aparece para quem pode publicar (módulo Boletim, na tela Acessos) -->
+  <div id="publicarBarra" class="publicar-barra">
+    <div class="publicar-topo">
+      <div>
+        <label for="pubSemana">Semana:</label>
+        <select id="pubSemana"></select>
+        <span id="pubEstado" class="publicar-estado"></span>
+      </div>
+      <div class="publicar-botoes">
+        <button class="btn-secundario" id="btnRascunho" onclick="salvarBoletim(false)">Salvar rascunho</button>
+        <button class="btn" id="btnPublicar" onclick="salvarBoletim(true)">Publicar no site</button>
+        <button class="btn-secundario" id="btnTirar" onclick="tirarDoAr()">Tirar do ar</button>
+      </div>
+    </div>
+    <p class="publicar-ajuda">Os números entram sozinhos. Escreva os <a href="#destaquesTexto">Destaques da Semana</a> no fim da página e clique em “Publicar no site”. Enquanto não publicar, só quem tem acesso ao módulo Boletim vê esta semana.</p>
+    <p id="pubMsg" class="publicar-msg" role="status"></p>
+  </div>
+
+  <!-- ===================== TELA DE CARREGAMENTO ===================== -->
+  <div id="loaderScreen" class="loader-screen">
+    <h2>Boletim Epidemiológico Semanal — UPED</h2>
+    <p id="loaderMsg">Conectando ao Firebase e carregando os dados da semana...</p>
+    <div class="firebase-note" id="configWarning" style="display:none;">
+      <strong>Configuração pendente:</strong> a variável <code>firebaseConfigPlantao</code>, no topo do arquivo, ainda está vazia (<code>null</code>). Cole ali a config do projeto <code>uped-plantao</code> — Firebase Console → Configurações do projeto → Geral → seus apps → SDK setup and configuration.
+    </div>
+  </div>
+
+  <!-- ===================== BOLETIM ===================== -->
+  <div id="boletimContent" style="display:none;">
+
+    <div class="header-wrap">
+      <svg class="header-bg" viewBox="0 0 1100 300" preserveAspectRatio="none"><path d="M980 0C1035 40 1010 118 1075 150 1100 165 1100 0 1100 0Z" fill="#E9F3FB"/><path d="M872 0c40 62 12 120 74 158 40 25 96 18 154 52V0Z" fill="#F2F8FD"/><circle cx="905" cy="212" r="52" fill="#F2F8FD"/></svg>
+      <svg class="header-bg" viewBox="0 0 1100 300" preserveAspectRatio="none"><circle cx="1010" cy="12" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="14" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="15" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="17" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="18" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="20" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="22" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1010" cy="25" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="27" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="28" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="30" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="31" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="33" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="35" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1010" cy="38" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="40" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="41" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="43" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="44" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="46" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="48" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1010" cy="51" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="53" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="54" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="56" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="57" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="59" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="61" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1010" cy="64" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="66" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="67" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="69" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="70" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="72" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="74" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1010" cy="77" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="79" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="80" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="82" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="83" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="85" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="87" r="2.3" fill="#2E86DE" opacity=".45"/></svg>
+      <div class="header">
+        <div class="brand">
+          <img class="brand-mark" src="img/boletim/logo.png" alt="Logo UPED — Unidade Pediátrica de Juazeiro">
+        </div>
+        <div class="divisor-vert"></div>
+        <div class="titulo-bloco">
+          <h1><span class="linha1">Boletim</span><span class="linha2">Epidemiológico Semanal</span></h1>
+          <svg class="linha-deco" width="360" height="16" viewBox="0 0 360 16" fill="none"><path d="M8 8H150" stroke="#2E86DE" stroke-width="2.6" stroke-linecap="round"/><path d="M150 8H250" stroke="#E5484D" stroke-width="2.6" stroke-linecap="round"/><path d="M250 8H352" stroke="#F0A500" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="8" r="6.5" fill="#2E86DE"/><circle cx="58" cy="8" r="5.5" fill="#27AE60"/><circle cx="104" cy="8" r="5.5" fill="#27AE60"/><circle cx="150" cy="8" r="6.5" fill="#E5484D"/></svg>
+        </div>
+        <img class="mascote-header" src="img/boletim/mascote-topo.png" alt="Dr. Mel — mascote da UPED">
+      </div>
+
+      <div class="faixa-se">
+        <div class="bloco">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex-shrink:0"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#1B6CA8" stroke-width="2"/><path d="M3 9.5h18" stroke="#1B6CA8" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#1B6CA8" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="10.9" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="15.3" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="6.5" y="16" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="10.9" y="16" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/></svg>
+          <span class="rot">Semana Epidemiológica Nº</span>
+          <span class="caixa-se" id="hdrSE">--</span>
+        </div>
+        <span class="sep-vert"></span>
+        <div class="bloco">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex-shrink:0"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#1B6CA8" stroke-width="2"/><path d="M3 9.5h18" stroke="#1B6CA8" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#1B6CA8" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="10.9" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="15.3" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="6.5" y="16" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="10.9" y="16" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/></svg>
+          <span class="rot">Período:</span>
+          <span class="datas">
+            <span class="camp" id="d1">__</span><span class="barra">/</span><span class="camp" id="m1">__</span><span class="barra">/</span><span class="camp ano" id="a1">____</span>
+            <span class="liga">a</span>
+            <span class="camp" id="d2">__</span><span class="barra">/</span><span class="camp" id="m2">__</span><span class="barra">/</span><span class="camp ano" id="a2">____</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- INDICADORES PRINCIPAIS -->
+    <div class="indicadores-panel">
+      <div class="indicadores-header-row">
+        <div class="indicadores-tab">INDICADORES PRINCIPAIS</div>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </div>
+
+    <!-- CENÁRIO + ALERTA (lado a lado) -->
+    <div class="cenario-alerta-row">
+
+      <!-- CENÁRIO EPIDEMIOLÓGICO DA SEMANA -->
+      <div class="cenario-panel">
+        <div class="cenario-header-row">
+          <div class="cenario-tab">CENÁRIO EPIDEMIOLÓGICO DA SEMANA</div>
+        </div>
+        <div class="cenario-body">
+
+          <!-- LINHA 1 — Circulação viral (2 colunas) -->
+          <div class="cenario-viral-row">
+            <div class="cenario-viral-item">
+              <div class="c-ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="5.5" fill="#6C4BA6"/><circle cx="13" cy="3.5" r="2" fill="#6C4BA6"/><circle cx="13" cy="22.5" r="2" fill="#6C4BA6"/><circle cx="3.5" cy="13" r="2" fill="#6C4BA6"/><circle cx="22.5" cy="13" r="2" fill="#6C4BA6"/><circle cx="6" cy="6" r="2" fill="#6C4BA6"/><circle cx="20" cy="20" r="2" fill="#6C4BA6"/><circle cx="6" cy="20" r="2" fill="#6C4BA6"/><circle cx="20" cy="6" r="2" fill="#6C4BA6"/><line x1="13" y1="7.5" x2="13" y2="3.5" stroke="#6C4BA6" stroke-width="1.5"/><line x1="13" y1="18.5" x2="13" y2="22.5" stroke="#6C4BA6" stroke-width="1.5"/><line x1="7.5" y1="13" x2="3.5" y2="13" stroke="#6C4BA6" stroke-width="1.5"/><line x1="18.5" y1="13" x2="22.5" y2="13" stroke="#6C4BA6" stroke-width="1.5"/><line x1="9" y1="9" x2="6.5" y2="6.5" stroke="#6C4BA6" stroke-width="1.5"/><line x1="17" y1="17" x2="19.5" y2="19.5" stroke="#6C4BA6" stroke-width="1.5"/><line x1="9" y1="17" x2="6.5" y2="19.5" stroke="#6C4BA6" stroke-width="1.5"/><line x1="17" y1="9" x2="19.5" y2="6.5" stroke="#6C4BA6" stroke-width="1.5"/></svg></div>
+              <div class="cenario-viral-txt">
+                <span class="cenario-viral-lbl">Vírus Predominante</span>
+                <div class="cenario-viral-valor" id="cVirus1"></div>
+              </div>
+            </div>
+            <div class="cenario-viral-item secundario">
+              <div class="c-ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="5.5" fill="#27AE60"/><circle cx="13" cy="3.5" r="2" fill="#27AE60"/><circle cx="13" cy="22.5" r="2" fill="#27AE60"/><circle cx="3.5" cy="13" r="2" fill="#27AE60"/><circle cx="22.5" cy="13" r="2" fill="#27AE60"/><circle cx="6" cy="6" r="2" fill="#27AE60"/><circle cx="20" cy="20" r="2" fill="#27AE60"/><circle cx="6" cy="20" r="2" fill="#27AE60"/><circle cx="20" cy="6" r="2" fill="#27AE60"/><line x1="13" y1="7.5" x2="13" y2="3.5" stroke="#27AE60" stroke-width="1.5"/><line x1="13" y1="18.5" x2="13" y2="22.5" stroke="#27AE60" stroke-width="1.5"/><line x1="7.5" y1="13" x2="3.5" y2="13" stroke="#27AE60" stroke-width="1.5"/><line x1="18.5" y1="13" x2="22.5" y2="13" stroke="#27AE60" stroke-width="1.5"/><line x1="9" y1="9" x2="6.5" y2="6.5" stroke="#27AE60" stroke-width="1.5"/><line x1="17" y1="17" x2="19.5" y2="19.5" stroke="#27AE60" stroke-width="1.5"/><line x1="9" y1="17" x2="6.5" y2="19.5" stroke="#27AE60" stroke-width="1.5"/><line x1="17" y1="9" x2="19.5" y2="6.5" stroke="#27AE60" stroke-width="1.5"/></svg></div>
+              <div class="cenario-viral-txt">
+                <span class="cenario-viral-lbl">Segundo Vírus Circulante</span>
+                <div class="cenario-viral-valor" id="cVirus2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LINHA 2 — Atividade laboratorial: faixa única com divisores discretos -->
+          <div class="cenario-lab-faixa">
+            <div class="cenario-lab-item">
+              <div class="c-ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M10 4v9L6 19a3 3 0 0 0 2.6 4.5h6.8A3 3 0 0 0 18 19l-4-6V4" stroke="#6C4BA6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="3" width="7" height="2.5" rx="1" fill="#6C4BA6"/><path d="M7.5 17h9" stroke="#6C4BA6" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+              <span class="cenario-lab-lbl">Testes RT-PCR</span>
+              <div class="cenario-lab-num" id="cRtpcr"></div>
+            </div>
+            <div class="cenario-lab-item">
+              <div class="c-ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M9 4v8l-3.2 5.4A2.6 2.6 0 0 0 8 21.5h5a2.6 2.6 0 0 0 2.2-4.1L12 12V4" stroke="#E5484D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="3" width="6" height="2.2" rx="1" fill="#E5484D"/><path d="M6.5 15.5h7" stroke="#E5484D" stroke-width="1.6" stroke-linecap="round"/><line x1="20" y1="8" x2="20" y2="14" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/><line x1="17" y1="11" x2="23" y2="11" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/></svg></div>
+              <span class="cenario-lab-lbl">Amostras Positivas</span>
+              <div class="cenario-lab-num" id="cAmostrasPositivas"></div>
+            </div>
+            <div class="cenario-lab-item">
+              <div class="c-ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="8" cy="8" r="3.2" stroke="#00897B" stroke-width="1.8"/><circle cx="18" cy="18" r="3.2" stroke="#00897B" stroke-width="1.8"/><line x1="6" y1="20" x2="20" y2="6" stroke="#00897B" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+              <span class="cenario-lab-lbl">Positividade</span>
+              <div class="cenario-lab-num" id="cPositividade"></div>
+            </div>
+          </div>
+
+          <!-- LINHA 3 — Principais vírus detectados: síntese editorial com chips -->
+          <div class="cenario-detectados-row">
+            <div class="c-ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="5" fill="var(--texto-suave)"/><line x1="13" y1="4" x2="13" y2="7.5" stroke="var(--texto-suave)" stroke-width="1.6" stroke-linecap="round"/><line x1="13" y1="18.5" x2="13" y2="22" stroke="var(--texto-suave)" stroke-width="1.6" stroke-linecap="round"/><line x1="4" y1="13" x2="7.5" y2="13" stroke="var(--texto-suave)" stroke-width="1.6" stroke-linecap="round"/><line x1="18.5" y1="13" x2="22" y2="13" stroke="var(--texto-suave)" stroke-width="1.6" stroke-linecap="round"/><line x1="7" y1="7" x2="9.3" y2="9.3" stroke="var(--texto-suave)" stroke-width="1.6" stroke-linecap="round"/><line x1="16.7" y1="16.7" x2="19" y2="19" stroke="var(--texto-suave)" stroke-width="1.6" stroke-linecap="round"/><line x1="7" y1="19" x2="9.3" y2="16.7" stroke="var(--texto-suave)" stroke-width="1.6" stroke-linecap="round"/><line x1="16.7" y1="9.3" x2="19" y2="7" stroke="var(--texto-suave)" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+            <span class="cenario-detectados-lbl">Principais Vírus Detectados</span>
+            <div class="c-virus-lista" id="cVirusDetectados"><span class="virus-vazio">Nenhum vírus detectado na semana.</span></div>
+          </div>
+
+        </div>
+      </div><!-- /cenario-panel -->
+
+      <!-- ALERTA DA SEMANA -->
+      <div class="alerta-panel">
+        <div class="alerta-header">
+          <div class="alerta-sino"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5a6 6 0 0 1 6 6v4l1.5 2h-15L4 12.5v-4a6 6 0 0 1 6-6z" fill="#E5484D"/><path d="M8 16.5a2 2 0 0 0 4 0" fill="#E5484D"/></svg></div>
+          ALERTA DA SEMANA
+        </div>
+        <div class="alerta-body">
+          <div class="alerta-mascote-wrap">
+            <img class="mascote-alerta" src="img/boletim/mascote-alerta.png" alt="Jaca — mascote do Alerta da Semana">
+          </div>
+          <div class="alerta-content">
+            <div id="alertaBox"></div>
+          </div>
+        </div>
+      </div><!-- /alerta-panel -->
+
+    </div><!-- /cenario-alerta-row -->
+
+        <!-- DASHBOARD -->
+    <div class="dash-panel">
+      <div class="dash-header-row">
+        <div class="dash-tab">DASHBOARD EPIDEMIOLÓGICO</div>
+      </div>
+      <div class="dash-body">
+        <div class="dash-grid">
+          <div class="dash-col">
+            <div class="chart-title">ATENDIMENTOS POR DIA DA SEMANA</div>
+            <div class="chart-box"><canvas id="chartDias"></canvas></div>
+          </div>
+          <div class="dash-col">
+            <div class="chart-title">EVOLUÇÃO DAS ÚLTIMAS 4 SEMANAS EPIDEMIOLÓGICAS</div>
+            <div class="chart-box"><canvas id="chartEvolucao"></canvas></div>
+          </div>
+          <div class="dash-col">
+            <div class="chart-title">DISTRIBUIÇÃO DA CLASSIFICAÇÃO DE RISCO (MANCHESTER)</div>
+            <div class="risco-body">
+              <div class="donut-wrap"><canvas id="chartRisco"></canvas></div>
+              <div class="donut-legend" id="riscoLegend"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUÇÃO ASSISTENCIAL -->
+    <div class="prod-panel">
+      <div class="prod-header-row">
+        <div class="prod-tab">PRODUÇÃO ASSISTENCIAL DA SEMANA</div>
+      </div>
+      <div class="prod-body">
+        <div class="prod-grid" id="prodGrid"></div>
+        <div class="prod-tipo-leito" id="prodTipoLeito"></div>
+      </div>
+    </div>
+
+    <!-- COMPARATIVO + DESTAQUES (lado a lado) -->
+    <div class="comp-dest-row">
+
+      <div class="comp-panel">
+        <div class="comp-header-row">
+          <div class="comp-tab">COMPARATIVO SEMANAL</div>
+        </div>
+        <div class="comp-body">
+          <table class="comparativo">
+            <thead><tr><th>Indicador</th><th>Semana Atual</th><th>Semana Anterior</th><th>Variação</th></tr></thead>
+            <tbody id="comparativoBody"></tbody>
+          </table>
+          <div class="comp-mascotes" id="compMascotes"></div>
+        </div>
+      </div>
+
+      <div class="dest-panel">
+        <div class="dest-header-row">
+          <div class="dest-tab"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><polygon points="7,1 8.5,5 13,5 9.5,7.5 11,12 7,9.5 3,12 4.5,7.5 1,5 5.5,5" fill="#fff"/></svg> DESTAQUES DA SEMANA</div>
+        </div>
+        <div class="dest-body">
+          <div class="dest-lines-wrap">
+            <div class="dest-lines">
+          <div class="dest-line"></div>
+          <div class="dest-line"></div>
+          <div class="dest-line"></div>
+          <div class="dest-line"></div>
+          <div class="dest-line"></div>
+          <div class="dest-line"></div>
+          <div class="dest-line"></div>
+          <div class="dest-line"></div>
+            </div>
+            <textarea class="destaques" id="destaquesTexto" aria-label="Destaques da semana" maxlength="3000" readonly></textarea>
+            <div class="destaques-impressao" id="destaquesImpressao"></div>
+          </div>
+          <div class="dest-mascote-wrap" id="destMascote"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RODAPÉ INSTITUCIONAL -->
+    <div class="footer-boletim">
+      <div class="footer-mascotes">
+        <img class="footer-mascote-left" src="img/boletim/rodape-esq.png" alt="Pingo">
+        <img class="footer-mascote-right" src="img/boletim/rodape-dir.png" alt="Xaxá">
+      </div>
+      <div class="footer-waves-back"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0,45 C150,10 300,70 480,40 C660,10 780,60 960,35 C1080,18 1150,40 1200,30 L1200,90 L0,90 Z" fill="#DCEEFB"/><path d="M0,60 C180,30 340,85 520,55 C700,25 860,80 1040,50 C1120,35 1170,55 1200,48 L1200,90 L0,90 Z" fill="#8FC6EE"/></svg></div>
+      <div class="footer-wave-front"><svg viewBox="0 0 1200 46" preserveAspectRatio="none"><path d="M0,22 C160,2 320,34 500,18 C700,0 900,30 1080,14 C1130,8 1170,16 1200,12 L1200,46 L0,46 Z" fill="#0F3D66"/></svg></div>
+      <div class="footer-faixa">
+        <div class="footer-dots left"><svg width="34" height="24" viewBox="0 0 34 24"><circle cx="0" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="10" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="20" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="30" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="0" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="10" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="20" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="30" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="0" cy="16" r="1.6" fill="#fff" opacity=".55"/><circle cx="10" cy="16" r="1.6" fill="#fff" opacity=".55"/><circle cx="20" cy="16" r="1.6" fill="#fff" opacity=".55"/><circle cx="30" cy="16" r="1.6" fill="#fff" opacity=".55"/></svg></div>
+        <svg class="footer-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C0.3 8.2 2.2 4 6.2 4c2.1 0 3.7 1.2 4.8 2.9C12.1 5.2 13.7 4 15.8 4c4 0 5.9 4.2 4.2 7.7C19.5 16.4 12 21 12 21z" fill="#F0A500"/></svg>
+        <span class="footer-frase">Cuidar é a missão de todos</span>
+        <svg class="footer-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C0.3 8.2 2.2 4 6.2 4c2.1 0 3.7 1.2 4.8 2.9C12.1 5.2 13.7 4 15.8 4c4 0 5.9 4.2 4.2 7.7C19.5 16.4 12 21 12 21z" fill="#F0A500"/></svg>
+        <div class="footer-dots right"><svg width="34" height="24" viewBox="0 0 34 24"><circle cx="0" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="10" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="20" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="30" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="0" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="10" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="20" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="30" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="0" cy="16" r="1.6" fill="#fff" opacity=".55"/><circle cx="10" cy="16" r="1.6" fill="#fff" opacity=".55"/><circle cx="20" cy="16" r="1.6" fill="#fff" opacity=".55"/><circle cx="30" cy="16" r="1.6" fill="#fff" opacity=".55"/></svg></div>
+      </div>
+    </div>
+
+    <div class="footer-actions">
+      <div class="se-consulta">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#1B6CA8" stroke-width="2"/><path d="M3 9.5h18" stroke="#1B6CA8" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#1B6CA8" stroke-width="2" stroke-linecap="round"/></svg>
+        <label for="seSelector">Consultar semana:</label>
+        <select id="seSelector"></select>
+      </div>
+      <button class="btn-secundario" onclick="imprimirBoletim()">Imprimir / Salvar PDF</button>
+      <button class="btn-secundario" id="btnDiagnostico" style="display:none;" onclick="abrirDiagnosticoSemana()">Verificar dados da semana</button>
+    </div></div>
+
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sessao.js"></script>
+<script src="js/boletim-publicacao.js"></script>
+<script>
+/* =========================================================================
+   CONFIGURAÇÃO DO FIREBASE
+   -------------------------------------------------------------------------
+   Cole aqui a config do projeto uped-plantao (a mesma usada no Sistema de
+   Plantão). Enquanto estiver null, o app usa a tela de upload manual.
+   ========================================================================= */
+const firebaseConfigPlantao = {
+  apiKey: "AIzaSyCQt-F1obzfRaxwZcytOCIvu2iMRIk4cCg",
+  authDomain: "uped-plantao.firebaseapp.com",
+  projectId: "uped-plantao",
+  storageBucket: "uped-plantao.firebasestorage.app",
+  messagingSenderId: "875342869066",
+  appId: "1:875342869066:web:db1b3f71c3ae87330eecb3",
+  measurementId: "G-1254KY2KJD"
+};
+
+/* =========================================================================
+   Config do SEGUNDO projeto Firebase — exclusivo para o Cenário
+   Epidemiológico (dados da planilha SRAG/GAL, sincronizados via Apps
+   Script). Projeto isolado do uped-plantao por segurança: a chave de
+   serviço usada no Apps Script só enxerga este banco, nunca producao/censo.
+   Enquanto estiver null, o bloco Cenário Epidemiológico simplesmente fica
+   vazio (não bloqueia o resto do boletim).
+   Cole aqui a config do NOVO projeto — Firebase Console → Configurações
+   do projeto → Geral → seus apps → SDK setup and configuration.
+   ========================================================================= */
+const firebaseConfigCenario = {
+  apiKey: "AIzaSyAh4YrkwHEAXJbwcgs2exzYUfDSk3cC1jo",
+  authDomain: "uped-cenario-epi.firebaseapp.com",
+  projectId: "uped-cenario-epi",
+  storageBucket: "uped-cenario-epi.firebasestorage.app",
+  messagingSenderId: "413077357754",
+  appId: "1:413077357754:web:7d89e46bb8b60db433ee83"
+};
+
+// Capacidade de leitos (usado no cálculo da Taxa de Ocupação)
+const CAPACIDADE_LEITOS = {
+  salaVermelha: 5,
+  isolamento: 1,
+  respiratoria: 12, // dory
+  geral: 4,         // nemo
+  total: 22
+};
+
+// Limiares do Alerta automático
+const LIMIARES_ALERTA = {
+  ocupacaoPct: 90,
+  variacaoRiscoAltoPct: 20,   // amarela+vermelha
+  variacaoInternamentosPct: 25,
+  variacaoSuporteVentPct: 30,
+  filaRegulacao: 5
+};
+
+/* =========================================================================
+   CÁLCULO DE SEMANA EPIDEMIOLÓGICA (SINAN — domingo a sábado)
+   ========================================================================= */
+function epiWeek1Start(year){
+  const jan1 = new Date(Date.UTC(year,0,1));
+  const dow = jan1.getUTCDay();
+  const sunday = new Date(jan1);
+  sunday.setUTCDate(jan1.getUTCDate() - dow);
+  let daysInJan = 0;
+  for(let i=0;i<7;i++){
+    const d = new Date(sunday);
+    d.setUTCDate(sunday.getUTCDate()+i);
+    if(d.getUTCFullYear()===year && d.getUTCMonth()===0) daysInJan++;
+  }
+  if(daysInJan >= 4) return sunday;
+  const next = new Date(sunday);
+  next.setUTCDate(sunday.getUTCDate()+7);
+  return next;
+}
+
+function dateToEpiWeek(dateStr){
+  const d = new Date(dateStr + "T00:00:00Z");
+  let year = d.getUTCFullYear();
+  let se1 = epiWeek1Start(year);
+  if(d < se1){
+    year -= 1;
+    se1 = epiWeek1Start(year);
+  } else {
+    const se1next = epiWeek1Start(year+1);
+    if(d >= se1next){ year += 1; se1 = se1next; }
+  }
+  const week = Math.floor((d - se1) / (7*86400000)) + 1;
+  const weekStart = new Date(se1);
+  weekStart.setUTCDate(se1.getUTCDate() + (week-1)*7);
+  const weekEnd = new Date(weekStart);
+  weekEnd.setUTCDate(weekStart.getUTCDate()+6);
+  return {
+    year, week,
+    start: weekStart, end: weekEnd,
+    label: `SE${String(week).padStart(2,'0')}/${year}`
+  };
+}
+
+function fmtDataBR(d){
+  return d.toLocaleDateString('pt-BR', {timeZone:'UTC', day:'2-digit', month:'2-digit', year:'numeric'});
+}
+
+/* =========================================================================
+   AGRUPAMENTO POR SEMANA EPIDEMIOLÓGICA
+   ========================================================================= */
+function groupBySE(records){
+  const map = {};
+  records.forEach(r=>{
+    const info = dateToEpiWeek(r.data);
+    if(!map[info.label]) map[info.label] = { info, records: [] };
+    map[info.label].records.push(r);
+  });
+  return map;
+}
+
+function pickSemanaAtual(producaoMap){
+  const keys = Object.keys(producaoMap).sort((a,b)=>{
+    const A = producaoMap[a].info, B = producaoMap[b].info;
+    return (A.year*100+A.week) - (B.year*100+B.week);
+  });
+  if(keys.length===0) return null;
+  // Usa somente semanas completas (14 registros = 7 dias x 2 turnos).
+  for(let i=keys.length-1;i>=0;i--){
+    if(producaoMap[keys[i]].records.length >= 14) return {key:keys[i], completa:true};
+  }
+  return null; // nenhuma semana completa disponível ainda
+}
+
+/* =========================================================================
+   AGREGAÇÕES
+   ========================================================================= */
+function soma(arr, campo){ return arr.reduce((s,r)=> s + (Number(r[campo])||0), 0); }
+function media(arr, campo){ return arr.length ? soma(arr,campo)/arr.length : 0; }
+function diasDistintos(arr){ return new Set(arr.map(r=>r.data)).size; }
+
+function agregarSemana(prodArr, censoArr){
+  const diurno = prodArr.filter(r=>r.turno==='DIURNO');
+  const noturno = prodArr.filter(r=>r.turno==='NOTURNO');
+  const dias = Math.max(diasDistintos(prodArr), 1);
+
+  // último registro de censo (por data+turno) pra "pacientes regulados"
+  const censoOrdenado = [...censoArr].sort((a,b)=>{
+    if(a.data !== b.data) return a.data.localeCompare(b.data);
+    const ordem = {DIURNO:0, NOTURNO:1};
+    return (ordem[a.turno]??0) - (ordem[b.turno]??0);
+  });
+  const ultimoCenso = censoOrdenado[censoOrdenado.length-1] || {};
+
+  const ocupacaoMedia = censoArr.length
+    ? (media(censoArr, 'totalInternados') / CAPACIDADE_LEITOS.total) * 100
+    : 0;
+
+  const suporteVent = soma(censoArr,'intubados') + soma(censoArr,'cpap') + soma(censoArr,'vni');
+  const riscoAlto = soma(prodArr,'amarela') + soma(prodArr,'vermelha');
+
+  return {
+    totalAtendimentos: soma(prodArr,'total'),
+    mediaInternamentos: soma(prodArr,'internamento') / dias,
+    mediaDiurno: media(diurno,'total'),
+    mediaNoturno: media(noturno,'total'),
+    taxaOcupacao: ocupacaoMedia,
+    pacientesRegulados: ultimoCenso.regulacao ?? 0, // fallback — sobrescrito em renderizarSemana com dado da planilha de Controle de Internamentos (Motivo de Saída = Transferência)
+    altas: soma(prodArr,'alta'),
+    internacoes: soma(prodArr,'internamento'),
+    transferencias: soma(prodArr,'transferencia'),
+    observacao: soma(censoArr,'obs_medicacao'),
+    salaVermelhaAtend: soma(prodArr,'vermelha'),
+    exames: soma(prodArr,'raiox') + soma(prodArr,'laboratorio'),
+    mediaDiariaPacientes: soma(prodArr,'total') / dias,
+    suporteVentilatorio: suporteVent,
+    riscoAlto: riscoAlto,
+    riscoAzul: soma(prodArr,'azul'),
+    riscoVerde: soma(prodArr,'verde'),
+    riscoAmarelo: soma(prodArr,'amarela'),
+    riscoVermelho: soma(prodArr,'vermelha'),
+    dias
+  };
+}
+
+function variacaoPct(atual, anterior){
+  if(!anterior) return atual ? 100 : 0;
+  return ((atual - anterior) / anterior) * 100;
+}
+
+/* =========================================================================
+   ALERTA AUTOMÁTICO
+   ========================================================================= */
+/* Pluralização simples pt-BR para os textos do Alerta. */
+function pl(n, singular, plural){ return Math.round(n)===1 ? singular : plural; }
+
+/* Inteiro sem casa decimal desnecessária (contagens de pessoas/eventos). */
+function fmtInt(n){ return Math.round(n).toLocaleString('pt-BR'); }
+
+/* Percentual sem casa decimal, a menos que precise (uso nos alertas). */
+function fmtPctAlerta(n){
+  const arred = Math.round(n);
+  return Math.abs(n - arred) < 0.05 ? `${arred}` : n.toFixed(1).replace('.', ',');
+}
+
+function gerarAlertas(atual, anterior){
+  // Cada item: {prioridade, texto} — 1 = mais relevante, 5 = menos relevante.
+  // (Motivo de Saída deixou de gerar item aqui — ver painel "Motivo das
+  // Saídas" em Produção Assistencial.)
+  const itens = [];
+
+  /* ---------------------------------------------------------------------
+     PRIORIDADE 1 — Suporte ventilatório (intubados/CPAP/VNI)
+     Regra: números absolutos sempre em primeiro plano; percentual só como
+     complemento, e só quando a base é grande o suficiente pra ser útil.
+     Nunca gera "subiu 100%" a partir de uma base zero.
+     --------------------------------------------------------------------- */
+  {
+    const at = atual.suporteVentilatorio || 0;
+    const an = anterior ? (anterior.suporteVentilatorio || 0) : null;
+
+    if(at > 0){
+      if(an === null){
+        // sem semana anterior disponível para comparar — só o valor atual
+        itens.push({ prioridade:1, texto:
+          `${pl(at,'Foi registrado','Foram registrados')} ${fmtInt(at)} ${pl(at,'paciente','pacientes')} em suporte ventilatório nesta semana.` });
+      } else if(an === 0){
+        itens.push({ prioridade:1, texto:
+          `${pl(at,'Foi registrado','Foram registrados')} ${fmtInt(at)} ${pl(at,'paciente','pacientes')} em suporte ventilatório nesta semana; na semana anterior não houve registro.` });
+      } else if(at !== an){
+        let texto = `Pacientes em suporte ventilatório passaram de ${fmtInt(an)} para ${fmtInt(at)} nesta semana.`;
+        // percentual só complementa quando a base anterior já é razoável (evita "1→2 (+100%)")
+        if(an >= 5){
+          const varSuporte = variacaoPct(at, an);
+          if(Math.abs(varSuporte) >= LIMIARES_ALERTA.variacaoSuporteVentPct){
+            const sinal = varSuporte > 0 ? '+' : '';
+            texto = texto.slice(0,-1) + ` (${sinal}${fmtPctAlerta(varSuporte)}%).`;
+          }
+        }
+        itens.push({ prioridade:1, texto });
+      }
+      // at===an (sem mudança): não gera linha — nada de novo a reportar.
+    }
+    // at===0: nunca gera alerta de suporte ventilatório, independentemente do anterior.
+  }
+
+  /* ---------------------------------------------------------------------
+     PRIORIDADE 2 — Ocupação de leitos (valor absoluto é o motivo do alerta,
+     não a variação — só dispara acima do limiar fixo).
+     --------------------------------------------------------------------- */
+  if(atual.taxaOcupacao > LIMIARES_ALERTA.ocupacaoPct){
+    itens.push({ prioridade:2, texto:
+      `A ocupação dos leitos atingiu ${fmtPctAlerta(atual.taxaOcupacao)}%, acima do limiar de ${LIMIARES_ALERTA.ocupacaoPct}% definido para acompanhamento.` });
+  }
+
+  /* ---------------------------------------------------------------------
+     PRIORIDADE 3 — Classificação de risco amarela + vermelha (percentual
+     é adequado aqui — soma semanal com denominador maior). Guard de base
+     zero aplicado do mesmo jeito.
+     --------------------------------------------------------------------- */
+  if(anterior){
+    const at = atual.riscoAlto || 0;
+    const an = anterior.riscoAlto || 0;
+    if(an === 0 && at > 0){
+      itens.push({ prioridade:3, texto:
+        `${pl(at,'Foi registrado','Foram registrados')} ${fmtInt(at)} ${pl(at,'atendimento classificado','atendimentos classificados')} como amarelo/vermelho nesta semana; na semana anterior não houve registro.` });
+    } else if(an > 0){
+      const varRisco = variacaoPct(at, an);
+      if(varRisco > LIMIARES_ALERTA.variacaoRiscoAltoPct){
+        itens.push({ prioridade:3, texto:
+          `Atendimentos classificados como amarelo/vermelho apresentaram aumento de ${fmtPctAlerta(varRisco)}% em relação à semana anterior (${fmtInt(an)} → ${fmtInt(at)}).` });
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+     PRIORIDADE 4 — Internações (mesmo tratamento: percentual adequado,
+     guard de base zero).
+     --------------------------------------------------------------------- */
+  if(anterior){
+    const at = atual.internacoes || 0;
+    const an = anterior.internacoes || 0;
+    if(an === 0 && at > 0){
+      itens.push({ prioridade:4, texto:
+        `${pl(at,'Foi registrada','Foram registradas')} ${fmtInt(at)} ${pl(at,'internação','internações')} nesta semana; na semana anterior não houve registro.` });
+    } else if(an > 0){
+      const varIntern = variacaoPct(at, an);
+      if(varIntern > LIMIARES_ALERTA.variacaoInternamentosPct){
+        itens.push({ prioridade:4, texto:
+          `Internações apresentaram aumento de ${fmtPctAlerta(varIntern)}% em relação à semana anterior (${fmtInt(an)} → ${fmtInt(at)}).` });
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+     PRIORIDADE 5 — Pacientes Regulados / Transferências (valor absoluto).
+     Texto ajustado: a fonte deste indicador mudou (agora é a contagem de
+     Transferências da planilha de Controle de Internamentos), então deixou
+     de ser uma "fila aguardando ao fim da semana" e passou a ser um total
+     do período.
+     --------------------------------------------------------------------- */
+  if(atual.pacientesRegulados > LIMIARES_ALERTA.filaRegulacao){
+    itens.push({ prioridade:5, texto:
+      `Foram registradas ${fmtInt(atual.pacientesRegulados)} transferências (Pacientes Regulados) na semana, acima do limite de ${LIMIARES_ALERTA.filaRegulacao} definido para acompanhamento.` });
+  }
+
+  return itens.sort((a,b) => a.prioridade - b.prioridade).map(i => i.texto);
+}
+
+/* =========================================================================
+   RENDERIZAÇÃO
+   ========================================================================= */
+let charts = {};
+
+// Forçar resize dos charts antes de imprimir (evita corte dos canvas na impressão)
+window.addEventListener('beforeprint', () => {
+  setTimeout(() => { Object.values(charts).forEach(ch => { if(ch) ch.resize(); }); }, 0);
+});
+window.addEventListener('afterprint', () => {
+  setTimeout(() => { Object.values(charts).forEach(ch => { if(ch) ch.resize(); }); }, 100);
+});
+
+/* Nome do arquivo sugerido no diálogo de impressão/salvar PDF,
+   gerado a partir da Semana Epidemiológica atualmente exibida (#hdrSE). */
+let __tituloOriginal = document.title;
+function imprimirBoletim(){
+  __tituloOriginal = document.title;
+  const se = (document.getElementById('hdrSE')?.textContent || '').trim(); // ex.: "SE29/2026"
+  if(se && se !== '--'){
+    const nomeSeguro = se.replace('/', '_'); // "SE29_2026"
+    document.title = `Boletim_Epidemiologico_UPED_${nomeSeguro}`;
+  }
+  window.print();
+}
+window.addEventListener('afterprint', () => {
+  document.title = __tituloOriginal;
+});
+
+/* =========================================================================
+   DIAGNÓSTICO DE DADOS DA SEMANA
+   Ferramenta de conferência manual — nunca aparece na impressão (o botão
+   que abre isso vive dentro de .footer-actions, já escondida em @media
+   print, e o próprio .diag-overlay tem uma trava extra por segurança).
+   Verifica, para a semana selecionada no boletim:
+     - producao: os 14 registros esperados (7 dias x DIURNO/NOTURNO)
+     - censo: os mesmos 14 registros
+     - Cenário Epidemiológico: se existe documento para a semana
+     - Produção Assistencial (Controle de Internamentos / Motivo de Saída):
+       se existe documento para a semana
+   Não altera nada — só lê o que já está carregado em memória
+   (prodMapGlobal / censoMapGlobal / cenarioMapGlobal / producaoAssistencialMapGlobal).
+   ========================================================================= */
+function diasDaSemana(info){
+  // info vem de dateToEpiWeek (tem .start, um Date UTC do domingo da semana).
+  const dias = [];
+  for(let i=0;i<7;i++){
+    const d = new Date(info.start);
+    d.setUTCDate(info.start.getUTCDate()+i);
+    const iso = `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+    dias.push({ iso, label: fmtDataBR(d) });
+  }
+  return dias;
+}
+
+function linhaDiag(label, ok){
+  return `<div class="diag-row ${ok?'ok':'falha'}"><span>${label}</span><span class="diag-badge">${ok?'✔ OK':'✖ Faltando'}</span></div>`;
+}
+
+/* Lista TODAS as semanas com QUALQUER dado (producao ou censo), completas ou
+   não — diferente de #seSelector, que só lista semanas completas (>=14
+   registros) e por isso NUNCA mostraria a semana com problema. Ordenada da
+   mais recente pra mais antiga. */
+function listaTodasSemanas(){
+  const chaves = new Set([
+    ...Object.keys(prodMapGlobal || {}),
+    ...Object.keys(censoMapGlobal || {})
+  ]);
+  return Array.from(chaves).sort((a,b) => {
+    const A = (prodMapGlobal && prodMapGlobal[a]) ? prodMapGlobal[a].info : censoMapGlobal[a].info;
+    const B = (prodMapGlobal && prodMapGlobal[b]) ? prodMapGlobal[b].info : censoMapGlobal[b].info;
+    return (B.year*100+B.week) - (A.year*100+A.week); // desc
+  });
+}
+
+function abrirDiagnosticoSemana(chaveEscolhida){
+  let overlay = document.getElementById('diagOverlay');
+  if(!overlay){
+    overlay = document.createElement('div');
+    overlay.id = 'diagOverlay';
+    overlay.className = 'diag-overlay';
+    overlay.addEventListener('click', (e) => { if(e.target === overlay) fecharDiagnosticoSemana(); });
+    document.body.appendChild(overlay);
+  }
+
+  const todasSemanas = listaTodasSemanas();
+  if(todasSemanas.length === 0){
+    overlay.innerHTML = `
+      <div class="diag-modal">
+        <div class="diag-modal-header"><h3>Verificação de dados</h3><button class="diag-modal-close" onclick="fecharDiagnosticoSemana()">✕</button></div>
+        <div class="diag-modal-body"><div class="diag-resumo falha">Nenhum dado carregado ainda para verificar.</div></div>
+      </div>`;
+    overlay.classList.add('aberto');
+    return;
+  }
+
+  // Padrão: a semana mais recente presente nos dados — normalmente é
+  // exatamente a que está com problema (por isso não aparece em #seSelector).
+  const chave = (chaveEscolhida && todasSemanas.includes(chaveEscolhida)) ? chaveEscolhida : todasSemanas[0];
+
+  const info = (prodMapGlobal && prodMapGlobal[chave]) ? prodMapGlobal[chave].info : censoMapGlobal[chave].info;
+  const dias = diasDaSemana(info);
+  const chaveExtra = chave.replace('/', '_'); // formato usado em cenarioMapGlobal/producaoAssistencialMapGlobal
+
+  const prodRecs = (prodMapGlobal && prodMapGlobal[chave]) ? prodMapGlobal[chave].records : [];
+  const censoRecs = (censoMapGlobal && censoMapGlobal[chave]) ? censoMapGlobal[chave].records : [];
+  const prodPresentes = new Set(prodRecs.map(r => r.data+'_'+r.turno));
+  const censoPresentes = new Set(censoRecs.map(r => r.data+'_'+r.turno));
+
+  let prodFaltando = 0, censoFaltando = 0;
+  const linhasProd = [], linhasCenso = [];
+  dias.forEach(d => {
+    ['DIURNO','NOTURNO'].forEach(turno => {
+      const chaveDia = d.iso+'_'+turno;
+      const okProd = prodPresentes.has(chaveDia);
+      const okCenso = censoPresentes.has(chaveDia);
+      if(!okProd) prodFaltando++;
+      if(!okCenso) censoFaltando++;
+      linhasProd.push(linhaDiag(`${d.label} ${turno}`, okProd));
+      linhasCenso.push(linhaDiag(`${d.label} ${turno}`, okCenso));
+    });
+  });
+
+  const temCenario = !!(cenarioMapGlobal && cenarioMapGlobal[chaveExtra]);
+  const temProducaoAssistencial = !!(producaoAssistencialMapGlobal && producaoAssistencialMapGlobal[chaveExtra]);
+  const estaNoSeletor = prodFaltando===0 && (prodRecs.length>=14); // mesma regra de popularSeletorSemanas
+
+  const tudoOk = prodFaltando===0 && censoFaltando===0 && temCenario && temProducaoAssistencial;
+  const resumo = tudoOk
+    ? `Tudo certo com os dados da ${chave}.`
+    : `Encontrei pendências na ${chave} — confira abaixo.${estaNoSeletor?'':' (por isso essa semana não aparece no seletor "Consultar semana" — só semanas completas aparecem lá.)'}`;
+
+  const opcoesSelect = todasSemanas.map(k =>
+    `<option value="${k}"${k===chave?' selected':''}>${k}</option>`
+  ).join('');
+
+  overlay.innerHTML = `
+    <div class="diag-modal">
+      <div class="diag-modal-header">
+        <h3>Verificação de dados</h3>
+        <button class="diag-modal-close" onclick="fecharDiagnosticoSemana()">✕</button>
+      </div>
+      <div class="diag-modal-body">
+        <div class="se-consulta" style="margin-bottom:12px;">
+          <label for="diagSeSelector">Semana:</label>
+          <select id="diagSeSelector" onchange="abrirDiagnosticoSemana(this.value)">${opcoesSelect}</select>
+        </div>
+
+        <div class="diag-resumo ${tudoOk?'':'falha'}">${resumo}</div>
+
+        <div class="diag-secao-titulo">
+          Produção (Sistema de Plantão)
+          <span class="diag-secao-status ${prodFaltando===0?'ok':'falha'}">${prodFaltando===0 ? '14/14' : (14-prodFaltando)+'/14'}</span>
+        </div>
+        <div class="diag-grid">${linhasProd.join('')}</div>
+
+        <div class="diag-secao-titulo">
+          Censo (Sistema de Plantão)
+          <span class="diag-secao-status ${censoFaltando===0?'ok':'falha'}">${censoFaltando===0 ? '14/14' : (14-censoFaltando)+'/14'}</span>
+        </div>
+        <div class="diag-grid">${linhasCenso.join('')}</div>
+
+        <div class="diag-secao-titulo">
+          Cenário Epidemiológico
+          <span class="diag-secao-status ${temCenario?'ok':'falha'}">${temCenario?'OK':'Não encontrado'}</span>
+        </div>
+
+        <div class="diag-secao-titulo">
+          Produção Assistencial (Controle de Internamentos)
+          <span class="diag-secao-status ${temProducaoAssistencial?'ok':'falha'}">${temProducaoAssistencial?'OK':'Não encontrado'}</span>
+        </div>
+      </div>
+    </div>`;
+  overlay.classList.add('aberto');
+}
+
+function fecharDiagnosticoSemana(){
+  const overlay = document.getElementById('diagOverlay');
+  if(overlay) overlay.classList.remove('aberto');
+}
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape') fecharDiagnosticoSemana(); });
+
+
+function fmt(n, casas=0){
+  return Number(n).toLocaleString('pt-BR', {minimumFractionDigits:casas, maximumFractionDigits:casas});
+}
+
+function varClass(v){ return v>0.5?'up':(v<-0.5?'down':'flat'); }
+function varSeta(v){ return v>0.5?'▲':(v<-0.5?'▼':'—'); }
+
+function renderKPIs(atual, anterior){
+  const kpis = [
+    {label:"M\u00c9DIA DE\nINTERNAMENTOS", cor:"#2E86DE", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><rect x=\"4\" y=\"44\" width=\"7\" height=\"8\" rx=\"2.5\" fill=\"#2E86DE\"/><rect x=\"43\" y=\"44\" width=\"7\" height=\"8\" rx=\"2.5\" fill=\"#2E86DE\"/><rect x=\"4\" y=\"36\" width=\"46\" height=\"8\" rx=\"4\" fill=\"#2E86DE\"/><rect x=\"4\" y=\"12\" width=\"4\" height=\"24\" rx=\"2\" fill=\"#2E86DE\"/><rect x=\"8\" y=\"22\" width=\"32\" height=\"14\" rx=\"4\" fill=\"#2E86DE\"/><circle cx=\"14\" cy=\"18\" r=\"6\" fill=\"#2E86DE\"/><rect x=\"35\" y=\"25\" width=\"4\" height=\"12\" rx=\"1.8\" fill=\"#fff\"/><rect x=\"31.5\" y=\"28.5\" width=\"11\" height=\"4\" rx=\"1.8\" fill=\"#fff\"/></svg>", val:fmt(atual.mediaInternamentos,1), varv:anterior?variacaoPct(atual.mediaInternamentos,anterior.mediaInternamentos):null},
+    {label:"TOTAL DE\nATENDIMENTOS", cor:"#27AE60", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><circle cx=\"27\" cy=\"12\" r=\"7\" fill=\"#27AE60\"/><path d=\"M14 48c0-7.2 5.8-13 13-13s13 5.8 13 48\" stroke=\"#27AE60\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"11\" cy=\"16\" r=\"5.5\" fill=\"#27AE60\" opacity=\".75\"/><path d=\"M2 48c0-5.8 4-10.5 9.5-10.5\" stroke=\"#27AE60\" stroke-width=\"3.5\" stroke-linecap=\"round\" fill=\"none\" opacity=\".75\"/><circle cx=\"43\" cy=\"16\" r=\"5.5\" fill=\"#27AE60\" opacity=\".75\"/><path d=\"M52 48c0-5.8-4-10.5-9.5-10.5\" stroke=\"#27AE60\" stroke-width=\"3.5\" stroke-linecap=\"round\" fill=\"none\" opacity=\".75\"/></svg>", val:fmt(atual.totalAtendimentos,0), varv:anterior?variacaoPct(atual.totalAtendimentos,anterior.totalAtendimentos):null},
+    {label:"M\u00c9DIA DE ATENDIMENTOS\nPLANT\u00c3O DIURNO", cor:"#D4890A", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><circle cx=\"27\" cy=\"27\" r=\"10\" fill=\"#D4890A\"/><line x1=\"27\" y1=\"4\" x2=\"27\" y2=\"10\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"27\" y1=\"44\" x2=\"27\" y2=\"50\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"4\" y1=\"27\" x2=\"10\" y2=\"27\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"44\" y1=\"27\" x2=\"50\" y2=\"27\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"10.5\" y1=\"10.5\" x2=\"15\" y2=\"15\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"39\" y1=\"39\" x2=\"43.5\" y2=\"43.5\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"43.5\" y1=\"10.5\" x2=\"39\" y2=\"15\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"15\" y1=\"39\" x2=\"10.5\" y2=\"43.5\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></svg>", val:fmt(atual.mediaDiurno,1), varv:anterior?variacaoPct(atual.mediaDiurno,anterior.mediaDiurno):null},
+    {label:"M\u00c9DIA DE ATENDIMENTOS\nPLANT\u00c3O NOTURNO", cor:"#0F4A78", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><path d=\"M38 28A15 15 0 1 1 26 13a11 11 0 0 0 12 15z\" fill=\"#0F4A78\"/><polygon points=\"43,5 44.8,10.5 50.5,10.5 45.9,13.8 47.7,19.3 43,16 38.3,19.3 40.1,13.8 35.5,10.5 41.2,10.5\" fill=\"#0F4A78\" opacity=\".9\"/><polygon points=\"46,28 47,31 50,31 47.5,32.8 48.5,35.8 46,34 43.5,35.8 44.5,32.8 42,31 45,31\" fill=\"#0F4A78\" opacity=\".6\"/></svg>", val:fmt(atual.mediaNoturno,1), varv:anterior?variacaoPct(atual.mediaNoturno,anterior.mediaNoturno):null},
+    {label:"TAXA DE OCUPA\u00c7\u00c3O DOS\nLEITOS (%)", cor:"#27AE60", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><rect x=\"26\" y=\"5\" width=\"26\" height=\"18\" rx=\"3.5\" fill=\"#27AE60\"/><rect x=\"28.5\" y=\"7.5\" width=\"21\" height=\"13\" rx=\"2\" fill=\"#fff\"/><polyline points=\"30,14 33,14 36,9 39,21 42,14 45,14 48,14\" stroke=\"#27AE60\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"39\" y1=\"23\" x2=\"39\" y2=\"32\" stroke=\"#27AE60\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><rect x=\"3\" y=\"32\" width=\"36\" height=\"7\" rx=\"3.5\" fill=\"#27AE60\"/><rect x=\"3\" y=\"39\" width=\"6\" height=\"7\" rx=\"2\" fill=\"#27AE60\"/><rect x=\"33\" y=\"39\" width=\"6\" height=\"7\" rx=\"2\" fill=\"#27AE60\"/><rect x=\"3\" y=\"17\" width=\"3.5\" height=\"15\" rx=\"1.8\" fill=\"#27AE60\"/><rect x=\"6.5\" y=\"24\" width=\"24\" height=\"8\" rx=\"3.5\" fill=\"#27AE60\"/><circle cx=\"11\" cy=\"21\" r=\"4.5\" fill=\"#27AE60\"/></svg>", val:fmt(atual.taxaOcupacao,0)+'%', varv:anterior?variacaoPct(atual.taxaOcupacao,anterior.taxaOcupacao):null},
+    {label:"TOTAL DE PACIENTES\nREGULADOS", cor:"#E5484D", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><rect x=\"2\" y=\"20\" width=\"38\" height=\"23\" rx=\"4\" fill=\"#E5484D\"/><path d=\"M40 28h6l4 8v7H40V28z\" fill=\"#E5484D\"/><rect x=\"41.5\" y=\"29.5\" width=\"7\" height=\"8\" rx=\"2\" fill=\"#fff\" opacity=\".55\"/><circle cx=\"11\" cy=\"44.5\" r=\"5.5\" fill=\"#fff\" stroke=\"#E5484D\" stroke-width=\"3\"/><circle cx=\"11\" cy=\"44.5\" r=\"2\" fill=\"#E5484D\"/><circle cx=\"37\" cy=\"44.5\" r=\"5.5\" fill=\"#fff\" stroke=\"#E5484D\" stroke-width=\"3\"/><circle cx=\"37\" cy=\"44.5\" r=\"2\" fill=\"#E5484D\"/><rect x=\"5.5\" y=\"22.5\" width=\"16\" height=\"10\" rx=\"2\" fill=\"#fff\" opacity=\".45\"/><rect x=\"26\" y=\"23\" width=\"4\" height=\"13\" rx=\"1.8\" fill=\"#fff\"/><rect x=\"22.5\" y=\"26.5\" width=\"11\" height=\"5\" rx=\"1.8\" fill=\"#fff\"/><rect x=\"15\" y=\"17\" width=\"10\" height=\"4\" rx=\"2\" fill=\"#E5484D\" stroke=\"#fff\" stroke-width=\".8\"/><rect x=\"27\" y=\"17\" width=\"10\" height=\"4\" rx=\"2\" fill=\"#E5484D\" stroke=\"#fff\" stroke-width=\".8\"/></svg>", val:fmt(atual.pacientesRegulados,0), varv:anterior?variacaoPct(atual.pacientesRegulados,anterior.pacientesRegulados):null}
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k => {
+    const varHtml = k.varv === null
+      ? '<div class="kpi-var-box" style="border-color:#E3E9EF"><span class="kpi-var flat">—</span></div>'
+      : `<div class="kpi-var-box" style="border-color:${k.cor}"><span class="kpi-var ${varClass(k.varv)}">${varSeta(k.varv)} ${fmt(Math.abs(k.varv),1)}%</span></div>`;
+    const labelHtml = k.label.replace(/\n/g, '<br>');
+    return `
+      <div class="kpi" style="border-color:${k.cor}">
+        <div class="kpi-ico">${k.svg}</div>
+        <div class="kpi-label">${labelHtml}</div>
+        <div class="kpi-value-box" style="border-color:${k.cor};color:${k.cor}">${k.val}</div>
+        <div class="kpi-compare">vs sem. anterior</div>
+        ${varHtml}
+      </div>`;
+  }).join('');
+}
+
+/* =========================================================================
+   CENÁRIO EPIDEMIOLÓGICO — funções preparatórias (fonte de dados a definir)
+   Nenhuma delas é chamada ainda com dados reais; #cVirus1/#cVirus2/
+   #cVirusDetectados permanecem como estão até a integração ser definida.
+   ========================================================================= */
+
+/* Recebe uma lista já ordenada por quantidade decrescente e filtrada
+   (quantidade>0, sem "Não coletado"/"Não detectável"): [{virus, quantidade}]
+   e retorna os textos prontos para VÍRUS PREDOMINANTE e SEGUNDO VÍRUS
+   CIRCULANTE, tratando empate no 1º lugar (ex.: "Influenza B / Rinovírus"
+   e, se não houver 3º colocado, "—" no segundo campo). */
+function formatarVirusPredominante(lista){
+  if(!lista || lista.length===0) return { predominante:'', segundo:'' };
+  const maxQtd = lista[0].quantidade;
+  const empatados = lista.filter(v => v.quantidade === maxQtd);
+  if(empatados.length > 1){
+    const restante = lista.filter(v => v.quantidade < maxQtd);
+    return {
+      predominante: empatados.map(v=>v.virus).join(' / '),
+      segundo: restante.length ? restante[0].virus : '—'
+    };
+  }
+  return {
+    predominante: lista[0].virus,
+    segundo: lista[1] ? lista[1].virus : '—'
+  };
+}
+
+/* Recebe a lista completa de vírus detectados na semana, já ordenada por
+   quantidade decrescente e filtrada (quantidade>0, sem "Não coletado"/
+   "Não detectável"), e renderiza em #cVirusDetectados no formato
+   "VSR 8 • Rinovírus 4 • Adenovírus 2". Lista vazia → mensagem neutra. */
+function renderVirusDetectados(lista){
+  const el = document.getElementById('cVirusDetectados');
+  if(!el) return;
+  if(!lista || lista.length===0){
+    el.innerHTML = '<span class="virus-vazio">Nenhum vírus detectado na semana.</span>';
+    return;
+  }
+  el.innerHTML = lista
+    .map(v => `<span class="virus-chip"><strong>${v.virus}</strong><span class="virus-qtd">${v.quantidade}</span></span>`)
+    .join('');
+}
+
+/* Recebe o documento vindo de cenarioEpidemiologico/{semana} (2º projeto
+   Firebase) já pronto (virusPredominante, segundoVirus, testesRtpcr,
+   amostrasPositivas, positividade, virusDetectados) e preenche os campos
+   do painel. Se não houver documento para a semana (ainda não sincronizado
+   ou projeto não configurado), limpa os campos sem gerar erro. */
+function preencherCenarioEpidemiologico(cenario){
+  const setTxt = (id, txt) => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = txt || '';
+  };
+
+  if(!cenario){
+    setTxt('cVirus1', '');
+    setTxt('cVirus2', '');
+    setTxt('cRtpcr', '');
+    setTxt('cAmostrasPositivas', '');
+    setTxt('cPositividade', '');
+    renderVirusDetectados([]);
+    return;
+  }
+
+  setTxt('cVirus1', cenario.virusPredominante);
+  setTxt('cVirus2', cenario.segundoVirus);
+  setTxt('cRtpcr', cenario.testesRtpcr != null ? String(cenario.testesRtpcr) : '');
+  setTxt('cAmostrasPositivas', cenario.amostrasPositivas != null ? String(cenario.amostrasPositivas) : '');
+  setTxt('cPositividade', cenario.positividade != null ? `${cenario.positividade}%` : '—');
+  renderVirusDetectados(cenario.virusDetectados || []);
+}
+
+function renderAlerta(alertas){
+  const box = document.getElementById('alertaBox');
+  if(alertas.length===0){
+    box.innerHTML = `<div class="alerta-box ok">
+      <div><div class="titulo">Sem alterações significativas nos indicadores desta semana.</div></div>
+    </div>`;
+  } else {
+    box.innerHTML = `<div class="alerta-box atencao">
+      <div>
+        <ul>${alertas.map(a=>`<li>${a}</li>`).join('')}</ul>
+      </div>
+    </div>`;
+  }
+}
+
+function renderProducao(atual, tempoMedioPermanencia, ocupacaoPorTipoLeito, motivoSaida){
+  const cards = [
+    {ico:"<svg width=\"36\" height=\"36\" viewBox=\"0 0 36 36\" fill=\"none\"><circle cx=\"14\" cy=\"9\" r=\"5\" fill=\"#2F8F5B\"/><path d=\"M6 30c0-4.4 3.6-8 8-8s8 3.6 8 8\" stroke=\"#2F8F5B\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"28\" y1=\"22\" x2=\"28\" y2=\"8\" stroke=\"#2F8F5B\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><polyline points=\"23,13 28,8 33,13\" stroke=\"#2F8F5B\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",lbl:"ALTAS",val:fmt(atual.altas),pendente:false},    {ico:"<svg width=\"36\" height=\"36\" viewBox=\"0 0 36 36\" fill=\"none\"><rect x=\"2\" y=\"23\" width=\"32\" height=\"6\" rx=\"3\" fill=\"#2F8F5B\"/><rect x=\"3\" y=\"29\" width=\"5\" height=\"6\" rx=\"2\" fill=\"#2F8F5B\"/><rect x=\"28\" y=\"29\" width=\"5\" height=\"6\" rx=\"2\" fill=\"#2F8F5B\"/><rect x=\"2\" y=\"9\" width=\"3.5\" height=\"14\" rx=\"1.8\" fill=\"#2F8F5B\"/><rect x=\"5.5\" y=\"15\" width=\"28\" height=\"8\" rx=\"4\" fill=\"#2F8F5B\"/><circle cx=\"11\" cy=\"11\" r=\"5.5\" fill=\"#2F8F5B\"/><rect x=\"28\" y=\"5\" width=\"2.8\" height=\"7.5\" rx=\"1.3\" fill=\"#2F8F5B\"/><rect x=\"25.5\" y=\"7.5\" width=\"7.5\" height=\"2.8\" rx=\"1.3\" fill=\"#2F8F5B\"/></svg>",lbl:"INTERNA\u00c7\u00d5ES",val:fmt(atual.internacoes),pendente:false},    {ico:"<svg width=\"36\" height=\"36\" viewBox=\"0 0 36 36\" fill=\"none\"><rect x=\"2\" y=\"14\" width=\"26\" height=\"15\" rx=\"3\" fill=\"#2F8F5B\"/><path d=\"M28 20h5l3 6v3H28V20z\" fill=\"#2F8F5B\"/><circle cx=\"8\" cy=\"30\" r=\"4\" fill=\"#fff\" stroke=\"#2F8F5B\" stroke-width=\"2\"/><circle cx=\"27\" cy=\"30\" r=\"4\" fill=\"#fff\" stroke=\"#2F8F5B\" stroke-width=\"2\"/><rect x=\"8\" y=\"16\" width=\"2.5\" height=\"8\" rx=\"1\" fill=\"#fff\"/><rect x=\"5.5\" y=\"19\" width=\"7.5\" height=\"2.5\" rx=\"1\" fill=\"#fff\"/><rect x=\"13\" y=\"14\" width=\"12\" height=\"6\" rx=\"1.5\" fill=\"#fff\" opacity=\".35\"/></svg>",lbl:"TRANSFER\u00caNCIAS",val:fmt(atual.transferencias),pendente:false},    {ico:"<svg width=\"36\" height=\"36\" viewBox=\"0 0 36 36\" fill=\"none\"><rect x=\"7\" y=\"14\" width=\"22\" height=\"14\" rx=\"4\" fill=\"#2F8F5B\"/><rect x=\"4\" y=\"22\" width=\"5\" height=\"10\" rx=\"2\" fill=\"#2F8F5B\"/><rect x=\"27\" y=\"22\" width=\"5\" height=\"10\" rx=\"2\" fill=\"#2F8F5B\"/><rect x=\"7\" y=\"10\" width=\"22\" height=\"6\" rx=\"3\" fill=\"#2F8F5B\"/><rect x=\"9\" y=\"30\" width=\"18\" height=\"3\" rx=\"1.5\" fill=\"#2F8F5B\"/></svg>",lbl:"OBSERVA\u00c7\u00c3O<br>(POLTRONAS/LEITOS)",val:fmt(atual.observacao),pendente:false},    {ico:"<svg width=\"36\" height=\"36\" viewBox=\"0 0 36 36\" fill=\"none\"><path d=\"M18 30 C18 30 4 21 4 12 C4 7.5 7.5 4 12 4 C14.5 4 16.5 5.5 18 7.5 C19.5 5.5 21.5 4 24 4 C28.5 4 32 7.5 32 12 C32 21 18 30 18 30Z\" fill=\"#2F8F5B\"/><polyline points=\"8,13 12,13 14,9 16,18 18,13 20,13 28,13\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",lbl:"SALA VERMELHA<br>(ATENDIMENTOS)",val:fmt(atual.salaVermelhaAtend),pendente:false},    {ico:"<svg width=\"36\" height=\"36\" viewBox=\"0 0 36 36\" fill=\"none\"><path d=\"M13 4v14L6 28a3.5 3.5 0 0 0 3 5.5h14A3.5 3.5 0 0 0 26 28L19 18V4\" stroke=\"#2F8F5B\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"11\" y=\"3\" width=\"14\" height=\"3.5\" rx=\"1.8\" fill=\"#2F8F5B\"/><circle cx=\"11.5\" cy=\"27\" r=\"2.5\" fill=\"#2F8F5B\" opacity=\".65\"/><circle cx=\"20\" cy=\"30\" r=\"2\" fill=\"#2F8F5B\" opacity=\".45\"/></svg>",lbl:"EXAMES<br>REALIZADOS",val:fmt(atual.exames),pendente:false},    {ico:"<svg width=\"36\" height=\"36\" viewBox=\"0 0 36 36\" fill=\"none\"><circle cx=\"18\" cy=\"10\" r=\"5.5\" fill=\"#2F8F5B\"/><path d=\"M10 32c0-4.4 3.6-8 8-8s8 3.6 8 8\" stroke=\"#2F8F5B\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"13\" r=\"4\" fill=\"#2F8F5B\" opacity=\".7\"/><path d=\"M2 32c0-3.8 3-7 6.5-7\" stroke=\"#2F8F5B\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".7\"/><circle cx=\"28\" cy=\"13\" r=\"4\" fill=\"#2F8F5B\" opacity=\".7\"/><path d=\"M34 32c0-3.8-3-7-6.5-7\" stroke=\"#2F8F5B\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".7\"/></svg>",lbl:"M\u00c9DIA DI\u00c1RIA<br>DE PACIENTES",val:fmt(atual.mediaDiariaPacientes,1),pendente:false},    {ico:"<svg width=\"36\" height=\"36\" viewBox=\"0 0 36 36\" fill=\"none\"><circle cx=\"18\" cy=\"18\" r=\"14\" stroke=\"#2F8F5B\" stroke-width=\"2.5\"/><line x1=\"18\" y1=\"9\" x2=\"18\" y2=\"18\" stroke=\"#2F8F5B\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><line x1=\"18\" y1=\"18\" x2=\"25\" y2=\"22\" stroke=\"#2F8F5B\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"18\" cy=\"18\" r=\"2\" fill=\"#2F8F5B\"/></svg>",lbl:"TEMPO M\u00c9DIO<br>DE PERMAN\u00caNCIA",val:(tempoMedioPermanencia!=null?fmt(tempoMedioPermanencia,1)+' dias':'—'),pendente:(tempoMedioPermanencia==null)}
+  ];
+  document.getElementById('prodGrid').innerHTML = cards.map(k=>{
+    const noteHtml = k.pendente ? '<div class="prod-note">dado indisponível</div>' : '';
+    return `<div class="prod-card ${k.pendente?'pendente':''}">
+      <div class="prod-ico">${k.ico}</div>
+      <div class="prod-label">${k.lbl}</div>
+      <div class="prod-value">${k.val}</div>
+      ${noteHtml}
+    </div>`;
+  }).join('');
+
+  // Internamentos por Tipo de Leito (esquerda) + Motivo das Saídas (direita)
+  // — faixa compacta abaixo dos 8 KPIs, dividida em duas metades sem
+  // aumentar a altura do painel. Ambas as fontes vêm da planilha de
+  // Controle de Internamentos (producaoExtra). "Motivo das Saídas" é a
+  // informação que antes aparecia em texto no Alerta da Semana (removida —
+  // ver gerarAlertas): agora vive só aqui, em formato de KPI visual.
+  const elTipoLeito = document.getElementById('prodTipoLeito');
+  const NOMES_LEITO = { geral:'Geral', vermelha:'Sala Vermelha', isolamento:'Isolamento', respiratorio:'Respiratório' };
+  const ICO_LEITO = '<svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="15" width="19" height="4" rx="1.5" fill="#2F8F5B"/><rect x="2.5" y="19.5" width="2.3" height="2.5" rx="1" fill="#2F8F5B"/><rect x="19.2" y="19.5" width="2.3" height="2.5" rx="1" fill="#2F8F5B"/><rect x="2.5" y="7" width="2" height="9" rx="1" fill="#2F8F5B"/><circle cx="7.5" cy="11" r="2.3" fill="#2F8F5B"/><rect x="10.5" y="12" width="9" height="3" rx="1.5" fill="#2F8F5B"/></svg>';
+  const ICO_MOTIVO = '<svg viewBox="0 0 24 24" fill="none"><path d="M9 3H5.5A1.5 1.5 0 0 0 4 4.5v15A1.5 1.5 0 0 0 5.5 21H9" stroke="#2F8F5B" stroke-width="1.8" stroke-linecap="round"/><path d="M14 8l5 4-5 4" stroke="#2F8F5B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="19" y1="12" x2="9" y2="12" stroke="#2F8F5B" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+  const temDadosLeito = ocupacaoPorTipoLeito && Object.values(ocupacaoPorTipoLeito).some(v => v > 0);
+
+  // Motivo das Saídas: só Altas/Transferências/Evasões entram no painel
+  // (conforme pedido) — óbitos e outros motivos não aparecem aqui. O
+  // percentual de cada barra é relativo à soma dessas três categorias.
+  const MOTIVO_CFG = [
+    { key:'transferencia', lbl:'Transferências', cor:'#E5484D' }, // mesma cor do card "Total de Pacientes Regulados"
+    { key:'alta',          lbl:'Altas',           cor:'#2F8F5B' },
+    { key:'evasao',        lbl:'Evasões',          cor:'#D4890A' }
+  ];
+  const totalMotivo = motivoSaida
+    ? (motivoSaida.transferencia||0) + (motivoSaida.alta||0) + (motivoSaida.evasao||0)
+    : 0;
+  const temDadosMotivo = totalMotivo > 0;
+
+  let colEsqHtml, colDirHtml;
+
+  if(temDadosLeito){
+    const itensHtml = Object.keys(NOMES_LEITO).map(k => `
+      <div class="prod-tipo-leito-item">
+        <div class="n">${fmt(ocupacaoPorTipoLeito[k]||0)}</div>
+        <div class="lbl">${NOMES_LEITO[k]}</div>
+      </div>`).join('');
+    colEsqHtml = `
+      <div class="prod-tipo-leito-header">${ICO_LEITO}<span class="prod-tipo-leito-titulo">Internamentos por Tipo de Leito</span></div>
+      <div class="prod-tipo-leito-itens">${itensHtml}</div>`;
+  } else {
+    colEsqHtml = `
+      <div class="prod-tipo-leito-header">${ICO_LEITO}<span class="prod-tipo-leito-titulo">Internamentos por Tipo de Leito</span></div>
+      <div class="prod-tipo-leito-col-vazio">Dado indisponível</div>`;
+  }
+
+  if(temDadosMotivo){
+    const ordenado = MOTIVO_CFG
+      .map(m => ({ ...m, n: motivoSaida[m.key] || 0 }))
+      .sort((a,b) => b.n - a.n); // maior primeiro, estilo dashboard executivo
+    const itensMotivoHtml = ordenado.map(m => {
+      const pct = totalMotivo ? Math.round((m.n/totalMotivo)*100) : 0;
+      return `
+      <div class="prod-motivo-item">
+        <span class="prod-motivo-lbl">${m.lbl}</span>
+        <div class="prod-motivo-bar-track"><div class="prod-motivo-bar-fill" style="width:${pct}%;background:${m.cor};"></div></div>
+        <span class="prod-motivo-pct" style="color:${m.cor}">${pct}%</span>
+      </div>`;
+    }).join('');
+    colDirHtml = `
+      <div class="prod-tipo-leito-header">${ICO_MOTIVO}<span class="prod-tipo-leito-titulo">Motivo das Saídas</span></div>
+      <div class="prod-motivo-itens">${itensMotivoHtml}</div>`;
+  } else {
+    colDirHtml = `
+      <div class="prod-tipo-leito-header">${ICO_MOTIVO}<span class="prod-tipo-leito-titulo">Motivo das Saídas</span></div>
+      <div class="prod-tipo-leito-col-vazio">Dado indisponível</div>`;
+  }
+
+  if(temDadosLeito || temDadosMotivo){
+    elTipoLeito.classList.remove('vazio');
+    elTipoLeito.innerHTML = `
+      <div class="prod-tipo-leito-row">
+        <div class="prod-tipo-leito-col prod-tipo-leito-col-esq">${colEsqHtml}</div>
+        <div class="prod-tipo-leito-col prod-tipo-leito-col-dir">${colDirHtml}</div>
+      </div>`;
+  } else {
+    elTipoLeito.classList.add('vazio');
+    elTipoLeito.innerHTML = '';
+  }
+}
+
+function renderComparativo(atual, anterior){
+  const linhas = [
+    ['Total de Atendimentos', atual.totalAtendimentos, anterior?.totalAtendimentos, 0],
+    ['Média de Internamentos', atual.mediaInternamentos, anterior?.mediaInternamentos, 1],
+    ['Taxa de Ocupação dos Leitos (%)', atual.taxaOcupacao, anterior?.taxaOcupacao, 1],
+    ['Internações', atual.internacoes, anterior?.internacoes, 0],
+    ['Pacientes Regulados', atual.pacientesRegulados, anterior?.pacientesRegulados, 0],
+    ['Transferências', atual.transferencias, anterior?.transferencias, 0],
+    ['Altas', atual.altas, anterior?.altas, 0],
+    ['Exames Realizados', atual.exames, anterior?.exames, 0],
+  ];
+  document.getElementById('comparativoBody').innerHTML = linhas.map(([nome,a,b,casas])=>{
+    if(b===undefined || b===null){
+      return `<tr><td>${nome}</td><td>${fmt(a,casas)}</td><td>—</td><td class="var-flat">—</td></tr>`;
+    }
+    const v = variacaoPct(a,b);
+    const cls = v>0.5?'var-up':(v<-0.5?'var-down':'var-flat');
+    const seta = v>0.5?'▲':(v<-0.5?'▼':'—');
+    return `<tr><td>${nome}</td><td>${fmt(a,casas)}</td><td>${fmt(b,casas)}</td><td class="${cls}">${seta} ${fmt(Math.abs(v),1)}%</td></tr>`;
+  }).join('');
+}
+
+function renderCharts(prodMap, semanaAtualKey, prodSemanaAtual){
+  // dias SEG→DOM (1,2,3,4,5,6,0)
+  const diasSemanaLabels = ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+  const diasSemanaIdx    = [0,1,2,3,4,5,6]; // índice getUTCDay correspondente (Dom=0)
+  const rawDia = [0,0,0,0,0,0,0];
+  prodSemanaAtual.forEach(r=>{
+    const d = new Date(r.data+"T00:00:00Z");
+    rawDia[d.getUTCDay()] += Number(r.total)||0;
+  });
+  const porDia = diasSemanaIdx.map(i => rawDia[i]);
+
+  // plugin inline: valores acima de cada barra
+  const barValues = {
+    id:'barValues',
+    afterDatasetsDraw(chart){
+      const {ctx, data} = chart;
+      const isSmall = chart.chartArea && chart.chartArea.height < 130;
+      ctx.save();
+      chart.getDatasetMeta(0).data.forEach((bar, i) => {
+        const val = data.datasets[0].data[i];
+        if(!val) return;
+        ctx.font = `bold ${isSmall ? 7.7 : 10}px sans-serif`;
+        ctx.fillStyle = '#1B4F72';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(val, bar.x, bar.y - 2);
+      });
+      ctx.restore();
+    }
+  };
+
+  const maxPorDia = Math.max(...porDia, 1);
+  const yMax = Math.ceil(maxPorDia * 1.18); // margem acima da maior barra para caber o rótulo
+
+  const ctxDias = document.getElementById('chartDias');
+  if(charts.dias) charts.dias.destroy();
+  charts.dias = new Chart(ctxDias, {
+    type:'bar',
+    data:{ labels:diasSemanaLabels, datasets:[{ data:porDia, backgroundColor:'#1B6CA8', borderRadius:5,
+      borderSkipped:false }] },
+    options:{
+      plugins:{ legend:{display:false} },
+      scales:{
+        x:{ grid:{display:false}, ticks:{font:(ctx)=>({size:ctx.chart.height<130?11:10, weight:'700'}), color:'#5A7A96'} },
+        y:{ beginAtZero:true, max:yMax, grid:{color:'rgba(0,0,0,.06)'}, ticks:{font:{size:10}} }
+      },
+      maintainAspectRatio:false
+    },
+    plugins:[barValues]
+  });
+
+  // Evolução últimas 4 semanas
+  const chaves = Object.keys(prodMap).sort((a,b)=>{
+    const A=prodMap[a].info, B=prodMap[b].info;
+    return (A.year*100+A.week)-(B.year*100+B.week);
+  });
+  const idxAtual = chaves.indexOf(semanaAtualKey);
+  const ultimas4 = chaves.slice(Math.max(0, idxAtual-3), idxAtual+1);
+  const totaisEvolucao = ultimas4.map(k=> soma(prodMap[k].records,'total'));
+
+  const ctxEvo = document.getElementById('chartEvolucao');
+  if(charts.evo) charts.evo.destroy();
+  charts.evo = new Chart(ctxEvo, {
+    type:'line',
+    data:{ labels: ultimas4, datasets:[{ data: totaisEvolucao, borderColor:'#1B6CA8', backgroundColor:'rgba(27,108,168,.12)', fill:true, tension:.3, pointRadius:4 }] },
+    options:{ plugins:{legend:{display:false}}, scales:{x:{ticks:{font:(ctx)=>({size:ctx.chart.height<130?13:12})}}, y:{beginAtZero:true}}, maintainAspectRatio:false }
+  });
+
+  // Risco Manchester — cores UPeD + % dentro das fatias
+  const riscoData = [
+    soma(prodSemanaAtual,'azul'), soma(prodSemanaAtual,'verde'),
+    soma(prodSemanaAtual,'amarela'), soma(prodSemanaAtual,'vermelha')
+  ];
+  const riscoCores  = ['#2E86DE','#27AE60','#D4890A','#E5484D'];
+  const riscoLabels = ['Azul','Verde','Amarelo','Vermelho'];
+  const totalRisco  = riscoData.reduce((a,b)=>a+b,0) || 1;
+
+  // plugin inline: desenha % dentro de cada fatia suficientemente grande
+  const doughnutPct = {
+    id:'doughnutPct',
+    afterDraw(chart){
+      const {ctx, data} = chart;
+      ctx.save();
+      data.datasets[0].data.forEach((val, i) => {
+        const pct = (val/totalRisco)*100;
+        if(pct < 3) return; // fatia muito pequena — não desenha
+        const meta = chart.getDatasetMeta(0);
+        const arc  = meta.data[i];
+        const {startAngle, endAngle, outerRadius, innerRadius} = arc;
+        const midAngle = (startAngle + endAngle) / 2;
+        const r = (outerRadius + innerRadius) / 2;
+        const x = arc.x + Math.cos(midAngle) * r;
+        const y = arc.y + Math.sin(midAngle) * r;
+        const isSmallD = chart.height < 130;
+        ctx.font = `bold ${isSmallD ? 12 : 11}px sans-serif`;
+        ctx.fillStyle = pct > 15 ? '#fff' : '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(Math.round(pct)+'%', x, y);
+      });
+      ctx.restore();
+    }
+  };
+
+  const ctxRisco = document.getElementById('chartRisco');
+  if(charts.risco) charts.risco.destroy();
+  charts.risco = new Chart(ctxRisco, {
+    type:'doughnut',
+    data:{ labels:riscoLabels, datasets:[{ data:riscoData, backgroundColor:riscoCores, borderWidth:2, borderColor:'#fff' }] },
+    options:{
+      plugins:{ legend:{display:false} },
+      maintainAspectRatio:false, cutout:'42%'
+    },
+    plugins:[doughnutPct]
+  });
+
+  // legenda compacta
+  document.getElementById('riscoLegend').innerHTML = riscoLabels.map((l,i)=>`
+    <span><i style="background:${riscoCores[i]}"></i>${l}</span>
+  `).join('');
+}
+
+/* =========================================================================
+   ORQUESTRAÇÃO
+   ========================================================================= */
+/* =========================================================================
+   ESTADO GLOBAL DOS DADOS — permite trocar a semana exibida sem recarregar
+   ========================================================================= */
+let prodMapGlobal = null;
+let censoMapGlobal = null;
+let cenarioMapGlobal = null; // { "SE28_2026": {virusPredominante, segundoVirus, testesRtpcr, amostrasPositivas, positividade, virusDetectados}, ... }
+let producaoAssistencialMapGlobal = null; // { "SE28_2026": {tempoMedioPermanencia, motivoSaida, ocupacaoPorTipoLeito}, ... }
+
+function chaveEpiOrdenavel(map, key){
+  const i = map[key].info;
+  return i.year*100 + i.week;
+}
+
+/* Renderiza o boletim inteiro para uma SE específica (semanaSelecionada).
+   Nenhum cálculo aqui assume "a mais recente" — tudo deriva da chave recebida. */
+function renderizarSemana(semanaSelecionada){
+  const prodMap = prodMapGlobal;
+  const censoMap = censoMapGlobal;
+  if(!prodMap || !prodMap[semanaSelecionada]) return;
+
+  const info = prodMap[semanaSelecionada].info;
+  const prodAtual = prodMap[semanaSelecionada].records;
+  const censoAtual = (censoMap[semanaSelecionada]?.records) || [];
+
+  // semana anterior = SE-1 relativa à semana selecionada (não à mais recente)
+  let semanaAnteriorKey = null;
+  Object.keys(prodMap).forEach(k=>{
+    const i = prodMap[k].info;
+    const isPrev = (i.year===info.year && i.week===info.week-1) ||
+                   (info.week===1 && i.year===info.year-1); // aproximação p/ virada de ano
+    if(isPrev) semanaAnteriorKey = k;
+  });
+  const prodAnterior = semanaAnteriorKey ? prodMap[semanaAnteriorKey].records : [];
+  const censoAnterior = semanaAnteriorKey ? ((censoMap[semanaAnteriorKey]?.records)||[]) : [];
+
+  const atual = agregarSemana(prodAtual, censoAtual);
+  const anterior = semanaAnteriorKey ? agregarSemana(prodAnterior, censoAnterior) : null;
+
+  document.getElementById('hdrSE').textContent = info.label;
+  mostrarDestaques(semanaSelecionada);
+  const setData = (d, pd, pm, pa) => {
+    document.getElementById(pd).textContent = String(d.getUTCDate()).padStart(2,'0');
+    document.getElementById(pm).textContent = String(d.getUTCMonth()+1).padStart(2,'0');
+    document.getElementById(pa).textContent = d.getUTCFullYear();
+  };
+  setData(info.start, 'd1', 'm1', 'a1');
+  setData(info.end,   'd2', 'm2', 'a2');
+
+  const chaveCenario = semanaSelecionada.replace('/', '_'); // usado por Cenário e Produção Assistencial
+  const producaoExtra = producaoAssistencialMapGlobal ? producaoAssistencialMapGlobal[chaveCenario] : null;
+
+  // producaoExtra da semana anterior — necessário porque "Pacientes Regulados"
+  // passou a vir da planilha de Controle de Internamentos (ver abaixo), e o
+  // comparativo/variação também precisam desse valor para a semana anterior.
+  const chaveCenarioAnterior = semanaAnteriorKey ? semanaAnteriorKey.replace('/', '_') : null;
+  const producaoExtraAnterior = (chaveCenarioAnterior && producaoAssistencialMapGlobal)
+    ? producaoAssistencialMapGlobal[chaveCenarioAnterior] : null;
+
+  // "Pacientes Regulados" = quantidade de registros com Motivo de Saída =
+  // Transferência na planilha de Controle de Internamentos (mesma fonte do
+  // painel "Motivo das Saídas" em Produção Assistencial). Substitui o valor
+  // antigo (fila de regulação do censo/Firebase). Alimenta o card, o
+  // comparativo semanal e o cálculo de variação. Sem dado disponível → 0,
+  // no mesmo padrão dos demais totalizadores desta função (soma()).
+  atual.pacientesRegulados = (producaoExtra && producaoExtra.motivoSaida) ? (producaoExtra.motivoSaida.transferencia || 0) : 0;
+  if(anterior){
+    anterior.pacientesRegulados = (producaoExtraAnterior && producaoExtraAnterior.motivoSaida) ? (producaoExtraAnterior.motivoSaida.transferencia || 0) : 0;
+  }
+
+  renderKPIs(atual, anterior);
+  renderAlerta(gerarAlertas(atual, anterior));
+  renderProducao(atual, producaoExtra ? producaoExtra.tempoMedioPermanencia : null, producaoExtra ? producaoExtra.ocupacaoPorTipoLeito : null, producaoExtra ? producaoExtra.motivoSaida : null);
+  renderComparativo(atual, anterior);
+  renderCharts(prodMap, semanaSelecionada, prodAtual); // gráfico de evolução termina na semana selecionada
+
+  // Cenário Epidemiológico (segundo projeto Firebase) — semanaSelecionada usa
+  // "/" (ex.: "SE28/2026"), o documento no Firestore usa "_" (ex.: "SE28_2026")
+  preencherCenarioEpidemiologico(cenarioMapGlobal ? cenarioMapGlobal[chaveCenario] : null);
+
+  document.getElementById('loaderScreen').style.display = 'none';
+  document.getElementById('boletimContent').style.display = 'block';
+}
+
+/* Popula o <select> apenas com semanas epidemiológicas completas
+   realmente presentes nos dados, mais recente -> mais antiga. */
+function popularSeletorSemanas(prodMap, semanaInicial){
+  const sel = document.getElementById('seSelector');
+  if(!sel) return;
+  const chavesCompletas = Object.keys(prodMap)
+    .filter(k => prodMap[k].records.length >= 14 && semanaVisivel(k))
+    .sort((a,b)=> chaveEpiOrdenavel(prodMap,b) - chaveEpiOrdenavel(prodMap,a)); // desc
+
+  sel.innerHTML = chavesCompletas.map(k =>
+    `<option value="${k}"${k===semanaInicial ? ' selected' : ''}>${prodMap[k].info.label}</option>`
+  ).join('');
+
+  sel.onchange = () => trocarSemana(sel.value);
+}
+
+/* =========================================================================
+   CHECKLIST AUTOMÁTICO DE CARREGAMENTO
+   Dispara sozinho quando o boletim NÃO consegue carregar (conexão falhou,
+   ou não há nenhuma semana epidemiológica completa ainda) — mostra na
+   própria tela de carregamento por que, sem precisar abrir o console.
+   Diferente do botão "Verificar dados da semana" (que fica dentro de
+   #boletimContent e por isso só aparece quando o boletim JÁ carregou),
+   este checklist vive dentro de #loaderScreen. Reaproveita diasDaSemana/
+   linhaDiag/listaTodasSemanas, já usados pelo diagnóstico manual.
+   Status de conexão vem de window.__statusConexao, preenchido pelo script
+   de carregamento do Firebase (module script, mais abaixo no arquivo).
+   ========================================================================= */
+function statusConexaoLinha(label, status, erro){
+  let icone='✖', texto='Falhou', cls='falha';
+  if(status === 'ok'){ icone='✔'; texto='Conectado'; cls='ok'; }
+  else if(status === 'nao-configurado'){ icone='—'; texto='Não configurado (opcional)'; cls=''; }
+  else if(status === 'erro'){ texto = erro ? `Falhou: ${erro}` : 'Falhou'; }
+  else { icone='…'; texto='Ainda não verificado'; cls=''; }
+  return `<div class="diag-row ${cls}"><span>${label}</span><span class="diag-badge">${icone} ${texto}</span></div>`;
+}
+
+function mostrarChecklistCarregamento(){
+  const status = window.__statusConexao || {};
+  const loaderMsgEl = document.getElementById('loaderMsg');
+  if(loaderMsgEl) loaderMsgEl.style.display = 'none';
+
+  let painel = document.getElementById('loaderChecklist');
+  if(!painel){
+    painel = document.createElement('div');
+    painel.id = 'loaderChecklist';
+    document.getElementById('loaderScreen').appendChild(painel);
+  }
+
+  let html = `
+    <div class="diag-secao-titulo">Conexão Firebase</div>
+    <div class="diag-grid">
+      ${statusConexaoLinha('uped-plantao (produção/censo)', status.plantao, status.plantaoErro)}
+      ${statusConexaoLinha('uped-cenario-epi', status.cenario, status.cenarioErro)}
+    </div>`;
+
+  if(status.plantao === 'ok'){
+    const todasSemanas = listaTodasSemanas();
+    if(todasSemanas.length === 0){
+      html += `<div class="diag-resumo falha" style="margin-top:12px;">Conectou certinho, mas não encontrei nenhum registro em "producao" nem "censo" ainda.</div>`;
+    } else {
+      const chave = todasSemanas[0]; // mais recente nos dados brutos
+      const info = (prodMapGlobal[chave] || censoMapGlobal[chave]).info;
+      const dias = diasDaSemana(info);
+      const prodRecs = prodMapGlobal[chave] ? prodMapGlobal[chave].records : [];
+      const prodPresentes = new Set(prodRecs.map(r => r.data+'_'+r.turno));
+      let faltando = 0;
+      const linhas = [];
+      dias.forEach(d => {
+        ['DIURNO','NOTURNO'].forEach(turno => {
+          const ok = prodPresentes.has(d.iso+'_'+turno);
+          if(!ok) faltando++;
+          linhas.push(linhaDiag(`${d.label} ${turno}`, ok));
+        });
+      });
+      html += `
+        <div class="diag-secao-titulo">
+          Semana mais recente nos dados: ${chave}
+          <span class="diag-secao-status ${faltando===0?'ok':'falha'}">${14-faltando}/14 (produção)</span>
+        </div>
+        <div class="diag-grid">${linhas.join('')}</div>
+        <div class="diag-resumo falha" style="margin-top:8px;">
+          Ainda não fechou nenhuma semana epidemiológica completa (7 dias × DIURNO/NOTURNO em "producao") —
+          por isso o boletim não é exibido. Assim que os registros marcados "Faltando" acima forem lançados,
+          ele aparece sozinho, sem precisar recarregar nada além da página.
+        </div>`;
+    }
+  }
+
+  painel.innerHTML = html;
+  painel.style.display = 'block';
+}
+window.__mostrarChecklistCarregamento = mostrarChecklistCarregamento;
+
+function montarBoletim(producao, censo, cenarioDocs, producaoAssistencialDocs){
+  prodMapGlobal = groupBySE(producao);
+  censoMapGlobal = groupBySE(censo);
+
+  cenarioMapGlobal = {};
+  (cenarioDocs || []).forEach(doc => { cenarioMapGlobal[doc.id] = doc; });
+
+  producaoAssistencialMapGlobal = {};
+  (producaoAssistencialDocs || []).forEach(doc => { producaoAssistencialMapGlobal[doc.id] = doc; });
+
+  const pick = pickSemanaAtual(prodMapGlobal);
+  if(!pick){
+    mostrarChecklistCarregamento();
+    return;
+  }
+
+  iniciarPublicacao(); // js/boletim-publicacao.js: decide o que cada pessoa vê
+}
+
+/* =========================================================================
+   CARREGAMENTO DE DADOS — sempre via Firebase (automático, sem upload)
+   ========================================================================= */
+/* exportar HTML removido */
+
+window.__montarBoletimFirebase = montarBoletim;
+
+if(!firebaseConfigPlantao){
+  document.getElementById('loaderMsg').style.display = 'none';
+  document.getElementById('configWarning').style.display = 'block';
+} else {
+  const script1 = document.createElement('script');
+  script1.type = 'module';
+  script1.textContent = `
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    const app = initializeApp(${JSON.stringify(firebaseConfigPlantao)});
+    const db = getFirestore(app);
+
+    window.__statusConexao = { plantao: null, cenario: null };
+
+    // Segundo projeto (Cenário Epidemiológico) — independente e opcional.
+    // Se não estiver configurado, ou se a busca falhar, o boletim segue
+    // normalmente sem esse bloco preenchido.
+    let dbCenario = null;
+    const cenarioConfig = ${JSON.stringify(firebaseConfigCenario)};
+    if(cenarioConfig){
+      const appCenario = initializeApp(cenarioConfig, 'cenario');
+      dbCenario = getFirestore(appCenario);
+    } else {
+      window.__statusConexao.cenario = 'nao-configurado';
+    }
+
+    async function carregar(){
+      try{
+        const prodSnap = await getDocs(collection(db,'producao'));
+        const censoSnap = await getDocs(collection(db,'censo'));
+        const producao = prodSnap.docs.map(d=>({id:d.id, ...d.data()}));
+        const censo = censoSnap.docs.map(d=>({id:d.id, ...d.data()}));
+        window.__statusConexao.plantao = 'ok';
+
+        let cenarioDocs = [];
+        let producaoAssistencialDocs = [];
+        if(dbCenario){
+          let cenarioOk = true, producaoAssistOk = true;
+          try{
+            const cenarioSnap = await getDocs(collection(dbCenario,'cenarioEpidemiologico'));
+            cenarioDocs = cenarioSnap.docs.map(d=>({id:d.id, ...d.data()}));
+          } catch(errCenario){
+            cenarioOk = false;
+            window.__statusConexao.cenarioErro = errCenario.message;
+            console.warn('Cenário Epidemiológico: não foi possível carregar (bloco fica vazio):', errCenario.message);
+          }
+          try{
+            const producaoSnap = await getDocs(collection(dbCenario,'producaoAssistencial'));
+            producaoAssistencialDocs = producaoSnap.docs.map(d=>({id:d.id, ...d.data()}));
+          } catch(errProd){
+            producaoAssistOk = false;
+            window.__statusConexao.cenarioErro = window.__statusConexao.cenarioErro || errProd.message;
+            console.warn('Produção Assistencial (Internamentos): não foi possível carregar (Tempo Médio fica "—"):', errProd.message);
+          }
+          window.__statusConexao.cenario = (cenarioOk && producaoAssistOk) ? 'ok' : 'erro';
+        }
+
+        window.__montarBoletimFirebase(producao, censo, cenarioDocs, producaoAssistencialDocs);
+      } catch(err){
+        window.__statusConexao.plantao = 'erro';
+        window.__statusConexao.plantaoErro = err.message;
+        window.__mostrarChecklistCarregamento();
+      }
+    }
+    carregar();
+  `;
+  document.head.appendChild(script1);
+}
+</script>
+</body>
+</html>

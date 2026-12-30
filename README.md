@@ -25,20 +25,28 @@ de `firestore.rules` deste projeto. Clique em **Publicar**.
 > confira se ficou `allow read: if true;` nessas coleções — do
 > contrário a Home trava em "Carregando…" pra sempre.
 
-## 3. Criar os primeiros usuários
+## 3. Cadastrar quem acessa o painel
 
-Nesta Fase 1 não existe autocadastro (por segurança). Para cada funcionário que
-vai editar conteúdo:
+O primeiro administrador é criado à mão: **Authentication → Users → Add user**, copie
+o **UID** e crie em `usuarios` um documento com esse ID e os campos `nome`, `email` e
+`papel` = `admin`. Daí em diante tudo é feito pelo painel, em **Acessos** (só
+administradores veem):
 
-1. **Authentication → Users → Add user** — crie o e-mail e uma senha provisória
-2. Copie o **UID** gerado
-3. **Firestore Database → Iniciar coleção** → nome `usuarios`
-4. Crie um documento com **ID = o UID copiado**, com os campos:
-   - `nome` (string) — ex.: "Maria Nutricionista"
-   - `papel` (string) — um de: `admin`, `nutricao`, `educacao_permanente`, `direcao`, `rh`, `qualidade`
+- **Cadastrar pessoa**: nome, e-mail e os módulos que ela pode usar. A conta é criada
+  na hora e a pessoa recebe um link para criar a senha. O link vale cerca de 1 hora;
+  depois disso ela usa "Primeiro acesso ou esqueci a senha" na tela de login.
+- **Editar**: muda o nome, o tipo de acesso e os módulos.
+- **Bloquear**: tira o acesso na hora, sem apagar o cadastro.
+- **Administrador**: usa todos os módulos e também cadastra pessoas. Ninguém consegue
+  bloquear nem rebaixar a si mesmo, para o portal não ficar sem administrador.
 
-Repita para cada pessoa que vai alimentar conteúdo. A Direção pode ter papel `admin`
-para editar tudo.
+Os módulos controlam quem **edita** pelo painel. As páginas do portal continuam
+abertas para leitura. Cadastros antigos, feitos só com `papel`, seguem valendo como
+antes até alguém editar a pessoa em Acessos.
+
+A lista de módulos fica em `js/auth.js` (`MODULOS`) e cada coleção tem a regra
+correspondente em `firestore.rules` (`pode("modulo", [papéis antigos])`). Quem protege
+os dados são as regras; a tela só esconde o que a pessoa não usa.
 
 ## 4. Rodar localmente
 
@@ -62,7 +70,7 @@ alguns minutos o site fica disponível em `https://<seu-usuario>.github.io/<repo
 ## Estrutura de dados usada nesta fase
 
 ```
-usuarios/{uid}          → { nome, papel }
+usuarios/{uid}          → { nome, email, papel, modulos: [...], ativo, atualizadoEm, atualizadoPor }   (só admin escreve; cada pessoa lê o próprio)
 cardapio/atual           → { dias: { segunda: {almoco:[...], sobremesa}, ... }, semanaInicio, atualizadoPor }
 destaque/{id}            → { titulo, arquivoUrl, atualizadoEm, atualizadoPor }
 aniversariantes/{id}     → { nome, dia, mes, atualizadoPor }   (editável pelo RH/admin; só dia e mês, sem ano)
@@ -72,11 +80,12 @@ educacao/{id}            → { tipo (treinamento|material|certificado|link), tit
 alertas/{id}             → { titulo, corpo, nivel (informativo|atencao|urgente), ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; aparece em qualidade.html)
 indicadores/{id}         → { nome, mes (AAAA-MM), valor, meta, unidade, sentido (maior|menor), observacao, ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; um lançamento por indicador/mês)
 notificacoes/{id}        → { tipo, dataEvento, setor, descricao, dano, contato, status (nova|analise|concluida), criadoEm }   (qualquer pessoa CRIA sem login; só Qualidade/Direção/admin leem, alteram e excluem)
-cursos/{id}              → { titulo, descricao, dataInicio, dataFim, cargaHoraria, horario, local, instrutor, vagas, inscricoesAbertas, checkinAberto, assinaturaImg (PNG em base64), assinaturaNome, assinaturaCargo, textoCertificado, ativo, atualizadoEm, atualizadoPor }   (só admin escreve; leitura pública)
-inscricoes/{cursoId}_{cpfHash} → { cursoId, nome, cpfHash, email, telefone, setor, cargo, criadoEm, presente }   (criação pública enquanto as inscrições estiverem abertas; leitura só do admin)
-checkins/{cursoId}_{cpfHash}   → { cursoId, nome, cpfHash, em }   (criação pública enquanto o check-in estiver aberto; leitura só do admin)
+cursos/{id}              → { titulo, descricao, dataInicio, dataFim, cargaHoraria, horario, local, instrutor, vagas, inscricoesAbertas, checkinAberto, assinaturaImg (PNG em base64), assinaturaNome, assinaturaCargo, textoCertificado, ativo, atualizadoEm, atualizadoPor }   (escreve quem tem o módulo Cursos; leitura pública)
+inscricoes/{cursoId}_{cpfHash} → { cursoId, nome, cpfHash, email, telefone, setor, cargo, criadoEm, presente }   (criação pública enquanto as inscrições estiverem abertas; leitura de quem tem o módulo Cursos)
+checkins/{cursoId}_{cpfHash}   → { cursoId, nome, cpfHash, em }   (criação pública enquanto o check-in estiver aberto; leitura de quem tem o módulo Cursos)
 certificados/{cpfHash}   → { nome, itens: [ { codigo, cursoId, cursoTitulo, cargaHoraria, data } ] }   (get público pelo id; a coleção não pode ser listada)
 validacoes/{codigo}      → { nome, cursoId, cursoTitulo, cargaHoraria, dataConclusao, emitidoEm }   (get público, para validar o código impresso)
+boletins/{SE53_2026}     → { semana, destaques, publicado, atualizadoEm, atualizadoPor }   (módulo Boletim/admin; o público só lê se publicado; página boletim.html)
 documentos/{id}          → { titulo, categoria, referencia, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pela Direção/admin; página pública documentos.html)
 ```
 
@@ -94,7 +103,7 @@ documentos/{id}          → { titulo, categoria, referencia, descricao, arquivo
 A coleção `notificacoes` é a única em que qualquer pessoa pode **criar** um
 documento sem estar logada — é o que permite a notificação anônima pela página
 `qualidade.html`. As regras não deixam ninguém **ler**, alterar ou apagar sem o
-papel `qualidade`, `direcao` ou `admin`, e limitam o tamanho e os campos do que
+módulo Notificações, e limitam o tamanho e os campos do que
 entra. O formulário tem ainda um campo-armadilha invisível contra robôs.
 
 Se algum dia o portal passar a receber envios automatizados indevidos, as saídas
@@ -115,7 +124,7 @@ certificado em `certificados.html`, informando o CPF.
 - o documento do certificado só é encontrado por quem sabe o CPF, já que o id vem dele;
 - as regras proíbem listar as coleções `certificados` e `validacoes`, então ninguém
   consegue varrer os nomes;
-- `inscricoes` e `checkins` só podem ser lidos por quem tem papel `admin`.
+- `inscricoes` e `checkins` só podem ser lidos por quem tem o módulo Cursos.
 
 A assinatura é guardada como PNG em base64 dentro do documento do curso, porque o
 Firebase Storage exigiria o plano Blaze. O navegador reduz a imagem antes de salvar;
@@ -182,9 +191,16 @@ Limites e cuidados:
   enviar conteúdo próprio, e os dados recebidos passam por limpeza antes de entrar
   na mensagem.
 
+## Inscrever alguém pelo painel
+
+Em Cursos e Certificados, abra "Inscritos" no curso e use "+ Inscrever alguém". Serve
+para quem chegou sem se inscrever e funciona mesmo com as inscrições fechadas. Dá para
+já marcar a pessoa como presente. Exige a versão do `firestore.rules` em que quem tem o módulo Cursos
+pode criar inscrições: publique as regras no Firebase antes de usar.
+
 ## Página do curso vista pelo admin
 
-Quem está logado com papel `admin` vê, em `curso.html`, o controle do curso no lugar
+Quem tem o módulo Cursos vê, em `curso.html`, o controle do curso no lugar
 do formulário de inscrição: abrir e fechar inscrições, liberar e fechar o check-in e
 atalho para os inscritos. Para conferir como a equipe vê a página, abra o link numa
 janela anônima. Esses mesmos botões também estão na lista de cursos do painel.
@@ -195,3 +211,12 @@ Todas as páginas mostram, no topo, quem está logado e o papel. Quem tem permis
 na área daquela página ganha também o atalho que abre a parte certa do painel —
 `js/sessao.js` monta isso e `admin.html?area=educacao` abre a área direto. Quem não
 está logado vê apenas o link Entrar.
+
+## Boletim Epidemiológico (`boletim.html`)
+
+Os números entram sozinhos, do Sistema de Plantão (`uped-plantao`) e das planilhas
+(`uped-cenario-epi`). Quem tem o módulo Boletim na tela Acessos (a Direção já tem) abre o Boletim pelo painel ou
+pelo card Indicadores da Home, escreve os Destaques da Semana e clica em "Publicar no
+site". O público só vê as semanas publicadas. Só aparecem semanas completas (7 dias,
+diurno e noturno). Exige o bloco `boletins` do `firestore.rules` publicado no Firebase.
+As imagens ficam em `img/boletim/` e a parte de publicar em `js/boletim-publicacao.js`.

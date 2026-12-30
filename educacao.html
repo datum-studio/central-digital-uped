@@ -11,6 +11,11 @@
 <body>
 <div class="wrap">
 
+  <nav class="trilha" aria-label="Você está em">
+    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
+    <b aria-current="page">Educação Permanente</b>
+  </nav>
+
   <header>
     <div class="brand">
       <div class="brand-mark">UP</div>
@@ -21,7 +26,6 @@
     </div>
     <div class="header-acoes">
       <div id="sessao"></div>
-      <a class="header-card" href="index.html" style="text-decoration:none;">← Voltar para a Home</a>
     </div>
   </header>
 
@@ -50,8 +54,8 @@
     { id: 'curso', nome: 'Cursos com certificado', vazio: 'Nenhum curso cadastrado ainda.' },
     { id: 'treinamento', nome: 'Treinamentos', vazio: 'Nenhum treinamento agendado.' },
     { id: 'material', nome: 'Materiais de apoio', vazio: 'Nenhum material publicado ainda.' },
-    { id: 'certificado', nome: 'Certificados e listas', vazio: 'Nenhum certificado ou lista publicado ainda.' },
-    { id: 'link', nome: 'Cursos e links', vazio: 'Nenhuma indicação publicada ainda.' },
+    { id: 'certificado', nome: 'Certificados antigos', vazio: 'Nenhum certificado antigo publicado.' },
+    { id: 'link', nome: 'Cursos externos e links', vazio: 'Nenhuma indicação publicada ainda.' },
   ];
   const MESES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
   let itens = [];
@@ -72,7 +76,8 @@
   }
 
   function montarAbas() {
-    document.getElementById('abas').innerHTML = ABAS.map(a => {
+    // Os certificados dos cursos saem sozinhos. A aba de antigos só existe se houver arquivo publicado.
+    document.getElementById('abas').innerHTML = ABAS.filter(a => a.id !== 'certificado' || itens.some(i => i.tipo === 'certificado')).map(a => {
       const n = a.id === 'curso'
         ? cursos.filter(c => c.inscricoesAbertas || c.checkinAberto).length
         : itens.filter(i => i.tipo === a.id && (a.id !== 'treinamento' || !passou(i))).length;
@@ -183,7 +188,7 @@
       return `
         <div class="pop-card">
           <div class="pop-topo">
-            <span class="pop-categoria">${aberto ? 'Inscrições abertas' : checkin ? 'Em andamento' : 'Encerrado'}</span>
+            <span class="pop-categoria">${aberto ? 'Inscrições abertas' : checkin ? 'Em andamento' : passou({ data: c.dataFim || c.dataInicio }) ? 'Encerrado' : 'Inscrições fechadas'}</span>
             ${checkin ? '<span class="badge-new">CHECK-IN</span>' : ''}
           </div>
           <p class="doc-title">${esc(c.titulo)}</p>
@@ -216,7 +221,7 @@
 
   document.getElementById('busca').addEventListener('input', renderizar);
   montarAbas();
-  montarSessao([{ area: 'educacao', rotulo: 'Cadastrar conteúdo' }, { area: 'cursos', rotulo: 'Cursos e certificados' }]);
+  montarSessao([{ area: 'cursos', rotulo: 'Editar cursos' }, { area: 'educacao', rotulo: 'Editar treinamentos e materiais' }]);
 </script>
 </body>
 </html>

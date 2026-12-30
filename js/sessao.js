@@ -17,7 +17,7 @@ function escSessao(s) {
 }
 
 /**
- * @param {Array} atalhos  [{ area: 'educacao', rotulo: 'Cadastrar conteúdo' }, ...]
+ * @param {Array} atalhos  [{ area: 'pops', rotulo: 'Editar esta página', href: opcional }, ...]
  *                         Só aparece o atalho do módulo liberado para a pessoa.
  */
 async function montarSessao(atalhos) {
@@ -27,14 +27,17 @@ async function montarSessao(atalhos) {
   try { u = await getUsuarioAtual(); } catch (e) { console.error('Sessão:', e); }
 
   if (!u) {
-    el.innerHTML = '<a class="header-card sessao-entrar" href="login.html">Entrar</a>';
+    // Depois de entrar, a pessoa volta para a página em que estava.
+    const aqui = location.pathname.split('/').pop() + location.search;
+    const volta = /^(index\.html)?$/.test(aqui) ? '' : '?volta=' + encodeURIComponent(aqui);
+    el.innerHTML = `<a class="header-card sessao-entrar" href="login.html${volta}">Entrar</a>`;
     return null;
   }
 
   const papel = u.ativo === false ? 'acesso bloqueado' : (NOMES_PAPEL[u.papel] || 'sem acesso liberado');
   const botoes = (atalhos || [])
     .filter(a => podeEditar(a.area, u))
-    .map(a => `<a class="header-card sessao-acao" href="admin.html?area=${encodeURIComponent(a.area)}">${escSessao(a.rotulo)}</a>`)
+    .map(a => `<a class="header-card sessao-acao" href="${escSessao(a.href || 'admin.html?area=' + encodeURIComponent(a.area))}">${escSessao(a.rotulo)}</a>`)
     .join('');
 
   el.innerHTML = `
@@ -43,6 +46,6 @@ async function montarSessao(atalhos) {
       <span class="sessao-papel">${escSessao(papel)}</span>
     </div>
     ${botoes}
-    <a class="header-card" href="admin.html">Painel</a>`;
+    <a class="header-card sessao-painel" href="admin.html">Painel</a>`;
   return u;
 }

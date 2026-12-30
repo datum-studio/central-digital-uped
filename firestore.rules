@@ -193,6 +193,37 @@ service cloud.firestore {
       allow write: if pode("boletim", ["direcao"]);
     }
 
+    // Contatos — leitura pública (ramais e telefones institucionais), escrita RH/Direção/admin.
+    match /contatos/{id} {
+      allow read: if true;
+      allow write: if pode("contatos", ["rh", "direcao"]);
+    }
+
+    // Banco de Ideias — qualquer pessoa ENVIA, sem login; só quem tem o módulo lê e responde.
+    // O que aparece na página é uma cópia sem o contato, em ideias_publicas.
+    match /ideias/{id} {
+      allow read, update, delete: if pode("ideias", ["direcao"]);
+      allow create: if request.resource.data.keys().hasOnly(
+                         ["titulo", "descricao", "setor", "autor", "contato", "mostrarNome", "status", "criadoEm"])
+                    && request.resource.data.keys().hasAll(
+                         ["titulo", "descricao", "setor", "autor", "contato", "mostrarNome", "status", "criadoEm"])
+                    && request.resource.data.titulo is string
+                    && request.resource.data.titulo.size() >= 3 && request.resource.data.titulo.size() <= 120
+                    && request.resource.data.descricao is string
+                    && request.resource.data.descricao.size() >= 10 && request.resource.data.descricao.size() <= 2000
+                    && request.resource.data.setor is string && request.resource.data.setor.size() <= 80
+                    && request.resource.data.autor is string && request.resource.data.autor.size() <= 120
+                    && request.resource.data.contato is string && request.resource.data.contato.size() <= 150
+                    && request.resource.data.mostrarNome is bool
+                    && request.resource.data.status == "nova"
+                    && request.resource.data.criadoEm == request.time;
+    }
+
+    match /ideias_publicas/{id} {
+      allow read: if true;
+      allow write: if pode("ideias", ["direcao"]);
+    }
+
     // Documentos Institucionais — leitura pública, escrita Direção/admin.
     match /documentos/{id} {
       allow read: if true;

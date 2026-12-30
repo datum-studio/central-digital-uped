@@ -11,6 +11,11 @@
 <body>
 <div class="wrap">
 
+  <nav class="trilha" aria-label="Você está em">
+    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
+    <b aria-current="page">Documentos Institucionais</b>
+  </nav>
+
   <header>
     <div class="brand">
       <div class="brand-mark">UP</div>
@@ -21,7 +26,6 @@
     </div>
     <div class="header-acoes">
       <div id="sessao"></div>
-      <a class="header-card" href="index.html" style="text-decoration:none;">← Voltar para a Home</a>
     </div>
   </header>
 
@@ -132,7 +136,7 @@
   });
 
   document.getElementById('busca').addEventListener('input', renderizar);
-  montarSessao([{ area: 'documentos', rotulo: 'Cadastrar documento' }]);
+  montarSessao([{ area: 'documentos', rotulo: 'Editar esta página' }]);
 </script>
 </body>
 </html>

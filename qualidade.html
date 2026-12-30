@@ -11,6 +11,11 @@
 <body>
 <div class="wrap">
 
+  <nav class="trilha" aria-label="Você está em">
+    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
+    <b aria-current="page">Qualidade e Segurança</b>
+  </nav>
+
   <header>
     <div class="brand">
       <div class="brand-mark">UP</div>
@@ -21,13 +26,12 @@
     </div>
     <div class="header-acoes">
       <div id="sessao"></div>
-      <a class="header-card" href="index.html" style="text-decoration:none;">← Voltar para a Home</a>
     </div>
   </header>
 
   <div id="alertasBloco"></div>
 
-  <h2 class="edu-secao">Indicadores</h2>
+  <h2 class="edu-secao">Indicadores de qualidade</h2>
   <div id="indicadoresBloco"><p class="doc-meta" style="margin:0 4px;">Carregando…</p></div>
 
   <h2 class="edu-secao" id="notificar">Notificar um evento</h2>
@@ -50,7 +54,7 @@
       <option value="Outro">Outro</option>
     </select>
 
-    <div class="aniv-data-row" style="grid-template-columns:1fr 1fr;">
+    <div class="aniv-data-row dupla">
       <div><label>Data do evento</label><input type="date" id="nData"></div>
       <div><label>Setor ou local (opcional)</label><input type="text" id="nSetor" placeholder="Ex.: Enfermaria, Emergência"></div>
     </div>
@@ -213,7 +217,7 @@
       btn.disabled = false;
     }
   }
-  montarSessao([{ area: 'qualidade', rotulo: 'Alertas e indicadores' }, { area: 'notificacoes', rotulo: 'Notificações recebidas' }]);
+  montarSessao([{ area: 'qualidade', rotulo: 'Editar alertas e indicadores' }, { area: 'notificacoes', rotulo: 'Notificações recebidas' }]);
 </script>
 </body>
 </html>

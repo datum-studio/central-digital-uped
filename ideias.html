@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Ideias — Central Digital UPED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="trilha" aria-label="Você está em">
+    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
+    <b aria-current="page">Banco de Ideias</b>
+  </nav>
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">UP</div>
+      <div>
+        <h1>Banco de Ideias</h1>
+        <p>Sugestões, inovação e melhoria contínua vindas de toda a equipe</p>
+      </div>
+    </div>
+    <div class="header-acoes">
+      <div id="sessao"></div>
+    </div>
+  </header>
+
+  <div class="cert-cta">
+    <p>Tem uma ideia para melhorar a unidade? <b>Conte para a gente.</b> Não precisa de login.</p>
+    <button class="btn-cta" id="btnAbrir" onclick="abrirForm()">Enviar uma ideia</button>
+  </div>
+
+  <div class="notif-form" id="formIdeia" style="margin-top:16px;" hidden>
+    <label for="iTitulo">Qual é a ideia?</label>
+    <input type="text" id="iTitulo" maxlength="120" placeholder="Em uma frase. Ex.: Quadro de avisos na copa">
+    <label for="iDescricao">Conte um pouco mais</label>
+    <textarea id="iDescricao" rows="5" maxlength="2000" placeholder="Que problema ela resolve? Como funcionaria?"></textarea>
+    <p class="doc-meta" style="margin:4px 0 0;">Não inclua nome de paciente nem dados de prontuário.</p>
+    <label for="iSetor">Seu setor (opcional)</label>
+    <input type="text" id="iSetor" maxlength="80" placeholder="Ex.: Enfermagem">
+    <div class="aniv-data-row dupla">
+      <div><label for="iAutor">Seu nome (opcional)</label><input type="text" id="iAutor" maxlength="120" placeholder="Em branco, a ideia vai anônima"></div>
+      <div><label for="iContato">Contato para retorno (opcional)</label><input type="text" id="iContato" maxlength="150" placeholder="E-mail ou telefone"></div>
+    </div>
+    <label class="ideia-check"><input type="checkbox" id="iMostrar"> <span>Se a ideia for publicada aqui, pode mostrar meu nome</span></label>
+    <div class="notif-honey"><label for="iHoney">Não preencha este campo</label><input type="text" id="iHoney" tabindex="-1" autocomplete="off"></div>
+    <button class="btn-enviar" id="btnEnviar" onclick="enviarIdeia()">Enviar ideia</button>
+    <p id="msg" class="admin-msg" role="status"></p>
+  </div>
+
+  <h2 class="edu-secao">Ideias da equipe</h2>
+  <div id="lista"><p class="doc-meta" style="margin:0 4px;">Carregando…</p></div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sessao.js"></script>
+<script src="js/ideias.js"></script>
+<script>
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function abrirForm() {
+    document.getElementById('formIdeia').hidden = false;
+    document.getElementById('btnAbrir').hidden = true;
+    document.getElementById('iTitulo').focus();
+  }
+
+  async function enviarIdeia() {
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('btnEnviar');
+    const v = id => document.getElementById(id).value.trim();
+    const erro = t => { msg.textContent = t; msg.className = 'admin-msg err'; };
+    if (v('iHoney')) return; // armadilha anti-robô
+    if (v('iTitulo').length < 3) return erro('Escreva a ideia em uma frase.');
+    if (v('iDescricao').length < 10) return erro('Conte um pouco mais sobre a ideia.');
+    const mostrar = document.getElementById('iMostrar').checked;
+    if (mostrar && !v('iAutor')) return erro('Para mostrar seu nome, preencha o campo Seu nome.');
+    btn.disabled = true;
+    msg.textContent = 'Enviando…';
+    msg.className = 'admin-msg';
+    try {
+      await db.collection('ideias').add({
+        titulo: v('iTitulo'), descricao: v('iDescricao'), setor: v('iSetor'),
+        autor: v('iAutor'), contato: v('iContato'), mostrarNome: mostrar,
+        status: 'nova', criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      document.getElementById('formIdeia').innerHTML = `
+        <div class="notif-ok">
+          <p class="doc-title" style="margin:0 0 6px;">Ideia enviada. Obrigado!</p>
+          <p class="pop-desc" style="margin:0;">A Direção vai ler. As ideias publicadas aparecem aqui embaixo, com o andamento e a resposta.</p>
+          <button class="btn-enviar" onclick="location.reload()">Enviar outra ideia</button>
+        </div>`;
+    } catch (e) {
+      console.error('Erro ao enviar ideia:', e);
+      erro('Não foi possível enviar agora. Tente de novo em alguns instantes.');
+      btn.disabled = false;
+    }
+  }
+
+  db.collection('ideias_publicas').get().then(snap => {
+    const el = document.getElementById('lista');
+    const itens = snap.docs.map(d => d.data()).sort((a, b) => (b.publicadaEm?.seconds || 0) - (a.publicadaEm?.seconds || 0));
+    if (itens.length === 0) { el.innerHTML = '<p class="doc-meta" style="margin:0 4px;">Nenhuma ideia publicada ainda. Que tal enviar a primeira?</p>'; return; }
+    el.innerHTML = '<div class="pops-grid">' + itens.map(i => `
+      <div class="pop-card">
+        <span class="status-pill ideia-${esc(i.status)}">${esc(STATUS_IDEIA[i.status] || STATUS_IDEIA.analise)}</span>
+        <h3 class="doc-title">${esc(i.titulo)}</h3>
+        <p class="pop-desc quebra">${esc(i.descricao)}</p>
+        ${i.autor || i.setor ? `<p class="doc-meta">${esc([i.autor, i.setor].filter(Boolean).join(' · '))}</p>` : ''}
+        ${i.resposta ? `<p class="ideia-resposta"><b>Resposta da Direção</b>${esc(i.resposta)}</p>` : ''}
+      </div>`).join('') + '</div>';
+  }).catch(e => {
+    console.error('Erro ao carregar ideias:', e);
+    document.getElementById('lista').innerHTML = '<p class="doc-meta" style="margin:0 4px;">Não foi possível carregar agora. Tente de novo em alguns minutos.</p>';
+  });
+
+  montarSessao([{ area: 'ideias', rotulo: 'Editar esta página' }]);
+</script>
+</body>
+</html>

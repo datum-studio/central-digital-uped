@@ -5,8 +5,10 @@
   Aqui fica só o que quem cuida do Boletim escreve e decide, guardado na Central em
   boletins/{SE53_2026}: { semana, destaques, publicado, atualizadoEm, atualizadoPor }
 
-  Quem pode editar vê todas as semanas completas. O público vê só as publicadas;
-  quem garante isso é o firestore.rules.
+  boletim.html           leitura: todo mundo, inclusive quem edita, vê só o que está publicado
+  boletim.html?editar=1  edição: aberta pelo painel (Indicadores), só para quem tem o módulo;
+                         mostra todas as semanas completas e a barra de publicar
+  Quem garante a permissão é o firestore.rules.
   Depende de js/firebase-config.js, js/auth.js e js/sessao.js.
 */
 const publicacoes = {};        // { "SE53/2026": { destaques, publicado, ... } }
@@ -19,8 +21,10 @@ const elB = id => document.getElementById(id);
 
 // Pede a sessão e as publicações já no começo, em paralelo com os números.
 const publicacaoPronta = (async () => {
-  const u = await montarSessao([]);
-  if (u && podeEditar('boletim', u)) editorBoletim = u;
+  const querEditar = new URLSearchParams(location.search).get('editar') === '1';
+  const u = await montarSessao(querEditar ? [] : [{ area: 'boletim', rotulo: 'Editar boletim', href: 'boletim.html?editar=1' }]);
+  if (querEditar && !u) { location.replace('login.html?volta=' + encodeURIComponent('boletim.html?editar=1')); return; }
+  if (querEditar && podeEditar('boletim', u)) editorBoletim = u;
   const colecao = db.collection('boletins');
   const snap = await (editorBoletim ? colecao : colecao.where('publicado', '==', true)).get();
   snap.docs.forEach(d => { publicacoes[d.id.replace('_', '/')] = d.data(); });

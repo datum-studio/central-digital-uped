@@ -11,6 +11,12 @@
 <body>
 <div class="wrap">
 
+  <nav class="trilha" aria-label="Você está em">
+    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
+    <a href="educacao.html">Educação Permanente</a><span aria-hidden="true">›</span>
+    <b aria-current="page">Curso</b>
+  </nav>
+
   <header>
     <div class="brand">
       <div class="brand-mark">UP</div>
@@ -21,7 +27,6 @@
     </div>
     <div class="header-acoes">
       <div id="sessao"></div>
-      <a class="header-card" href="educacao.html" style="text-decoration:none;">← Educação Permanente</a>
     </div>
   </header>
 
@@ -75,15 +80,15 @@
       h += `
       <div class="notif-form painel-curso">
         <h2 class="edu-secao" style="margin-top:0;">Controle do curso</h2>
-        <p class="notif-intro">Você está vendo esta página como administradora, então ela mostra o controle no lugar do formulário de inscrição. Para testar como a equipe vê, abra o link numa janela anônima.</p>
+        <p class="notif-intro">Só quem cuida dos cursos vê este quadro. A equipe vê aqui o formulário de inscrição: para conferir, abra o link numa janela anônima.</p>
         <div class="curso-estado">
-          <span class="status-pill ${curso.inscricoesAbertas ? 'status-visivel' : 'status-oculto'}">${curso.inscricoesAbertas ? 'Inscrições abertas' : 'Inscrições fechadas'}</span>
-          <span class="status-pill ${curso.checkinAberto ? 'status-visivel' : 'status-oculto'}">${curso.checkinAberto ? 'Check-in liberado' : 'Check-in fechado'}</span>
+          <span class="status-pill ${curso.inscricoesAbertas ? 'status-visivel' : 'status-neutro'}">${curso.inscricoesAbertas ? 'Inscrições abertas' : 'Inscrições fechadas'}</span>
+          <span class="status-pill ${curso.checkinAberto ? 'status-visivel' : 'status-neutro'}">${curso.checkinAberto ? 'Check-in liberado' : 'Check-in fechado'}</span>
         </div>
         <div class="row-actions" style="margin-top:14px;">
           <button class="btn-toggle ${curso.inscricoesAbertas ? 'ocultar' : 'reativar'}" onclick="alternarCurso('inscricoesAbertas')">${curso.inscricoesAbertas ? 'Fechar inscrições' : 'Abrir inscrições'}</button>
           <button class="btn-toggle ${curso.checkinAberto ? 'ocultar' : 'reativar'}" onclick="alternarCurso('checkinAberto')">${curso.checkinAberto ? 'Fechar check-in' : 'Liberar check-in'}</button>
-          <a class="btn-toggle editar" href="admin.html" style="text-decoration:none;">Inscritos e certificados</a>
+          <a class="btn-toggle editar" href="admin.html?area=cursos&curso=${encodeURIComponent(cursoId)}" style="text-decoration:none;">Inscritos e certificados</a>
         </div>
         <p id="msgPainel" class="admin-msg"></p>
       </div>`;
@@ -100,11 +105,11 @@
         <label>CPF</label>
         <input type="text" id="iCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
         <p class="doc-meta" style="margin:4px 0 0;">O CPF não fica guardado. Ele serve só para você encontrar o seu certificado depois.</p>
-        <div class="aniv-data-row" style="grid-template-columns:1fr 1fr;">
+        <div class="aniv-data-row dupla">
           <div><label>E-mail (opcional)</label><input type="text" id="iEmail" placeholder="nome@exemplo.com"></div>
           <div><label>Telefone (opcional)</label><input type="text" id="iTel" placeholder="(74) 90000-0000"></div>
         </div>
-        <div class="aniv-data-row" style="grid-template-columns:1fr 1fr;">
+        <div class="aniv-data-row dupla">
           <div><label>Setor (opcional)</label><input type="text" id="iSetor" placeholder="Ex.: Enfermaria"></div>
           <div><label>Cargo (opcional)</label><input type="text" id="iCargo" placeholder="Ex.: Técnica de enfermagem"></div>
         </div>
@@ -207,7 +212,7 @@
     }
   }
 
-  montarSessao([{ area: 'cursos', rotulo: 'Cursos e certificados' }]);
+  montarSessao([{ area: 'cursos', rotulo: 'Editar cursos' }]);
 
   async function alternarCurso(campo) {
     const msg = document.getElementById('msgPainel');

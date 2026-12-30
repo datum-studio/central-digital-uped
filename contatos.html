@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contatos — Central Digital UPED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="trilha" aria-label="Você está em">
+    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
+    <b aria-current="page">Contatos</b>
+  </nav>
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">UP</div>
+      <div>
+        <h1>Contatos</h1>
+        <p>Ramais internos, contatos úteis e serviços de apoio</p>
+      </div>
+    </div>
+    <div class="header-acoes">
+      <div id="sessao"></div>
+    </div>
+  </header>
+
+  <div class="pops-toolbar">
+    <input type="search" id="busca" class="pops-busca" placeholder="Buscar por setor, nome ou número..." aria-label="Buscar contato" autocomplete="off">
+  </div>
+
+  <div id="lista"><p class="doc-meta" style="margin:14px 4px;">Carregando…</p></div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sessao.js"></script>
+<script>
+  let itens = [];
+  const ORDEM = ['Ramais internos', 'Contatos úteis', 'Serviços de apoio'];
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function normalizar(s) {
+    return String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  const soNumeros = s => String(s ?? '').replace(/\D/g, '');
+
+  function card(c) {
+    const fone = soNumeros(c.telefone);
+    return `
+      <div class="contato-card">
+        <h3 class="doc-title">${esc(c.nome)}</h3>
+        ${c.ramal ? `<p class="contato-ramal"><span>Ramal</span> ${esc(c.ramal)}</p>` : ''}
+        ${c.telefone ? `<p>📞 ${fone ? `<a href="tel:${fone}">${esc(c.telefone)}</a>` : esc(c.telefone)}</p>` : ''}
+        ${c.email ? `<p>✉️ <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>` : ''}
+        ${c.observacao ? `<p class="pop-desc">${esc(c.observacao)}</p>` : ''}
+      </div>`;
+  }
+
+  function renderizar() {
+    const el = document.getElementById('lista');
+    const termo = normalizar(document.getElementById('busca').value.trim());
+    const num = soNumeros(termo);
+    if (itens.length === 0) { el.innerHTML = '<p class="doc-meta" style="margin:14px 4px;">Nenhum contato cadastrado ainda.</p>'; return; }
+    const lista = itens.filter(c => !termo
+      || normalizar(`${c.nome} ${c.grupo} ${c.observacao} ${c.email}`).includes(termo)
+      || (num && soNumeros(`${c.ramal} ${c.telefone}`).includes(num)));
+    if (lista.length === 0) { el.innerHTML = '<p class="doc-meta" style="margin:14px 4px;">Nenhum contato encontrado.</p>'; return; }
+    const pos = g => ORDEM.includes(g) ? ORDEM.indexOf(g) : ORDEM.length;
+    const grupos = [...new Set(lista.map(c => c.grupo || 'Outros'))].sort((a, b) => pos(a) - pos(b) || a.localeCompare(b, 'pt-BR'));
+    el.innerHTML = grupos.map(g => `
+      <h2 class="edu-secao">${esc(g)}</h2>
+      <div class="contato-grid">${lista.filter(c => (c.grupo || 'Outros') === g).map(card).join('')}</div>`).join('');
+  }
+
+  db.collection('contatos').get().then(snap => {
+    itens = snap.docs.map(d => d.data()).filter(c => c.ativo !== false)
+      .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+    renderizar();
+  }).catch(e => {
+    console.error('Erro ao carregar contatos:', e);
+    document.getElementById('lista').innerHTML = '<p class="doc-meta" style="margin:14px 4px;">Não foi possível carregar agora. Tente de novo em alguns minutos.</p>';
+  });
+
+  document.getElementById('busca').addEventListener('input', renderizar);
+  montarSessao([{ area: 'contatos', rotulo: 'Editar esta página' }]);
+</script>
+</body>
+</html>

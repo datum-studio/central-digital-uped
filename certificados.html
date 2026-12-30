@@ -11,6 +11,12 @@
 <body>
 <div class="wrap">
 
+  <nav class="trilha" aria-label="Você está em">
+    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
+    <a href="educacao.html">Educação Permanente</a><span aria-hidden="true">›</span>
+    <b aria-current="page">Certificados</b>
+  </nav>
+
   <header>
     <div class="brand">
       <div class="brand-mark">UP</div>
@@ -21,7 +27,6 @@
     </div>
     <div class="header-acoes">
       <div id="sessao"></div>
-      <a class="header-card" href="educacao.html" style="text-decoration:none;">← Educação Permanente</a>
     </div>
   </header>
 
@@ -140,7 +145,7 @@
       msg.className = 'admin-msg err';
     }
   }
-  montarSessao([{ area: 'cursos', rotulo: 'Cursos e certificados' }]);
+  montarSessao([{ area: 'cursos', rotulo: 'Editar cursos' }]);
 </script>
 </body>
 </html>

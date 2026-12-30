@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Direção Comunica — Central Digital UPED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="trilha" aria-label="Você está em">
+    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
+    <b aria-current="page">Direção Comunica</b>
+  </nav>
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">UP</div>
+      <div>
+        <h1>Direção Comunica</h1>
+        <p>Comunicados, avisos, reuniões, eventos e campanhas</p>
+      </div>
+    </div>
+    <div class="header-acoes">
+      <div id="sessao"></div>
+    </div>
+  </header>
+
+  <div class="pops-toolbar">
+    <input type="search" id="busca" class="pops-busca" placeholder="Buscar nos comunicados..." aria-label="Buscar nos comunicados" autocomplete="off">
+    <div id="filtros" class="pops-filtros"></div>
+  </div>
+
+  <div id="lista" class="com-lista"><p class="doc-meta">Carregando…</p></div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/sessao.js"></script>
+<script src="js/comunicados.js"></script>
+<script>
+  let itens = [];
+  let tipoAtivo = '';
+
+  function normalizar(s) {
+    return String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function montarFiltros() {
+    const tipos = Object.keys(TIPOS_COMUNICADO).filter(t => itens.some(i => tipoComunicado(i) === t));
+    document.getElementById('filtros').innerHTML = tipos.length < 2 ? '' :
+      [['', 'Todos'], ...tipos.map(t => [t, TIPOS_COMUNICADO[t]])].map(([id, nome]) =>
+        `<button class="dia-tab ${id === tipoAtivo ? 'dia-tab-ativa' : ''}" data-tipo="${id}">${nome}</button>`).join('');
+    document.querySelectorAll('#filtros .dia-tab').forEach(b => b.addEventListener('click', () => {
+      tipoAtivo = b.dataset.tipo; montarFiltros(); renderizar();
+    }));
+  }
+
+  function renderizar() {
+    const termo = normalizar(document.getElementById('busca').value.trim());
+    const el = document.getElementById('lista');
+    if (itens.length === 0) { el.innerHTML = '<p class="doc-meta">Nenhum comunicado no momento.</p>'; return; }
+    const lista = itens.filter(i => (!tipoAtivo || tipoComunicado(i) === tipoAtivo)
+      && (!termo || normalizar(`${i.titulo} ${i.corpo} ${i.quando}`).includes(termo)));
+    if (lista.length === 0) { el.innerHTML = '<p class="doc-meta">Nada encontrado para essa busca.</p>'; return; }
+    el.innerHTML = lista.map(i => {
+      const tipo = tipoComunicado(i);
+      const data = i.data?.toDate ? i.data.toDate().toLocaleDateString('pt-BR') : '';
+      return `
+        <article class="com-item">
+          <p class="com-topo"><span class="com-tipo com-${tipo}">${TIPOS_COMUNICADO[tipo]}</span> <span class="doc-meta">${data}</span></p>
+          <h2 class="doc-title">${escCom(i.titulo)}</h2>
+          ${i.quando ? `<p class="com-quando">📅 ${escCom(i.quando)}</p>` : ''}
+          <p class="com-corpo">${corpoComunicado(i)}</p>
+        </article>`;
+    }).join('');
+  }
+
+  db.collection('comunicados').orderBy('data', 'desc').get().then(snap => {
+    itens = snap.docs.map(d => d.data()).filter(d => d.ativo !== false);
+    montarFiltros();
+    renderizar();
+  }).catch(e => {
+    console.error('Erro ao carregar comunicados:', e);
+    document.getElementById('lista').innerHTML = '<p class="doc-meta">Não foi possível carregar agora. Tente de novo em alguns minutos.</p>';
+  });
+
+  document.getElementById('busca').addEventListener('input', renderizar);
+  montarSessao([{ area: 'comunicados', rotulo: 'Editar esta página' }]);
+</script>
+</body>
+</html>

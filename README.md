@@ -74,7 +74,7 @@ usuarios/{uid}          → { nome, email, papel, modulos: [...], ativo, atualiz
 cardapio/atual           → { dias: { segunda: {almoco:[...], sobremesa}, ... }, semanaInicio, atualizadoPor }
 destaque/{id}            → { titulo, arquivoUrl, atualizadoEm, atualizadoPor }
 aniversariantes/{id}     → { nome, dia, mes, atualizadoPor }   (editável pelo RH/admin; só dia e mês, sem ano)
-comunicados/{id}         → { titulo, corpo, data, ativo, atualizadoPor }   (já editável pelo painel: Direção)
+comunicados/{id}         → { tipo (comunicado|aviso|reuniao|evento|campanha|curso), titulo, quando, corpo, link, linkTexto, data, ativo, atualizadoPor }   (Direção; página comunica.html e os 3 últimos no UPED News; avisos antigos não têm tipo e guardam HTML no corpo)
 pops/{id}                → { titulo, categoria, versao, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pelo NEP/admin; página pública pops.html)
 educacao/{id}            → { tipo (treinamento|material|certificado|link), titulo, data (AAAA-MM-DD), horario, local, publico, responsavel, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pelo NEP/admin; página pública educacao.html)
 alertas/{id}             → { titulo, corpo, nivel (informativo|atencao|urgente), ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; aparece em qualidade.html)
@@ -86,17 +86,25 @@ checkins/{cursoId}_{cpfHash}   → { cursoId, nome, cpfHash, em }   (criação p
 certificados/{cpfHash}   → { nome, itens: [ { codigo, cursoId, cursoTitulo, cargaHoraria, data } ] }   (get público pelo id; a coleção não pode ser listada)
 validacoes/{codigo}      → { nome, cursoId, cursoTitulo, cargaHoraria, dataConclusao, emitidoEm }   (get público, para validar o código impresso)
 boletins/{SE53_2026}     → { semana, destaques, publicado, atualizadoEm, atualizadoPor }   (módulo Boletim/admin; o público só lê se publicado; página boletim.html)
+contatos/{id}            → { grupo, nome, ramal, telefone, email, observacao, ativo, atualizadoEm, atualizadoPor }   (RH/Direção/admin; página contatos.html)
+ideias/{id}              → { titulo, descricao, setor, autor, contato, mostrarNome, status (nova|analise|aprovada|implantada|arquivada), criadoEm, resposta }   (qualquer pessoa CRIA sem login; só o módulo Banco de Ideias lê)
+ideias_publicas/{id}     → { titulo, descricao, setor, autor, status, resposta, publicadaEm }   (cópia sem o contato; é o que aparece em ideias.html)
 documentos/{id}          → { titulo, categoria, referencia, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pela Direção/admin; página pública documentos.html)
 ```
 
 `aniversariantes` e `comunicados` já são editáveis pelo painel (`admin.html`).
 
-## Próximos passos (Fase 2)
+## Leitura no site, edição no painel
 
-- Seções de POPs, Documentos Institucionais, Educação Permanente, Qualidade,
-  Indicadores, Banco de Ideias e Contatos
-- Painel administrativo unificado (hoje o `admin.html` já segue esse padrão,
-  só falta crescer com as novas seções)
+- As páginas mostram a todos o mesmo conteúdo. Quem pode editar ganha só um botão a mais.
+- O painel usa os nomes, a ordem e as cores dos cards da Home (`MENU`, em `admin.html`).
+- Toda área abre na lista do que já existe; o formulário só aparece no botão "+ Novo".
+- A tela do painel fica no endereço (`admin.html?area=cursos&curso=ID`), então F5 e o
+  botão Voltar do navegador funcionam.
+- Certificado sai sozinho dos Cursos. O tipo "certificado" de `educacao` só existe para
+  arquivos antigos já publicados.
+- Curso com certificado emitido não pode ser excluído (o certificado usa a assinatura
+  guardada nele): use "Ocultar do site".
 
 ## Notificação de evento adverso
 
@@ -154,8 +162,8 @@ O texto do corpo pode ser trocado por curso no campo "Texto do certificado", com
 ## Aviso automático no UPED News
 
 Todo curso cadastrado gera um aviso no UPED News da Home, com data, local, carga
-horária e link de inscrição. Se um aviso ficar obsoleto, oculte ou exclua pela área
-UPED News (Comunicados) do painel — apagar o curso não apaga o aviso.
+horária e link de inscrição. Se um aviso ficar obsoleto, oculte ou exclua em
+Direção Comunica, no painel — apagar o curso não apaga o aviso.
 
 ## E-mail de confirmação (Apps Script)
 
@@ -215,8 +223,8 @@ está logado vê apenas o link Entrar.
 ## Boletim Epidemiológico (`boletim.html`)
 
 Os números entram sozinhos, do Sistema de Plantão (`uped-plantao`) e das planilhas
-(`uped-cenario-epi`). Quem tem o módulo Boletim na tela Acessos (a Direção já tem) abre o Boletim pelo painel ou
-pelo card Indicadores da Home, escreve os Destaques da Semana e clica em "Publicar no
+(`uped-cenario-epi`). Quem tem o módulo Boletim na tela Acessos (a Direção já tem) abre o Boletim em Indicadores, no painel
+(`boletim.html?editar=1`), escreve os Destaques da Semana e clica em "Publicar no
 site". O público só vê as semanas publicadas. Só aparecem semanas completas (7 dias,
 diurno e noturno). Exige o bloco `boletins` do `firestore.rules` publicado no Firebase.
 As imagens ficam em `img/boletim/` e a parte de publicar em `js/boletim-publicacao.js`.

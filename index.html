@@ -4,147 +4,161 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Central Digital UPED</title>
+<link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<header class="barra">
+  <div class="barra-dentro">
+    <a class="barra-logo" href="index.html"><img src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro: página inicial" width="126" height="70"></a>
+    <button class="menu-botao" aria-expanded="false" aria-controls="menu"><i data-icone="menu"></i>Menu</button>
+    <nav class="menu" id="menu" aria-label="Áreas da Central">
+      <a class="menu-inicio" href="index.html" aria-current=page><i data-icone="casa"></i>Início</a>
+      <a href="pops.html">Protocolos</a>
+      <a href="documentos.html">Documentos</a>
+      <a href="educacao.html">Educação</a>
+      <a href="qualidade.html">Qualidade</a>
+      <a href="boletim.html">Indicadores</a>
+      <a href="comunica.html">Direção Comunica</a>
+      <a href="ideias.html">Ideias</a>
+      <a href="contatos.html">Contatos</a>
+    </nav>
+    <div id="sessao"></div>
+  </div>
+</header>
+
+<section class="abertura abertura-home b-azul">
+  <div class="abertura-dentro">
+    <div class="abertura-texto">
+      <p class="ola"><span id="ola">Olá, equipe UPED!</span> Que bom ter você aqui.</p>
+      <h1>Central Digital UPED</h1>
+      <p class="lema">Conectando pessoas, conhecimento e cuidado!</p>
+      <div class="busca-caixa"><i data-icone="lupa"></i><input type="search" id="buscaPortal" class="pops-busca" placeholder="O que você procura hoje?" aria-label="Buscar em toda a Central" aria-controls="buscaResultado" autocomplete="off">
+        <div id="buscaResultado" class="busca-resultado" role="status" hidden></div></div>
+      <p class="hoje"><i data-icone="calendario"></i><span id="dataHoje"></span></p>
+    </div>
+    <div class="turma" aria-hidden="true"><div class="b-verde"><img src="img/visual/pingo.webp" alt=""></div><div class="b-vermelho"><img src="img/visual/jaca.webp" alt=""></div><div class="b-amarelo"><img src="img/visual/mel.webp" alt=""></div></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  
+
+  <h2 class="secao">Por onde você quer começar?</h2>
+  <section class="hub-grid" aria-label="Áreas da Central">
+    <a class="hub-card" href="pops.html">
+      <span class="hub-bloco b-amarelo"><span class="hub-nome" aria-hidden="true">Drª. Mel</span><img src="img/visual/mel.webp" alt=""></span>
+      <span class="hub-texto"><h3>Protocolos e POPs</h3><span class="hub-desc">POPs, protocolos assistenciais, fluxos e rotinas.</span></span>
+      <span class="go"><i data-icone="ir"></i></span>
+    </a>
+    <a class="hub-card" href="documentos.html">
+      <span class="hub-bloco b-vermelho"><span class="hub-nome" aria-hidden="true">Solar</span><img src="img/visual/solar.webp" alt=""></span>
+      <span class="hub-texto"><h3>Documentos Institucionais</h3><span class="hub-desc">Normas, regimentos, organograma, formulários e modelos.</span></span>
+      <span class="go"><i data-icone="ir"></i></span>
+    </a>
+    <a class="hub-card" href="educacao.html">
+      <span class="hub-bloco b-verde"><span class="hub-nome" aria-hidden="true">Pingo</span><img src="img/visual/pingo.webp" alt=""></span>
+      <span class="hub-texto"><h3>Educação Permanente</h3><span class="hub-desc">Cursos, treinamentos, materiais de apoio e certificados.</span></span>
+      <span class="go"><i data-icone="ir"></i></span>
+    </a>
+    <a class="hub-card" href="qualidade.html">
+      <span class="hub-bloco b-azul"><span class="hub-nome" aria-hidden="true">Bura</span><img src="img/visual/bura.webp" alt=""></span>
+      <span class="hub-texto"><h3>Qualidade e Segurança</h3><span class="hub-desc">Alertas, indicadores e notificação de eventos.</span></span>
+      <span class="go"><i data-icone="ir"></i></span>
+    </a>
+    <a class="hub-card" href="boletim.html">
+      <span class="hub-bloco b-verde"><span class="hub-nome" aria-hidden="true">Mourisco</span><img src="img/visual/mourisco.webp" alt=""></span>
+      <span class="hub-texto"><h3>Indicadores</h3><span class="hub-desc">Boletim Epidemiológico Semanal da unidade.</span></span>
+      <span class="go"><i data-icone="ir"></i></span>
+    </a>
+    <a class="hub-card" href="comunica.html">
+      <span class="hub-bloco b-azul"><span class="hub-nome" aria-hidden="true">Xaxá</span><img src="img/visual/xaxa.webp" alt=""></span>
+      <span class="hub-texto"><h3>Direção Comunica</h3><span class="hub-desc">Comunicados, avisos, reuniões, eventos e campanhas.</span></span>
+      <span class="go"><i data-icone="ir"></i></span>
+    </a>
+    <a class="hub-card" href="ideias.html">
+      <span class="hub-bloco b-vermelho"><span class="hub-nome" aria-hidden="true">Jaca</span><img src="img/visual/jaca.webp" alt=""></span>
+      <span class="hub-texto"><h3>Banco de Ideias</h3><span class="hub-desc">Sugestões, inovação e melhoria contínua.</span></span>
+      <span class="go"><i data-icone="ir"></i></span>
+    </a>
+    <a class="hub-card" href="contatos.html">
+      <span class="hub-bloco b-amarelo"><span class="hub-nome" aria-hidden="true">Carran</span><img src="img/visual/carran.webp" alt=""></span>
+      <span class="hub-texto"><h3>Contatos</h3><span class="hub-desc">Ramais internos, contatos úteis e serviços de apoio.</span></span>
+      <span class="go"><i data-icone="ir"></i></span>
+    </a>
+  </section>
+
+  </main>
+
+<div class="faixa">
 <div class="wrap">
-
-  <header>
-    <div class="brand">
-      <div class="brand-mark">UP</div>
-      <div>
-        <h1>Central Digital UPED</h1>
-        <p>Conectando pessoas, conhecimento e cuidado</p>
-      </div>
+  <h2 class="secao">Acontece na UPED</h2>
+  <div class="acontece">
+    <div class="pilha">
+      <section class="dyn-card news c-azul">
+        <h3 class="dyn-head"><i data-icone="megafone"></i>UPED News</h3>
+        <div id="comunicadosConteudo"><p class="doc-meta">Carregando…</p></div>
+        <a class="ver-mais" href="comunica.html">Ver todas as notícias<i data-icone="ir"></i></a>
+      </section>
+      <section class="dyn-card doc c-marinho">
+        <h3 class="dyn-head"><i data-icone="estrela"></i>Documento em destaque</h3>
+        <div id="destaqueConteudo"><p class="doc-meta">Carregando…</p></div>
+      </section>
     </div>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <div class="header-card" id="dataHoje">Carregando data…</div>
-      <div id="sessao"></div>
+    <div class="pilha">
+      <section class="dyn-card cardapio c-vermelho">
+        <h3 class="dyn-head"><i data-icone="talher"></i>Cardápio de hoje</h3>
+        <div id="cardapioConteudo"><p class="doc-meta">Carregando…</p></div>
+      </section>
+      <section class="dyn-card bday c-verde">
+        <h3 class="dyn-head"><i data-icone="aniversario"></i>Aniversariantes do mês</h3>
+        <div id="aniversariantesConteudo"><p class="doc-meta">Carregando…</p></div>
+      </section>
     </div>
-  </header>
+  </div>
 
-  <section class="hub-grid">
-
-    <a class="hub-card green hub-link" href="pops.html">
-      <svg class="mascot" viewBox="0 0 100 100"><circle cx="50" cy="55" r="34" fill="#2E9E5B"/><circle cx="38" cy="48" r="5" fill="#fff"/><circle cx="62" cy="48" r="5" fill="#fff"/><path d="M35 68 Q50 78 65 68" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
-      <h3>Protocolos e POPs</h3>
-      <p>Fluxos assistenciais, rotinas e procedimentos operacionais padrão da unidade.</p>
-      <span class="hub-tag">Núcleo Técnico</span>
-      <div class="go" aria-hidden="true">→</div>
-    </a>
-
-    <a class="hub-card amber hub-link" href="documentos.html">
-      <svg class="mascot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#E2932A"/><circle cx="40" cy="45" r="4.5" fill="#fff"/><circle cx="60" cy="45" r="4.5" fill="#fff"/><path d="M38 62 Q50 70 62 62" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
-      <h3>Documentos Institucionais</h3>
-      <p>Normas, regimentos, organograma, memorandos e modelos oficiais.</p>
-      <span class="hub-tag">Direção</span>
-      <div class="go" aria-hidden="true">→</div>
-    </a>
-
-    <a class="hub-card blue hub-link" href="educacao.html">
-      <svg class="mascot" viewBox="0 0 100 100"><path d="M50 15 C65 40 78 55 78 68 A28 28 0 1 1 22 68 C22 55 35 40 50 15 Z" fill="#2C7FCE"/><circle cx="42" cy="70" r="4" fill="#fff"/><circle cx="58" cy="70" r="4" fill="#fff"/></svg>
-      <h3>Educação Permanente</h3>
-      <p>Treinamentos, capacitações, calendário de eventos e certificados.</p>
-      <span class="hub-tag">NEP</span>
-      <div class="go" aria-hidden="true">→</div>
-    </a>
-
-    <a class="hub-card purple hub-link" href="qualidade.html">
-      <svg class="mascot" viewBox="0 0 100 100"><ellipse cx="50" cy="52" rx="28" ry="26" fill="#7A56B8"/><circle cx="40" cy="48" r="5" fill="#fff"/><circle cx="60" cy="48" r="5" fill="#fff"/><path d="M30 40 L20 25 M70 40 L80 25" stroke="#7A56B8" stroke-width="6" stroke-linecap="round"/></svg>
-      <h3>Qualidade e Segurança</h3>
-      <p>Segurança do paciente, auditorias, gestão de riscos e notificações.</p>
-      <span class="hub-tag">CCIH / Qualidade</span>
-      <div class="go" aria-hidden="true">→</div>
-    </a>
-
-    <a class="hub-card blue hub-link" href="boletim.html">
-      <svg class="mascot" viewBox="0 0 100 100"><rect x="24" y="30" width="52" height="46" rx="10" fill="#2C7FCE"/><rect x="34" y="42" width="10" height="18" fill="#fff"/><rect x="48" y="36" width="10" height="24" fill="#fff"/><rect x="62" y="46" width="10" height="14" fill="#fff"/></svg>
-      <h3>Indicadores</h3>
-      <p>Boletim Epidemiológico Semanal, com os números de atendimento da unidade.</p>
-      <span class="hub-tag">Gestão</span>
-      <div class="go" aria-hidden="true">→</div>
-    </a>
-
-    <a class="hub-card green hub-link" href="comunica.html">
-      <svg class="mascot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#2E9E5B"/><path d="M50 50 L50 28 M50 50 L68 60" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
-      <h3>Direção Comunica</h3>
-      <p>Comunicados, avisos, reuniões e campanhas internas.</p>
-      <span class="hub-tag">Direção</span>
-      <div class="go" aria-hidden="true">→</div>
-    </a>
-
-    <a class="hub-card amber hub-link" href="ideias.html">
-      <svg class="mascot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#E2932A"/><path d="M50 34 L55 46 L68 46 L57 54 L61 66 L50 58 L39 66 L43 54 L32 46 L45 46 Z" fill="#fff"/></svg>
-      <h3>Banco de Ideias</h3>
-      <p>Sugestões, inovação e melhoria contínua vindas de toda a equipe.</p>
-      <span class="hub-tag">Todos</span>
-      <div class="go" aria-hidden="true">→</div>
-    </a>
-
-    <a class="hub-card purple hub-link" href="contatos.html">
-      <svg class="mascot" viewBox="0 0 100 100"><rect x="30" y="20" width="40" height="60" rx="8" fill="#7A56B8"/><circle cx="50" cy="70" r="3" fill="#fff"/><rect x="38" y="30" width="24" height="30" rx="3" fill="#fff"/></svg>
-      <h3>Contatos</h3>
-      <p>Ramais internos, contatos úteis e serviços de apoio.</p>
-      <span class="hub-tag">Institucional</span>
-      <div class="go" aria-hidden="true">→</div>
-    </a>
-
+  <section class="convite b-amarelo">
+    <div>
+      <h2>Tem uma ideia para melhorar a unidade?</h2>
+      <p>Conte para a Direção. Não precisa de login.</p>
+      <div class="convite-botoes"><a class="btn-cheio" href="ideias.html#enviar">Enviar uma ideia</a><a class="btn-vazado" href="qualidade.html#notificar">Notificar um evento</a></div>
+    </div>
+    <img src="img/visual/jaca.webp" alt="">
   </section>
-
-  <section class="dyn-grid">
-
-    <div class="dyn-card doc">
-      <div class="dyn-head"><span class="dot"></span>Documento em Destaque</div>
-      <div id="destaqueConteudo">
-        <p class="doc-meta">Carregando…</p>
-      </div>
-    </div>
-
-    <div class="dyn-card bday">
-      <div class="dyn-head"><span class="dot"></span>Aniversariantes do Mês</div>
-      <div id="aniversariantesConteudo">
-        <p class="doc-meta">Carregando…</p>
-      </div>
-    </div>
-
-    <div class="dyn-card menu">
-      <div class="dyn-head"><span class="dot"></span>Cardápio de Hoje</div>
-      <div id="cardapioConteudo">
-        <p class="doc-meta">Carregando…</p>
-      </div>
-    </div>
-
-    <div class="dyn-card news">
-      <div class="dyn-head"><span class="dot"></span>UPED News</div>
-      <div id="comunicadosConteudo">
-        <p class="doc-meta">Carregando…</p>
-      </div>
-      <a class="btn-block" href="comunica.html">Ver todas as notícias</a>
-    </div>
-
-  </section>
-
-  <footer>
-    <span>🛡️ Informação Segura</span>
-    <span>❤️ Cuidado Humanizado</span>
-    <span>⭐ Excelência Sempre</span>
-  </footer>
-
 </div>
+</div>
+
+
+  
 
 <div id="modalCardapio" class="modal-overlay" style="display:none;" onclick="fecharModalSeBackdrop(event)">
   <div class="modal-card">
     <div class="modal-header">
       <h3>Cardápio Completo da Semana</h3>
-      <button class="modal-close" onclick="fecharCardapioCompleto()">✕</button>
+      <button class="modal-close" onclick="fecharCardapioCompleto()" aria-label="Fechar"><i data-icone="fechar"></i></button>
     </div>
     <div class="dia-tabs" id="diaTabs"></div>
     <div id="diaTabConteudo"></div>
   </div>
 </div>
 
+<footer class="rodape">
+  <div class="rodape-dentro">
+    <img src="img/visual/logo-branca.svg" alt="UPED, Unidade Pediátrica de Juazeiro" width="150" height="83">
+    <ul>
+      <li><i data-icone="escudo"></i>Informação segura</li>
+      <li><i data-icone="coracao"></i>Cuidado humanizado</li>
+      <li><i data-icone="estrela"></i>Excelência sempre</li>
+    </ul>
+    <p>Developed by Datum Studio</p>
+  </div>
+</footer>
+
+<script src="js/icones.js"></script>
+<script src="js/topo.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
@@ -152,13 +166,10 @@
 <script src="js/auth.js"></script>
 <script src="js/sessao.js"></script>
 <script src="js/comunicados.js"></script>
+<script src="js/busca-portal.js"></script>
 <script>
-  // Data de hoje no cabeçalho
   const hoje = new Date();
-  const diasSemana = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
-  const meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  document.getElementById('dataHoje').textContent =
-    `📅 ${hoje.getDate()} de ${meses[hoje.getMonth()]} de ${hoje.getFullYear()} · ${diasSemana[hoje.getDay()]}`;
+  const diaMes = d => d?.toDate ? `<strong>${String(d.toDate().getDate()).padStart(2, '0')}</strong>${d.toDate().toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase()}` : '';
 
   // Faixa de sessão: quem está logado e atalho para o painel
   montarSessao([]);
@@ -222,6 +233,7 @@
 
     if (!diaHoje) { el.innerHTML = '<p class="doc-meta">Sem cardápio cadastrado para hoje.</p>'; return; }
     el.innerHTML = `
+      <p class="menu-hoje">Hoje, ${hoje.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} (${nomesDia[diaSemanaKeyAtual]})</p>
       <ul class="menu-list">
         ${(diaHoje.almoco || []).map(item => `<li>${escCom(item)}</li>`).join('')}
         ${diaHoje.sobremesa ? `<li><b>Sobremesa:</b> ${escCom(diaHoje.sobremesa)}</li>` : ''}
@@ -278,7 +290,7 @@
     if (visiveis.length === 0) { el.innerHTML = '<p class="doc-meta">Nenhum comunicado no momento.</p>'; return; }
     el.innerHTML = visiveis.map(doc => {
       const d = doc.data();
-      return `<div class="news-item"><b>${escCom(d.titulo)}</b>${d.quando ? `<br>${escCom(d.quando)}` : ''}<br>${resumoComunicado(d)}</div>`;
+      return `<div class="news-item"><span class="mini-dia">${diaMes(d.data)}</span><div><b>${escCom(d.titulo)}</b>${d.quando ? `<span class="news-quando">${escCom(d.quando)}</span>` : ''}<p>${resumoComunicado(d)}</p></div></div>`;
     }).join('');
   }).catch(e => {
     console.error('Erro ao carregar comunicados:', e);

@@ -4,36 +4,65 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inscrição — Central Digital UPED</title>
+<link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="wrap">
+<header class="barra">
+  <div class="barra-dentro">
+    <a class="barra-logo" href="index.html"><img src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro: página inicial" width="126" height="70"></a>
+    <button class="menu-botao" aria-expanded="false" aria-controls="menu"><i data-icone="menu"></i>Menu</button>
+    <nav class="menu" id="menu" aria-label="Áreas da Central">
+      <a class="menu-inicio" href="index.html"><i data-icone="casa"></i>Início</a>
+      <a href="pops.html">Protocolos</a>
+      <a href="documentos.html">Documentos</a>
+      <a href="educacao.html" aria-current=page>Educação</a>
+      <a href="qualidade.html">Qualidade</a>
+      <a href="boletim.html">Indicadores</a>
+      <a href="comunica.html">Direção Comunica</a>
+      <a href="ideias.html">Ideias</a>
+      <a href="contatos.html">Contatos</a>
+    </nav>
+    <div id="sessao"></div>
+  </div>
+</header>
 
-  <nav class="trilha" aria-label="Você está em">
-    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
-    <a href="educacao.html">Educação Permanente</a><span aria-hidden="true">›</span>
-    <b aria-current="page">Curso</b>
-  </nav>
+<section class="abertura b-verde">
+  <div class="abertura-dentro">
+    <div class="abertura-texto">
+      <nav class="volta" aria-label="Voltar"><a href="index.html"><i data-icone="voltar"></i>Voltar para a Central Digital</a><a href="educacao.html">Educação Permanente</a></nav>
+      <h1 id="cursoNome" class="nome-livre">Carregando…</h1>
+      <p class="lema" id="cursoSub">Inscrição em curso</p>
+      <div id="atalhos"></div>
+    </div>
+    <div class="abertura-mascote"><p class="quem"><b>Pingo</b>a água do rio</p><img src="img/visual/pingo.webp" alt=""></div>
+  </div>
+</section>
 
-  <header>
-    <div class="brand">
-      <div class="brand-mark">UP</div>
-      <div>
-        <h1 id="cursoNome">Carregando…</h1>
-        <p id="cursoSub">Inscrição em curso</p>
-      </div>
-    </div>
-    <div class="header-acoes">
-      <div id="sessao"></div>
-    </div>
-  </header>
+<main class="wrap">
+
+  
 
   <div id="conteudo"><p class="doc-meta">Carregando…</p></div>
 
-</div>
+</main>
 
+<footer class="rodape">
+  <div class="rodape-dentro">
+    <img src="img/visual/logo-branca.svg" alt="UPED, Unidade Pediátrica de Juazeiro" width="150" height="83">
+    <ul>
+      <li><i data-icone="escudo"></i>Informação segura</li>
+      <li><i data-icone="coracao"></i>Cuidado humanizado</li>
+      <li><i data-icone="estrela"></i>Excelência sempre</li>
+    </ul>
+    <p>Developed by Datum Studio</p>
+  </div>
+</footer>
+
+<script src="js/icones.js"></script>
+<script src="js/topo.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
@@ -79,8 +108,8 @@
     if (ehAdmin) {
       h += `
       <div class="notif-form painel-curso">
-        <h2 class="edu-secao" style="margin-top:0;">Controle do curso</h2>
-        <p class="notif-intro">Só quem cuida dos cursos vê este quadro. A equipe vê aqui o formulário de inscrição: para conferir, abra o link numa janela anônima.</p>
+        <h2 class="secao" style="margin-top:0;">Controle do curso</h2>
+        <p class="notif-intro">Só você vê este quadro. A equipe vê o formulário de inscrição.</p>
         <div class="curso-estado">
           <span class="status-pill ${curso.inscricoesAbertas ? 'status-visivel' : 'status-neutro'}">${curso.inscricoesAbertas ? 'Inscrições abertas' : 'Inscrições fechadas'}</span>
           <span class="status-pill ${curso.checkinAberto ? 'status-visivel' : 'status-neutro'}">${curso.checkinAberto ? 'Check-in liberado' : 'Check-in fechado'}</span>
@@ -99,12 +128,12 @@
     if (curso.inscricoesAbertas) {
       h += `
       <div class="notif-form" id="formInscricao">
-        <h2 class="edu-secao" style="margin-top:0;">Fazer inscrição</h2>
+        <h2 class="secao" style="margin-top:0;">Fazer inscrição</h2>
         <label>Nome completo</label>
         <input type="text" id="iNome" placeholder="Como deve sair no certificado">
         <label>CPF</label>
         <input type="text" id="iCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
-        <p class="doc-meta" style="margin:4px 0 0;">O CPF não fica guardado. Ele serve só para você encontrar o seu certificado depois.</p>
+        <p class="doc-meta" style="margin:4px 0 0;">Não fica guardado. Serve para achar seu certificado.</p>
         <div class="aniv-data-row dupla">
           <div><label>E-mail (opcional)</label><input type="text" id="iEmail" placeholder="nome@exemplo.com"></div>
           <div><label>Telefone (opcional)</label><input type="text" id="iTel" placeholder="(74) 90000-0000"></div>
@@ -123,8 +152,8 @@
     if (curso.checkinAberto) {
       h += `
       <div class="notif-form checkin-box" id="formCheckin">
-        <h2 class="edu-secao" style="margin-top:0;">Confirmar presença</h2>
-        <p class="notif-intro">Está participando agora? Confirme sua presença para liberar o certificado.</p>
+        <h2 class="secao" style="margin-top:0;">Confirmar presença</h2>
+        <p class="notif-intro">Está no curso agora? Confirme para receber o certificado.</p>
         <label>Nome completo</label>
         <input type="text" id="cNome" placeholder="Seu nome">
         <label>CPF</label>
@@ -134,7 +163,7 @@
       </div>`;
     }
 
-    h += '<p class="doc-meta" style="margin:22px 4px;">Já participou de um curso e quer o certificado? <a href="certificados.html">Emitir certificado</a>.</p>';
+    h += '<p class="doc-meta" style="margin:22px 4px;"><a href="certificados.html">Emitir certificado</a></p>';
     el.innerHTML = h;
 
     ['iCpf', 'cCpf'].forEach(id => {
@@ -176,11 +205,11 @@
       document.getElementById('formInscricao').innerHTML = `
         <div class="notif-ok">
           <p class="doc-title" style="margin:0 0 6px;">Inscrição confirmada.</p>
-          <p class="pop-desc" style="margin:0;">Guarde a data. No dia do curso, confirme sua presença por esta mesma página para liberar o certificado.${emailLigado() && document.getElementById('iEmail').value.trim() ? ' Você também vai receber a confirmação por e-mail.' : ''}</p>
+          <p class="pop-desc" style="margin:0;">No dia, confirme sua presença nesta página.${emailLigado() && document.getElementById('iEmail').value.trim() ? ' A confirmação vai por e-mail.' : ''}</p>
         </div>`;
     } catch (e) {
       console.error('Erro na inscrição:', e);
-      erro('Não foi possível concluir. Se você já se inscreveu neste curso, está tudo certo e não precisa repetir. Se não, tente de novo em alguns instantes.');
+      erro('Não foi possível concluir. Se você já se inscreveu, está tudo certo. Se não, tente de novo.');
       btn.disabled = false;
     }
   }
@@ -203,11 +232,11 @@
       document.getElementById('formCheckin').innerHTML = `
         <div class="notif-ok">
           <p class="doc-title" style="margin:0 0 6px;">Presença confirmada.</p>
-          <p class="pop-desc" style="margin:0;">Quando a Educação Permanente emitir os certificados, o seu estará disponível na página de certificados, buscando pelo seu CPF.</p>
+          <p class="pop-desc" style="margin:0;">Depois do curso, baixe seu certificado com o CPF.</p>
         </div>`;
     } catch (e) {
       console.error('Erro no check-in:', e);
-      erro('Não foi possível confirmar. O check-in pode ter sido encerrado. Procure a Educação Permanente.');
+      erro('Não foi possível confirmar. Procure a Educação Permanente.');
       btn.disabled = false;
     }
   }
@@ -227,7 +256,7 @@
   }
 
   if (!cursoId) {
-    document.getElementById('conteudo').innerHTML = '<p class="doc-meta">Link incompleto. Volte para a página de Educação Permanente e escolha o curso.</p>';
+    document.getElementById('conteudo').innerHTML = '<p class="doc-meta">Link incompleto. Escolha o curso em Educação Permanente.</p>';
   } else {
     Promise.all([
       db.collection('cursos').doc(cursoId).get(),
@@ -236,7 +265,7 @@
       ehAdmin = !!(u && podeEditar('cursos', u));
       if (!doc.exists) {
         document.getElementById('cursoNome').textContent = 'Curso não encontrado';
-        document.getElementById('conteudo').innerHTML = '<p class="doc-meta">Esse curso não existe mais ou o link está errado.</p>';
+        document.getElementById('conteudo').innerHTML = '<p class="doc-meta">O link está errado ou o curso saiu do ar.</p>';
         return;
       }
       curso = doc.data();

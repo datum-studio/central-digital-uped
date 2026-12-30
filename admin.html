@@ -4,21 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Painel — Central Digital UPED</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="painel-topo">
     <div class="brand">
-      <div class="brand-mark">UP</div>
+      <img class="painel-logo" src="img/visual/logo.svg" alt="UPED">
       <div>
         <h1>Painel</h1>
         <p id="usuarioInfo">Carregando…</p>
       </div>
     </div>
     <div class="painel-topo-acoes">
-      <a class="btn-linha" href="index.html">Ver a Home</a>
-      <button class="btn-linha" onclick="sair()">Sair</button>
+      <a class="btn-linha btn-inicio" href="index.html"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>Início</a>
+      <button class="btn-linha" onclick="sair()"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg>Sair</button>
     </div>
   </header>
 
@@ -29,16 +29,17 @@
 
     <div id="semPermissao" class="admin-section" style="display:none;">
       <h3>Sem acesso liberado</h3>
-      <p>Seu usuário não tem nenhum módulo liberado no momento. Peça a quem administra o portal para liberar seu acesso.</p>
+      <p>Seu acesso ainda não foi liberado. Fale com quem administra o portal.</p>
     </div>
 
     <!-- MENU: grade de áreas clicáveis, só os módulos liberados para a pessoa -->
+    <section id="avisoNovas" class="aviso-novas" aria-live="polite" hidden></section>
     <div id="menuSecoes" style="display:none;"></div>
 
     <!-- ÁREA: Cardápio -->
     <div id="areaCardapio" class="admin-section area-detalhe" style="display:none;">
       <h3>Cardápio de Hoje</h3>
-      <p class="area-intro">Preencha o almoço (um item por linha) e a sobremesa de cada dia. Salvar substitui o cardápio atual exibido na home.</p>
+      <p class="area-intro">Um item por linha.</p>
       <div id="diasCardapio"></div>
       <button onclick="salvarCardapio()">Salvar cardápio</button>
       <p id="msgCardapio" class="admin-msg"></p>
@@ -49,15 +50,14 @@
       <div class="area-topo" id="topo-destaque">
         <div>
           <h3>Documento em Destaque</h3>
-          <p class="area-intro">Aparece no bloco Documento em Destaque da Home. Ocultar tira de lá sem apagar.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('destaque')">+ Novo destaque</button>
       </div>
       <div id="formDestaque" class="form-bloco" hidden>
         <h3 id="titulo-destaque">Novo destaque</h3>
       <label>Título</label>
-      <input type="text" id="destaqueTitulo" placeholder="Ex.: Novo POP — Administração de Medicamentos">
-      <label>Link do documento (Firebase Storage, Drive, etc.)</label>
+      <input type="text" id="destaqueTitulo" placeholder="Ex.: Novo POP: Administração de Medicamentos">
+      <label>Link do documento</label>
       <input type="text" id="destaqueUrl" placeholder="https://...">
       <div class="form-botoes">
         <button onclick="salvarDestaque()" id="btnSalvar-destaque">Publicar destaque</button>
@@ -75,7 +75,7 @@
       <div class="area-topo" id="topo-comunicado">
         <div>
           <h3>Direção Comunica</h3>
-          <p class="area-intro">Aparece na página Direção Comunica, e os 3 mais recentes também no UPED News da Home. Ocultar tira dos dois sem apagar.</p>
+          <p class="area-intro">Os 3 mais recentes também aparecem na Home.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('comunicado')">+ Novo comunicado</button>
       </div>
@@ -114,14 +114,13 @@
       <div class="area-topo" id="topo-pop">
         <div>
           <h3>Protocolos e POPs</h3>
-          <p class="area-intro">Editar muda a data de atualização sozinho. Ocultar tira da página sem apagar.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('pop')">+ Novo POP</button>
       </div>
       <div id="formPop" class="form-bloco" hidden>
         <h3 id="titulo-pop">Novo POP</h3>
       <label>Título</label>
-      <input type="text" id="popTitulo" placeholder="Ex.: POP — Administração de Medicamentos por Bomba de Infusão">
+      <input type="text" id="popTitulo" placeholder="Ex.: POP: Administração de Medicamentos por Bomba de Infusão">
       <label>Categoria</label>
       <input type="text" id="popCategoria" list="popCategorias" placeholder="Escolha ou digite uma categoria">
       <datalist id="popCategorias">
@@ -137,7 +136,7 @@
       <input type="text" id="popVersao" placeholder="Ex.: 2.0">
       <label>Descrição curta (opcional)</label>
       <textarea id="popDescricao" rows="2" placeholder="Em uma frase, para que serve este documento"></textarea>
-      <label>Link do documento (Google Drive, com acesso de leitura liberado)</label>
+      <label>Link do Google Drive (com leitura liberada)</label>
       <input type="text" id="popUrl" placeholder="https://drive.google.com/...">
       <div class="form-botoes">
         <button id="btnSalvarPop" onclick="salvarPop()">Publicar POP</button>
@@ -156,7 +155,6 @@
       <div class="area-topo" id="topo-doc">
         <div>
           <h3>Documentos Institucionais</h3>
-          <p class="area-intro">Editar muda a data de atualização sozinho. Ocultar tira da página sem apagar.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('doc')">+ Novo documento</button>
       </div>
@@ -179,7 +177,7 @@
       <input type="text" id="docReferencia" placeholder="Ex.: Portaria 12/2026, versão 2">
       <label>Descrição curta (opcional)</label>
       <textarea id="docDescricao" rows="2" placeholder="Em uma frase, do que trata este documento"></textarea>
-      <label>Link do documento (Google Drive, com acesso de leitura liberado)</label>
+      <label>Link do Google Drive (com leitura liberada)</label>
       <input type="text" id="docUrl" placeholder="https://drive.google.com/...">
       <div class="form-botoes">
         <button id="btnSalvarDoc" onclick="salvarDoc()">Publicar documento</button>
@@ -198,7 +196,7 @@
       <div class="area-topo" id="topo-aniv">
         <div>
           <h3>Aniversariantes do Mês</h3>
-          <p class="area-intro">Só dia e mês são guardados, sem o ano de nascimento.</p>
+          <p class="area-intro">Só dia e mês, sem o ano.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('aniv')">+ Novo aniversariante</button>
       </div>
@@ -216,8 +214,8 @@
       </div>
 
       <details class="aniv-lote">
-        <summary>Cadastrar vários de uma vez (colar lista)</summary>
-        <p style="color:var(--ink-soft);font-size:13px;margin:10px 0 0;">Um por linha, com nome e data no formato dia/mês. Se vier o ano, ele é ignorado. Quem já está cadastrado é pulado.</p>
+        <summary>Colar uma lista</summary>
+        <p style="color:var(--ink-soft);font-size:15px;margin:10px 0 0;">Um por linha: nome e dia/mês.</p>
         <textarea id="anivLote" rows="6" placeholder="Maria Santos - 03/05&#10;João Silva; 15/05&#10;Ana Souza, 21/05"></textarea>
         <div class="row-actions" style="margin-top:6px;">
           <button onclick="previsualizarLote()">Pré-visualizar</button>
@@ -240,7 +238,7 @@
       <div class="area-topo" id="topo-edu">
         <div>
           <h3>Treinamentos e materiais</h3>
-          <p class="area-intro">Agenda de treinamentos, materiais de apoio e cursos externos. <b>Vai ter inscrição, presença ou certificado?</b> Cadastre em <a href="#" onclick="abrirArea('cursos'); return false;">Cursos e certificados</a>: lá é tudo automático.</p>
+          <p class="area-intro">Vai ter inscrição ou certificado? Use <a href="#" onclick="abrirArea('cursos'); return false;">Cursos e certificados</a>.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('edu')">+ Novo item</button>
       </div>
@@ -269,7 +267,7 @@
       </div>
       <label>Descrição curta (opcional)</label>
       <textarea id="eduDescricao" rows="2" placeholder="Em uma frase, do que se trata"></textarea>
-      <label id="eduLblUrl">Link (Google Drive com acesso de leitura liberado)</label>
+      <label id="eduLblUrl">Link do Google Drive (com leitura liberada)</label>
       <input type="text" id="eduUrl" placeholder="https://drive.google.com/...">
       <div class="form-botoes">
         <button id="btnSalvarEdu" onclick="salvarEdu()">Publicar</button>
@@ -295,7 +293,7 @@
       <div class="area-topo" id="topo-alerta">
         <div>
           <h3>Alertas de segurança</h3>
-          <p class="area-intro">Avisos curtos no topo da página Qualidade e Segurança.</p>
+          <p class="area-intro">Aparecem no topo de Qualidade e Segurança.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('alerta')">+ Novo alerta</button>
       </div>
@@ -327,7 +325,7 @@
       <div class="area-topo" id="topo-ind">
         <div>
           <h3>Indicadores de qualidade</h3>
-          <p class="area-intro">Um lançamento por indicador e por mês. A página mostra o mês mais recente de cada um.</p>
+          <p class="area-intro">Lance um valor por mês.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('ind')">+ Novo lançamento</button>
       </div>
@@ -383,7 +381,7 @@
     <!-- ÁREA: Notificações recebidas -->
     <div id="areaNotif" class="admin-section area-detalhe" style="display:none;">
       <h3>Notificações recebidas</h3>
-      <p class="area-intro">Enviadas pela equipe na página Qualidade e Segurança. Só quem tem este módulo liberado consegue ver este conteúdo.</p>
+      <p class="area-intro">Conteúdo sigiloso.</p>
       <select id="notifFiltro" onchange="renderizarListaNotif()">
         <option value="">Todas</option>
         <option value="nova">Novas</option>
@@ -401,7 +399,6 @@
       <div class="area-topo" id="topo-curso">
         <div>
           <h3>Cursos e certificados</h3>
-          <p class="area-intro">Divulgue o link de inscrição, confirme a presença no dia e emita os certificados. A pessoa baixa o dela com o CPF.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('curso')">+ Novo curso</button>
       </div>
@@ -428,11 +425,11 @@
 
         <div class="curso-switches">
           <label class="switch-linha"><input type="checkbox" id="cursoInscricoes"> <span>Inscrições abertas</span></label>
-          <label class="switch-linha"><input type="checkbox" id="cursoCheckin"> <span>Check-in liberado (marque no dia do curso)</span></label>
+          <label class="switch-linha"><input type="checkbox" id="cursoCheckin"> <span>Check-in aberto (só no dia do curso)</span></label>
         </div>
 
-        <h3 style="margin-top:26px;">Assinatura 1 — facilitador</h3>
-        <p class="area-intro">A imagem é reduzida aqui no navegador antes de ser salva. Use PNG recortado, só a assinatura.</p>
+        <h3 style="margin-top:26px;">Assinatura 1: facilitador</h3>
+        <p class="area-intro">Recorte a imagem para mostrar só a assinatura.</p>
         <div class="assinatura-row">
           <div>
             <label>Arquivo da assinatura (PNG com fundo transparente)</label>
@@ -452,8 +449,8 @@
           </div>
         </div>
 
-        <h3 style="margin-top:26px;">Assinatura 2 — direção (opcional)</h3>
-        <p class="area-intro">Se ficar em branco, o certificado sai com uma assinatura só, centralizada.</p>
+        <h3 style="margin-top:26px;">Assinatura 2: direção (opcional)</h3>
+        <p class="area-intro">Em branco, o certificado sai com uma só.</p>
         <div class="assinatura-row">
           <div>
             <label>Arquivo da assinatura (PNG com fundo transparente)</label>
@@ -474,7 +471,7 @@
         </div>
 
         <label>Texto do certificado (opcional)</label>
-        <textarea id="cursoTextoCert" rows="3" placeholder="Deixe em branco para usar o texto padrão. Dá para usar {curso}, {carga}, {data} e {facilitador}, e deixar um trecho em negrito escrevendo **assim**."></textarea>
+        <textarea id="cursoTextoCert" rows="3" placeholder="Em branco, usa o texto padrão.&#10;Pode usar {curso}, {carga}, {data}, {facilitador} e **negrito**."></textarea>
 
         <div class="form-botoes">
           <button id="btnSalvarCurso" onclick="salvarCurso()">Cadastrar curso</button>
@@ -502,7 +499,7 @@
           <input type="text" id="mNome" maxlength="120" placeholder="Como deve sair no certificado">
           <label>CPF</label>
           <input type="text" id="mCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" oninput="this.value = formatarCpf(this.value)">
-          <p class="doc-meta" style="margin:4px 0 0;">O CPF não fica guardado. É com ele que a pessoa encontra o certificado depois.</p>
+          <p class="doc-meta" style="margin:4px 0 0;">Não fica guardado. Serve para achar o certificado.</p>
           <div class="aniv-data-row dupla">
             <div><label>E-mail (opcional)</label><input type="text" id="mEmail" maxlength="150" placeholder="nome@exemplo.com"></div>
             <div><label>Telefone (opcional)</label><input type="text" id="mTel" maxlength="30" placeholder="(74) 90000-0000"></div>
@@ -529,7 +526,7 @@
     <div id="areaIdeias" class="admin-section area-detalhe" style="display:none;">
       <div class="area-topo"><div>
         <h3>Banco de Ideias</h3>
-        <p class="area-intro">Ideias enviadas pela equipe. Só aparece na página o que você publicar, e o contato de quem enviou nunca é mostrado.</p>
+        <p class="area-intro">Só aparece no site o que você publicar.</p>
       </div></div>
       <select id="ideiaFiltro" aria-label="Filtrar ideias" onchange="renderizarListaIdeias()"></select>
       <p id="msgIdeia" class="admin-msg" role="status"></p>
@@ -541,7 +538,7 @@
       <div class="area-topo" id="topo-contato">
         <div>
           <h3>Contatos</h3>
-          <p class="area-intro">Ramais, contatos úteis e serviços de apoio. A página é aberta na internet: não coloque telefone pessoal.</p>
+          <p class="area-intro">Página aberta na internet: não coloque telefone pessoal.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('contato')">+ Novo contato</button>
       </div>
@@ -579,26 +576,25 @@
       <div class="area-topo" id="topo-acesso">
         <div>
           <h3>Acessos</h3>
-          <p class="area-intro">Quem entra no painel e o que cada pessoa pode usar. Bloquear tira o acesso na hora e mantém o cadastro.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('acesso')">+ Nova pessoa</button>
       </div>
       <div id="formAcesso" class="form-bloco" hidden>
         <h3 id="titulo-acesso">Nova pessoa</h3>
-      <p class="area-intro">A pessoa recebe um e-mail com o link para criar a própria senha.</p>
+      <p class="area-intro">A senha é criada pelo link que vai por e-mail.</p>
       <label for="acessoNome">Nome</label>
       <input type="text" id="acessoNome" maxlength="120" placeholder="Ex.: Maria Santos">
       <label for="acessoEmail">E-mail</label>
       <input type="email" id="acessoEmail" maxlength="150" placeholder="maria@exemplo.com">
       <label for="acessoTipo">Tipo de acesso</label>
       <select id="acessoTipo" onchange="atualizarTipoAcesso()">
-        <option value="equipe">Só os módulos marcados</option>
-        <option value="admin">Administrador: usa tudo e cadastra pessoas</option>
+        <option value="equipe">Só o que eu marcar</option>
+        <option value="admin">Administrador (acesso total)</option>
       </select>
       <div id="acessoModulosBloco">
-        <label>Módulos liberados</label>
+        <label>Pode usar</label>
         <div id="acessoModulos" class="curso-switches"></div>
-        <a href="#" onclick="marcarTodosModulos(); return false;" style="color:var(--teal);font-size:13px;font-weight:700;">Marcar ou desmarcar todos</a>
+        <a href="#" onclick="marcarTodosModulos(); return false;" style="color:var(--navy);font-size:15px;font-weight:700;">Marcar todos</a>
       </div>
       <div class="form-botoes">
         <button id="btnSalvarAcesso" onclick="salvarAcesso()">Cadastrar pessoa</button>
@@ -623,6 +619,7 @@
 <script src="js/email.js"></script>
 <script src="js/comunicados.js"></script>
 <script src="js/ideias.js"></script>
+<script src="js/icones.js"></script>
 <script>
   const DIAS = [
     { key: 'segunda', label: 'Segunda' }, { key: 'terca', label: 'Terça' },
@@ -655,23 +652,23 @@
   // O menu repete a Home: mesmos nomes, mesma ordem, mesmas cores.
   const MENU = [
     { titulo: 'Cards da Home', cards: [
-      { nome: 'Protocolos e POPs', icone: '📋', cor: 'green', areas: ['pops'] },
-      { nome: 'Documentos Institucionais', icone: '🗂️', cor: 'amber', areas: ['documentos'] },
-      { nome: 'Educação Permanente', icone: '🎓', cor: 'blue', areas: ['cursos', 'educacao'] },
-      { nome: 'Qualidade e Segurança', icone: '🛡️', cor: 'purple', areas: ['alertas', 'indicadores', 'notificacoes'] },
-      { nome: 'Indicadores', icone: '📊', cor: 'blue', areas: ['boletim'] },
-      { nome: 'Direção Comunica', icone: '📢', cor: 'green', areas: ['comunicados'] },
-      { nome: 'Banco de Ideias', icone: '💡', cor: 'amber', areas: ['ideias'] },
-      { nome: 'Contatos', icone: '📞', cor: 'purple', areas: ['contatos'] },
+      { nome: 'Protocolos e POPs', icone: '<img src="img/visual/mel.webp" alt="">', cor: 'menu-cor b-amarelo', areas: ['pops'] },
+      { nome: 'Documentos Institucionais', icone: '<img src="img/visual/solar.webp" alt="">', cor: 'menu-cor b-vermelho', areas: ['documentos'] },
+      { nome: 'Educação Permanente', icone: '<img src="img/visual/pingo.webp" alt="">', cor: 'menu-cor b-verde', areas: ['cursos', 'educacao'] },
+      { nome: 'Qualidade e Segurança', icone: '<img src="img/visual/bura.webp" alt="">', cor: 'menu-cor b-azul', areas: ['alertas', 'indicadores', 'notificacoes'] },
+      { nome: 'Indicadores', icone: '<img src="img/visual/mourisco.webp" alt="">', cor: 'menu-cor b-verde', areas: ['boletim'] },
+      { nome: 'Direção Comunica', icone: '<img src="img/visual/xaxa.webp" alt="">', cor: 'menu-cor b-azul', areas: ['comunicados'] },
+      { nome: 'Banco de Ideias', icone: '<img src="img/visual/jaca.webp" alt="">', cor: 'menu-cor b-vermelho', areas: ['ideias'] },
+      { nome: 'Contatos', icone: '<img src="img/visual/carran.webp" alt="">', cor: 'menu-cor b-amarelo', areas: ['contatos'] },
     ] },
     { titulo: 'Blocos da Home', cards: [
-      { nome: 'Documento em Destaque', icone: '📌', areas: ['destaque'] },
-      { nome: 'Aniversariantes do Mês', icone: '🎂', areas: ['aniversariantes'] },
-      { nome: 'Cardápio de Hoje', icone: '🍽️', areas: ['cardapio'] },
-      { nome: 'UPED News', icone: '📰', areas: ['comunicados'], nota: 'Mostra os avisos de Direção Comunica' },
+      { nome: 'Documento em Destaque', icone: icone('estrela'), cor: 'menu-cor menu-traco', areas: ['destaque'] },
+      { nome: 'Aniversariantes do Mês', icone: icone('aniversario'), cor: 'menu-cor menu-traco', areas: ['aniversariantes'] },
+      { nome: 'Cardápio de Hoje', icone: icone('talher'), cor: 'menu-cor menu-traco', areas: ['cardapio'] },
+      { nome: 'UPED News', icone: icone('megafone'), cor: 'menu-cor menu-traco', areas: ['comunicados'], nota: 'Vem de Direção Comunica' },
     ] },
     { titulo: 'Administração', cards: [
-      { nome: 'Acessos', icone: '🔑', areas: ['acessos'], nota: 'Quem entra no painel e o que pode usar' },
+      { nome: 'Acessos', icone: icone('chave'), cor: 'menu-cor menu-traco', areas: ['acessos'], nota: 'Quem usa o painel' },
     ] },
   ];
 
@@ -711,7 +708,7 @@
   window.addEventListener('beforeunload', e => { if (formSujo) e.preventDefault(); });
 
   function podeSairDoForm() {
-    return !formSujo || confirm('O que você digitou ainda não foi salvo. Sair mesmo assim?');
+    return !formSujo || confirm('Sair sem salvar?');
   }
 
   function enderecoDe(e) {
@@ -751,6 +748,7 @@
     }
     if (def && !novo.form && (antes.area !== novo.area || antes.curso !== novo.curso)) def.onAbrir();
     if (novo.area === 'cursos') mostrarInscritosDe(novo.curso);
+    document.getElementById('avisoNovas').hidden = true;
     if (!def) contarNovas();
     desenharTrilha();
   }
@@ -770,7 +768,7 @@
     document.title = (def ? def.titulo + ' — ' : '') + 'Painel — Central Digital UPED';
     if (!def) return;
     const grupo = MENU.flatMap(g => g.cards).find(c => c.areas.includes(estado.area));
-    const partes = ['<a href="admin.html" data-ir="">← Painel</a>'];
+    const partes = ['<a href="admin.html" data-ir="">' + icone('voltar') + 'Painel</a>'];
     if (grupo && grupo.areas.length > 1) partes.push(`<span>${grupo.nome}</span>`);
     const fim = estado.form ? document.getElementById('titulo-' + estado.form).textContent
       : estado.curso ? (cursosCache[estado.curso]?.titulo || 'Inscritos') : '';
@@ -795,27 +793,55 @@
         const topo = `<span class="menu-card-icone">${c.icone}</span>
           <span class="menu-card-titulo">${c.nome}${c.nota ? `<small>${c.nota}</small>` : ''}</span>`;
         if (c.areas.length === 1) return `
-          <button class="menu-card ${c.cor || ''}" onclick="abrirArea('${chaveArea(c.defs[0])}')">${topo}${selo(c.defs[0])}<span class="menu-card-seta">→</span></button>`;
+          <button class="menu-card ${c.cor || ''}" onclick="abrirArea('${chaveArea(c.defs[0])}')">${topo}${selo(c.defs[0])}<span class="menu-card-seta">${icone('ir')}</span></button>`;
         return `
           <div class="menu-card menu-card-varios ${c.cor || ''}"><div class="menu-card-topo">${topo}</div>
-            ${c.defs.map(d => `<button onclick="abrirArea('${chaveArea(d)}')"><span>${d.titulo}</span>${selo(d)}<span class="menu-card-seta">→</span></button>`).join('')}
+            ${c.defs.map(d => `<button onclick="abrirArea('${chaveArea(d)}')"><span>${d.titulo}</span>${selo(d)}<span class="menu-card-seta">${icone('ir')}</span></button>`).join('')}
           </div>`;
       }).join('') + '</div>';
     }).join('');
   }
 
-  // Quantas notificações e ideias ainda não foram vistas
-  function contarNovas() {
-    areasLiberadas.filter(a => a.novas).forEach(async a => {
+  // O que chegou da equipe e ninguém tratou ainda (status "nova"): aviso no topo do
+  // painel e selo no card. Cada pessoa só vê o dos módulos liberados para ela.
+  const CHEGADAS = {
+    notificacoes: { icone: 'alerta', um: 'notificação nova', varios: 'notificações novas' },
+    ideias: { icone: 'ideia', um: 'ideia nova', varios: 'ideias novas' },
+  };
+
+  function quandoChegou(seg) {
+    if (!seg) return '';
+    const d = new Date(seg * 1000), hoje = new Date();
+    const dia = d.toDateString() === hoje.toDateString() ? 'hoje' : d.toLocaleDateString('pt-BR');
+    return `Última: ${dia}, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+  }
+
+  async function contarNovas() {
+    const linhas = await Promise.all(areasLiberadas.filter(a => a.novas).map(async a => {
+      const c = CHEGADAS[a.novas];
       try {
         const snap = await db.collection(a.novas).where('status', '==', 'nova').get();
         document.querySelectorAll(`[data-novas="${a.novas}"]`).forEach(el => {
           el.hidden = snap.empty;
           el.textContent = snap.size === 1 ? '1 nova' : snap.size + ' novas';
+          el.closest('.menu-card').classList.toggle('tem-novas', !snap.empty);
         });
-      } catch (e) { console.error('Contagem de ' + a.novas + ':', e); }
-    });
+        if (snap.empty) return '';
+        const ultima = Math.max(...snap.docs.map(d => d.data().criadoEm?.seconds || 0));
+        return `<button onclick="abrirArea('${chaveArea(a)}')">${icone(c.icone)}
+          <span><b>${snap.size} ${snap.size === 1 ? c.um : c.varios}</b><small>${quandoChegou(ultima)}</small></span>
+          <span class="aviso-ver">Ver ${icone('ir')}</span></button>`;
+      } catch (e) {
+        console.error('Contagem de ' + a.novas + ':', e);
+        return `<p>${a.titulo}: não carregou. Atualize a página.</p>`;
+      }
+    }));
+    const el = document.getElementById('avisoNovas');
+    el.innerHTML = linhas.some(Boolean) ? '<h2>Novidades</h2>' + linhas.join('') : '';
+    el.hidden = !el.innerHTML || !!estado.area;
   }
+  // Quem deixa o painel aberto vê o que chegou ao voltar para esta aba.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && usuario && !estado.area) contarNovas(); });
 
   // ---- Abrir e fechar o formulário de uma área ----
   function mostrarForm(chave, aberto) {
@@ -880,7 +906,7 @@
       });
     } catch (e) {
       console.error('Erro ao carregar cardápio existente:', e);
-      msg.textContent = 'Não foi possível carregar o cardápio atual para edição — ' +
+      msg.textContent = 'Não foi possível carregar o cardápio atual: ' +
         'se você salvar agora, pode sobrescrever dias que não aparecem aqui. Recarregue a página antes de salvar.';
       msg.className = 'admin-msg err';
     }
@@ -902,7 +928,7 @@
         atualizadoPor: usuario.nome || usuario.email,
       });
       formSujo = false;
-      msg.textContent = 'Cardápio salvo com sucesso!';
+      msg.textContent = 'Cardápio salvo.';
       msg.className = 'admin-msg ok';
     } catch (e) {
       msg.textContent = 'Erro ao salvar: ' + e.message;
@@ -927,7 +953,7 @@
         atualizadoEm: firebase.firestore.FieldValue.serverTimestamp(),
         atualizadoPor: usuario.nome || usuario.email,
       });
-      msg.textContent = 'Destaque publicado com sucesso!';
+      msg.textContent = 'Destaque publicado.';
       msg.className = 'admin-msg ok';
       fecharForm('destaque');
       carregarListaDestaques();
@@ -1022,7 +1048,7 @@
         msg.textContent = 'Comunicado atualizado!';
       } else {
         await db.collection('comunicados').add({ ...dados, ativo: true, data: firebase.firestore.FieldValue.serverTimestamp() });
-        msg.textContent = 'Comunicado publicado em Direção Comunica e no UPED News.';
+        msg.textContent = 'Comunicado publicado.';
       }
       msg.className = 'admin-msg ok';
       fecharForm('comunicado');
@@ -1110,10 +1136,10 @@
     try {
       if (popEditandoId) {
         await db.collection('pops').doc(popEditandoId).update(dados);
-        msg.textContent = 'POP atualizado com sucesso!';
+        msg.textContent = 'POP atualizado.';
       } else {
         await db.collection('pops').add({ ...dados, ativo: true });
-        msg.textContent = 'POP publicado com sucesso!';
+        msg.textContent = 'POP publicado.';
       }
       msg.className = 'admin-msg ok';
       fecharForm('pop');
@@ -1215,10 +1241,10 @@
     try {
       if (docEditandoId) {
         await db.collection('documentos').doc(docEditandoId).update(dados);
-        msg.textContent = 'Documento atualizado com sucesso!';
+        msg.textContent = 'Documento atualizado.';
       } else {
         await db.collection('documentos').add({ ...dados, ativo: true });
-        msg.textContent = 'Documento publicado com sucesso!';
+        msg.textContent = 'Documento publicado.';
       }
       msg.className = 'admin-msg ok';
       fecharForm('doc');
@@ -1360,7 +1386,7 @@
   async function excluirAniv(id) {
     const a = anivCache.find(x => x.id === id);
     if (!a) return;
-    if (!confirm(`Excluir ${a.nome} (${fmtData(a.dia, a.mes)}) da lista? Essa ação não pode ser desfeita.`)) return;
+    if (!confirm(`Excluir ${a.nome} (${fmtData(a.dia, a.mes)}) da lista? Não dá para desfazer.`)) return;
     try {
       await db.collection('aniversariantes').doc(id).delete();
       if (anivEditandoId === id) limparFormAniv();
@@ -1473,7 +1499,7 @@
       loteValido = [];
       formSujo = false;
     } catch (e) {
-      msg.textContent = 'Erro ao importar: ' + e.message + ' — confira a lista abaixo antes de tentar de novo; quem já entrou será pulado.';
+      msg.textContent = 'Erro ao importar: ' + e.message + '. Pode tentar de novo: ninguém entra repetido.';
       msg.className = 'admin-msg err';
     } finally {
       btn.disabled = false;
@@ -1493,8 +1519,8 @@
       el.style.display = el.dataset.tipos.split(' ').includes(tipo) ? '' : 'none';
     });
     document.getElementById('eduLblUrl').textContent = tipo === 'treinamento'
-      ? 'Link com mais informações ou inscrição (opcional)'
-      : 'Link (Google Drive com acesso de leitura liberado)';
+      ? 'Link (opcional)'
+      : 'Link do Google Drive (com leitura liberada)';
   }
 
   function limparFormEdu() {
@@ -1535,10 +1561,10 @@
     try {
       if (eduEditandoId) {
         await db.collection('educacao').doc(eduEditandoId).update(dados);
-        msg.textContent = 'Atualizado com sucesso!';
+        msg.textContent = 'Atualizado.';
       } else {
         await db.collection('educacao').add({ ...dados, ativo: true });
-        msg.textContent = 'Publicado com sucesso!';
+        msg.textContent = 'Publicado.';
       }
       msg.className = 'admin-msg ok';
       fecharForm('edu');
@@ -1844,13 +1870,14 @@
   // ---- Notificações recebidas ----
   const STATUS_NOTIF = { nova: 'Nova', analise: 'Em análise', concluida: 'Concluída' };
   let notifItens = [];
+  const ehNova = x => (x.status || 'nova') === 'nova'; // nas listas, as novas vêm primeiro
 
   async function carregarListaNotif() {
     const el = document.getElementById('listaNotif');
     try {
       const snap = await db.collection('notificacoes').get();
       notifItens = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
-        .sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
+        .sort((a, b) => ehNova(b) - ehNova(a) || (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
       renderizarListaNotif();
     } catch (e) {
       console.error('Erro ao listar notificações:', e);
@@ -1865,10 +1892,10 @@
     const itens = notifItens.filter(n => !filtro || (n.status || 'nova') === filtro);
     const novas = notifItens.filter(n => (n.status || 'nova') === 'nova').length;
     if (itens.length === 0) {
-      el.innerHTML = `<p class="doc-meta">${novas} nova(s) no total. Nenhuma notificação nesse status.</p>`;
+      el.innerHTML = `<p class="doc-meta">Nenhuma notificação aqui.</p>`;
       return;
     }
-    el.innerHTML = `<p class="doc-meta">${itens.length} notificação(ões) · ${novas} nova(s)</p>` + itens.map(n => {
+    el.innerHTML = `<p class="doc-meta">${itens.length} no total · ${novas} ${novas === 1 ? 'nova' : 'novas'}</p>` + itens.map(n => {
       const status = n.status || 'nova';
       const enviada = n.criadoEm?.toDate ? n.criadoEm.toDate().toLocaleString('pt-BR') : '';
       const dataEv = /^\d{4}-\d{2}-\d{2}$/.test(n.dataEvento || '') ? n.dataEvento.split('-').reverse().join('/') : 'não informada';
@@ -1908,7 +1935,7 @@
   }
 
   function excluirNotif(id) {
-    if (!confirm('Excluir esta notificação? Essa ação não pode ser desfeita.')) return;
+    if (!confirm('Excluir esta notificação? Não dá para desfazer.')) return;
     db.collection('notificacoes').doc(id).delete()
       .then(carregarListaNotif)
       .catch(e => alert('Erro ao excluir: ' + e.message));
@@ -1945,18 +1972,18 @@
         let dataUrl = tentar(600);
         if (dataUrl.length > 700000) dataUrl = tentar(380);
         if (dataUrl.length > 700000) {
-          msg.textContent = 'A imagem da assinatura ficou grande demais. Use um PNG recortado só na assinatura, sem foto de fundo.';
+          msg.textContent = 'Imagem grande demais. Recorte só a assinatura.';
           msg.className = 'admin-msg err';
           input.value = '';
           return;
         }
         assinaturas[n] = dataUrl;
         mostrarAssinatura(n);
-        msg.textContent = 'Assinatura carregada. Ela só é salva quando você clicar em cadastrar ou salvar o curso.';
+        msg.textContent = 'Assinatura pronta. Agora salve o curso.';
         msg.className = 'admin-msg ok';
       };
       img.onerror = () => {
-        msg.textContent = 'Não consegui ler essa imagem. Tente um arquivo PNG ou JPG.';
+        msg.textContent = 'Imagem não reconhecida. Use PNG ou JPG.';
         msg.className = 'admin-msg err';
       };
       img.src = leitor.result;
@@ -2036,7 +2063,7 @@
       } else {
         const ref = await db.collection('cursos').add({ ...dados, ativo: true });
         await avisarNoNews(ref.id, dados);
-        msg.textContent = 'Curso cadastrado e anunciado no UPED News. Use "Copiar link de inscrição" para divulgar.';
+        msg.textContent = 'Curso cadastrado e anunciado no UPED News.';
       }
       msg.className = 'admin-msg ok';
       fecharForm('curso');
@@ -2099,7 +2126,7 @@
     try {
       const emitidos = await db.collection('validacoes').where('cursoId', '==', id).limit(1).get();
       if (!emitidos.empty) {
-        alert('Este curso já tem certificados emitidos, e eles usam a assinatura guardada aqui. Para tirar da página, use "Ocultar do site".');
+        alert('Este curso já tem certificados emitidos e não pode ser excluído. Use "Ocultar do site".');
         return;
       }
     } catch (e) {
@@ -2134,7 +2161,7 @@
     try {
       await db.collection('cursos').doc(id).update({ [campo]: !valor });
       msg.textContent = campo === 'checkinAberto'
-        ? (!valor ? 'Check-in liberado. A equipe já pode confirmar presença pela página do curso.' : 'Check-in fechado.')
+        ? (!valor ? 'Check-in aberto.' : 'Check-in fechado.')
         : (!valor ? 'Inscrições abertas.' : 'Inscrições fechadas.');
       msg.className = 'admin-msg ok';
       carregarListaCursos();
@@ -2205,7 +2232,7 @@
     if (!cursosCache[id]) {
       ir({ area: 'cursos' });
       const msg = document.getElementById('msgCurso');
-      msg.textContent = 'Esse curso não foi encontrado. Escolha na lista.';
+      msg.textContent = 'Curso não encontrado.';
       msg.className = 'admin-msg err';
       return;
     }
@@ -2291,7 +2318,7 @@
     document.getElementById('inscritosResumo').textContent =
       `${inscritosLista.length} pessoa(s) · ${presentes} com presença confirmada`;
     if (inscritosLista.length === 0) {
-      el.innerHTML = '<p class="doc-meta">Ninguém inscrito ainda. Divulgue o link de inscrição do curso.</p>';
+      el.innerHTML = '<p class="doc-meta">Ninguém inscrito ainda.</p>';
       return;
     }
     const itens = inscritosLista.filter(p => !termo || normalizarTxt(p.nome).includes(termo));
@@ -2382,7 +2409,7 @@
       }
       if (cursoAbertoId !== idCurso) return;
       limparInscManual();
-      msg.textContent = `${nome} foi inscrito(a)${presente ? ' e já está com presença confirmada' : ''}. Se quiser, inscreva a próxima pessoa.`;
+      msg.textContent = `${nome} foi inscrito(a)${presente ? ' e já está com presença confirmada' : ''}.`;
       msg.className = 'admin-msg ok';
       document.getElementById('mNome').focus();
       carregarInscritos();
@@ -2458,7 +2485,7 @@
     if (!p) return;
     const curso = cursosCache[cursoAbertoId] || {};
     if (!(curso.assinatura1 && curso.assinatura1.img)) {
-      msg.textContent = 'Cadastre a assinatura do curso antes de emitir — o certificado sairia sem ela.';
+      msg.textContent = 'Falta a assinatura do curso.';
       msg.className = 'admin-msg err';
       return;
     }
@@ -2482,17 +2509,17 @@
       return;
     }
     if (!(curso.assinatura1 && curso.assinatura1.img)) {
-      msg.textContent = 'Cadastre a assinatura do curso antes de emitir — os certificados sairiam sem ela.';
+      msg.textContent = 'Falta a assinatura do curso.';
       msg.className = 'admin-msg err';
       return;
     }
-    if (!confirm(`Emitir certificado para ${presentes.length} pessoa(s)? Quem já tem certificado deste curso não recebe outro.`)) return;
+    if (!confirm(`Emitir certificado para ${presentes.length} pessoa(s)? Quem já tem não recebe outro.`)) return;
     try {
       for (let i = 0; i < presentes.length; i += 200) {
         await gravarCertificados(presentes.slice(i, i + 200));
       }
-      msg.textContent = `${presentes.length} certificado(s) emitido(s). As pessoas já podem baixar informando o CPF na página de certificados.`
-        + (emailLigado() ? ' Quem deixou e-mail na inscrição recebeu o aviso.' : '');
+      msg.textContent = `${presentes.length} certificado(s) emitido(s). Já dá para baixar com o CPF.`
+        + (emailLigado() ? ' Quem tem e-mail foi avisado.' : '');
       msg.className = 'admin-msg ok';
     } catch (e) {
       msg.textContent = 'Erro ao emitir: ' + e.message;
@@ -2511,7 +2538,7 @@
       const [snap, pub] = await Promise.all([db.collection('ideias').get(), db.collection('ideias_publicas').get()]);
       ideiasPublicas = Object.fromEntries(pub.docs.map(d => [d.id, d.data()]));
       ideiasItens = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
+        .sort((a, b) => ehNova(b) - ehNova(a) || (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
       renderizarListaIdeias();
     } catch (e) {
       console.error('Erro ao listar ideias:', e);
@@ -2540,12 +2567,12 @@
             ${pub ? '<span class="status-pill status-visivel">Na página</span>' : ''}
           </summary>
           <p class="notif-desc">${esc(i.descricao)}</p>
-          <p class="doc-meta">De: ${esc(i.autor || 'anônimo')}${i.setor ? ' · ' + esc(i.setor) : ''}${i.contato ? ' · ' + esc(i.contato) : ''}${i.autor ? (i.mostrarNome ? ' · autorizou mostrar o nome' : ' · não autorizou mostrar o nome') : ''}</p>
+          <p class="doc-meta">De: ${esc(i.autor || 'anônimo')}${i.setor ? ' · ' + esc(i.setor) : ''}${i.contato ? ' · ' + esc(i.contato) : ''}${i.autor ? (i.mostrarNome ? ' · pode mostrar o nome' : ' · não mostrar o nome') : ''}</p>
           <label>Situação</label>
           <select data-c="status">${Object.entries(STATUS_IDEIA).map(([s, nome]) => `<option value="${s}" ${s === i.status ? 'selected' : ''}>${nome}</option>`).join('')}</select>
-          <label>Resposta da Direção (opcional, aparece na página)</label>
+          <label>Resposta da Direção (opcional)</label>
           <textarea data-c="resposta" rows="2" maxlength="1000">${esc(i.resposta)}</textarea>
-          <label>Texto que aparece na página</label>
+          <label>Texto no site</label>
           <textarea data-c="descricao" rows="4" maxlength="2000">${esc(pub ? pub.descricao : i.descricao)}</textarea>
           <div class="form-botoes">
             ${pub ? `<button onclick="salvarIdeia('${id}', true)">Salvar e atualizar a página</button>
@@ -2580,7 +2607,7 @@
     try {
       await lote.commit();
       formSujo = false;
-      msg.textContent = publicar ? 'Ideia publicada na página Banco de Ideias.' : 'Ideia salva. Ela não aparece na página.';
+      msg.textContent = publicar ? 'Ideia publicada.' : 'Ideia salva, fora do site.';
       msg.className = 'admin-msg ok';
       carregarListaIdeias();
     } catch (e) {
@@ -2591,7 +2618,7 @@
 
   async function excluirIdeia(id) {
     const i = ideiasItens.find(x => x.id === id);
-    if (!i || !confirm(`Excluir a ideia "${i.titulo}" para sempre? Essa ação não pode ser desfeita.`)) return;
+    if (!i || !confirm(`Excluir a ideia "${i.titulo}" para sempre? Não dá para desfazer.`)) return;
     const lote = db.batch();
     lote.delete(db.collection('ideias').doc(id));
     lote.delete(db.collection('ideias_publicas').doc(id));
@@ -2745,7 +2772,7 @@
 
   function erroAcesso(e) {
     const conhecidos = {
-      'auth/email-already-in-use': 'Este e-mail já tem uma conta. Procure a pessoa na lista e use Editar ou Desbloquear. Se ela não estiver na lista, a conta foi criada direto no Firebase e precisa ser ligada por lá.',
+      'auth/email-already-in-use': 'Este e-mail já tem conta. Procure a pessoa na lista. Se não estiver lá, a conta foi criada direto no Firebase.',
       'auth/invalid-email': 'Confira o e-mail digitado.',
       'auth/admin-restricted-operation': 'O Firebase está bloqueando a criação de contas. Em Authentication, Configurações, Ações do usuário, marque "Ativar criação (inscrição)".',
       'auth/operation-not-allowed': 'O Firebase está bloqueando a criação de contas. Confira se o login por E-mail/senha está ativo em Authentication.',
@@ -2786,9 +2813,9 @@
     const antes = id ? acessosCache[id] : null;
     if (!nome) return msgAcesso('Preencha o nome.', 'err');
     if (!email && !id) return msgAcesso('Preencha o e-mail.', 'err');
-    if (!admin && modulos.length === 0) return msgAcesso('Marque pelo menos um módulo. Para tirar todo o acesso, use Bloquear na lista.', 'err');
+    if (!admin && modulos.length === 0) return msgAcesso('Marque pelo menos um item.', 'err');
     if (admin && (!antes || antes.papel !== 'admin')
-      && !confirm(`${nome} vai poder usar todos os módulos e também cadastrar e bloquear pessoas. Confirmar?`)) return;
+      && !confirm(`${nome} terá acesso total, inclusive para cadastrar e bloquear pessoas. Confirmar?`)) return;
 
     // Quem já tinha papel de setor (nutricao, rh...) continua com ele como rótulo.
     const papel = admin ? 'admin' : (antes && antes.papel && antes.papel !== 'admin' ? antes.papel : 'equipe');
@@ -2810,10 +2837,10 @@
         fecharForm('acesso');
         try {
           await enviarLinkSenha(email);
-          msgAcesso(`${nome} foi cadastrado(a). O link para criar a senha foi para ${email} e vale por cerca de 1 hora. Peça para olhar também o spam.`, 'ok');
+          msgAcesso(`${nome}: cadastro feito. O link da senha foi para ${email} e vale 1 hora. Pode cair no spam.`, 'ok');
         } catch (e) {
           console.error('Link de senha:', e);
-          msgAcesso(`${nome} foi cadastrado(a), mas o e-mail não saiu. Use "Enviar link de senha" na lista.`, 'err');
+          msgAcesso(`${nome}: cadastro feito, mas o e-mail não saiu. Use "Enviar senha" na lista.`, 'err');
         }
       }
       carregarListaAcessos();
@@ -2829,7 +2856,7 @@
     const p = acessosCache[id];
     if (!p) return;
     const bloquear = p.ativo !== false;
-    if (bloquear && !confirm(`Bloquear o acesso de ${p.nome || p.email || 'esta pessoa'}? Ela deixa de usar o painel na hora.`)) return;
+    if (bloquear && !confirm(`Bloquear o acesso de ${p.nome || p.email || 'esta pessoa'}?`)) return;
     try {
       await db.collection('usuarios').doc(id).update({
         ativo: !bloquear,
@@ -2856,6 +2883,13 @@
     document.getElementById('msgAcesso').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  // Nomes curtos dos módulos, só para as etiquetas desta lista
+  const NOME_CURTO = {
+    pops: 'POPs', documentos: 'Documentos', cursos: 'Cursos', educacao: 'Treinamentos', qualidade: 'Qualidade',
+    notificacoes: 'Notificações', boletim: 'Boletim', comunicados: 'Direção Comunica', ideias: 'Ideias',
+    contatos: 'Contatos', destaque: 'Destaque', aniversariantes: 'Aniversariantes', cardapio: 'Cardápio',
+  };
+
   async function carregarListaAcessos() {
     const el = document.getElementById('listaAcessos');
     try {
@@ -2869,20 +2903,20 @@
       el.innerHTML = itens.map(p => {
         const ativo = p.ativo !== false;
         const mods = modulosDoUsuario({ ...p, ativo: true });
-        const resumo = p.papel === 'admin' ? 'Administrador: todos os módulos'
-          : (mods.map(m => MODULOS[m].nome).join(', ') || 'Nenhum módulo liberado');
+        const etiquetas = p.papel === 'admin' ? '<span class="tag tag-total">Acesso total</span>'
+          : mods.map(m => `<span class="tag">${esc(NOME_CURTO[m] || MODULOS[m].nome)}</span>`).join('') || '<span class="tag tag-falta">Sem acesso</span>';
         const euMesmo = p.id === usuario.uid;
         return `
           <div class="destaque-admin-row ${ativo ? '' : 'linha-oculta'}">
             <div>
               <p class="doc-title" style="margin:0;">${esc(p.nome || p.email || 'Sem nome')}${euMesmo ? ' (você)' : ''}
                 ${ativo ? '' : '<span class="status-pill status-oculto">Bloqueado</span>'}</p>
-              <p class="doc-meta" style="margin:0;">${esc(p.email || 'e-mail não registrado: use Editar para completar')}</p>
-              <p class="doc-meta" style="margin:0;">${esc(resumo)}</p>
+              ${p.email ? `<p class="doc-meta" style="margin:0;">${esc(p.email)}</p>` : ''}
+              <div class="tags">${etiquetas}${p.email ? '' : '<span class="tag tag-falta">Falta o e-mail</span>'}</div>
             </div>
             <div class="row-actions">
               <button class="btn-toggle editar" onclick="editarAcesso('${esc(p.id)}')">Editar</button>
-              ${p.email && ativo ? `<button class="btn-toggle reativar" onclick="reenviarLinkSenha('${esc(p.id)}')">Enviar link de senha</button>` : ''}
+              ${p.email && ativo ? `<button class="btn-toggle reativar" onclick="reenviarLinkSenha('${esc(p.id)}')">Enviar senha</button>` : ''}
               ${euMesmo ? '' : `<button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarBloqueio('${esc(p.id)}')">${ativo ? 'Bloquear' : 'Desbloquear'}</button>`}
             </div>
           </div>`;
@@ -2905,7 +2939,7 @@
 
   // ---- Excluir de vez (sem volta — diferente de ocultar) ----
   async function excluirItem(colecao, id, titulo, recarregar) {
-    const confirmado = confirm(colecao === 'contatos' ? `Excluir "${titulo}" dos contatos?` : `Excluir "${titulo}" para sempre? Essa ação não pode ser desfeita. Para só tirar do site, use "Ocultar".`);
+    const confirmado = confirm(colecao === 'contatos' ? `Excluir "${titulo}" dos contatos?` : `Excluir "${titulo}" para sempre? Não dá para desfazer.`);
     if (!confirmado) return;
     try {
       await db.collection(colecao).doc(id).delete();

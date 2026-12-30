@@ -30,7 +30,7 @@ async function montarSessao(atalhos) {
     // Depois de entrar, a pessoa volta para a página em que estava.
     const aqui = location.pathname.split('/').pop() + location.search;
     const volta = /^(index\.html)?$/.test(aqui) ? '' : '?volta=' + encodeURIComponent(aqui);
-    el.innerHTML = `<a class="header-card sessao-entrar" href="login.html${volta}">Entrar</a>`;
+    el.innerHTML = `<a class="header-card sessao-entrar" href="login.html${volta}"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5" /> <path d="M15 12H3" /> <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></svg>Entrar</a>`;
     return null;
   }
 
@@ -40,12 +40,33 @@ async function montarSessao(atalhos) {
     .map(a => `<a class="header-card sessao-acao" href="${escSessao(a.href || 'admin.html?area=' + encodeURIComponent(a.area))}">${escSessao(a.rotulo)}</a>`)
     .join('');
 
+  const ola = document.getElementById('ola');
+  if (ola) ola.textContent = `Olá, ${String(u.nome || u.email).split(' ')[0]}!`;
+
+  // Os atalhos de edição ficam na abertura da página; onde não há esse espaço, ao lado do nome.
+  const atalhosEl = document.getElementById('atalhos');
+  if (atalhosEl) atalhosEl.innerHTML = botoes;
+
   el.innerHTML = `
     <div class="sessao-chip" title="Você está logado como ${escSessao(u.nome || u.email)}">
       <span class="sessao-nome">${escSessao(u.nome || u.email)}</span>
       <span class="sessao-papel">${escSessao(papel)}</span>
     </div>
-    ${botoes}
-    <a class="header-card sessao-painel" href="admin.html">Painel</a>`;
+    ${atalhosEl ? '' : botoes}
+    <a class="header-card sessao-painel" href="admin.html"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></svg>Painel</a>`;
+  avisarNovas(el.querySelector('.sessao-painel'), u);
   return u;
+}
+
+// Quantas notificações e ideias novas esperam por esta pessoa, no botão Painel.
+async function avisarNovas(botao, u) {
+  try {
+    const partes = await Promise.all(['notificacoes', 'ideias'].filter(a => podeEditar(a, u))
+      .map(a => db.collection(a).where('status', '==', 'nova').get()));
+    const total = partes.reduce((soma, snap) => soma + snap.size, 0);
+    if (!total) return;
+    const aviso = total === 1 ? '1 novidade no painel' : total + ' novidades no painel';
+    botao.title = aviso;
+    botao.insertAdjacentHTML('beforeend', ` <span class="sessao-novas" aria-label="${aviso}">${total > 99 ? '99+' : total}</span>`);
+  } catch (e) { console.error('Novidades do painel:', e); }
 }

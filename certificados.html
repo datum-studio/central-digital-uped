@@ -4,53 +4,89 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Certificados — Central Digital UPED</title>
+<link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="wrap">
+<header class="barra">
+  <div class="barra-dentro">
+    <a class="barra-logo" href="index.html"><img src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro: página inicial" width="126" height="70"></a>
+    <button class="menu-botao" aria-expanded="false" aria-controls="menu"><i data-icone="menu"></i>Menu</button>
+    <nav class="menu" id="menu" aria-label="Áreas da Central">
+      <a class="menu-inicio" href="index.html"><i data-icone="casa"></i>Início</a>
+      <a href="pops.html">Protocolos</a>
+      <a href="documentos.html">Documentos</a>
+      <a href="educacao.html" aria-current=page>Educação</a>
+      <a href="qualidade.html">Qualidade</a>
+      <a href="boletim.html">Indicadores</a>
+      <a href="comunica.html">Direção Comunica</a>
+      <a href="ideias.html">Ideias</a>
+      <a href="contatos.html">Contatos</a>
+    </nav>
+    <div id="sessao"></div>
+  </div>
+</header>
 
-  <nav class="trilha" aria-label="Você está em">
-    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
-    <a href="educacao.html">Educação Permanente</a><span aria-hidden="true">›</span>
-    <b aria-current="page">Certificados</b>
-  </nav>
-
-  <header>
-    <div class="brand">
-      <div class="brand-mark">UP</div>
-      <div>
-        <h1>Certificados</h1>
-        <p>Emita o certificado dos cursos em que você teve presença confirmada</p>
-      </div>
+<section class="abertura b-verde">
+  <div class="abertura-dentro">
+    <div class="abertura-texto">
+      <nav class="volta" aria-label="Voltar"><a href="index.html"><i data-icone="voltar"></i>Voltar para a Central Digital</a><a href="educacao.html">Educação Permanente</a></nav>
+      <h1>Certificados</h1>
+      <p class="lema">Baixe o seu com o CPF</p>
+      <div id="atalhos"></div>
     </div>
-    <div class="header-acoes">
-      <div id="sessao"></div>
-    </div>
-  </header>
+    <div class="abertura-mascote"><p class="quem"><b>Pingo</b>a água do rio</p><img src="img/visual/pingo.webp" alt=""></div>
+  </div>
+</section>
 
+<main class="wrap">
+
+  
+
+  <div class="ideias-topo">
+  <section>
+  <h2 class="secao">Emitir meu certificado</h2>
   <div class="notif-form">
     <label>Seu CPF</label>
     <input type="text" id="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
-    <p class="doc-meta" style="margin:4px 0 0;">O CPF não é guardado em lugar nenhum. Ele só serve para localizar os seus certificados.</p>
+    <p class="doc-meta" style="margin:4px 0 0;">O CPF não fica guardado.</p>
     <button class="btn-enviar" onclick="buscar()">Buscar meus certificados</button>
     <p id="msg" class="admin-msg"></p>
     <div id="resultado"></div>
   </div>
 
-  <h2 class="edu-secao">Validar um certificado</h2>
+  </section>
+  <section>
+  <h2 class="secao">Validar um certificado</h2>
   <div class="notif-form">
-    <p class="notif-intro">Quem recebeu um certificado da UPED pode conferir se ele é autêntico pelo código impresso no rodapé.</p>
+    <p class="notif-intro">O código fica no rodapé do certificado.</p>
     <label>Código do certificado</label>
     <input type="text" id="codigo" placeholder="UPED-000-000-000">
     <button class="btn-enviar" onclick="validar()">Validar</button>
     <p id="msgVal" class="admin-msg"></p>
     <div id="resultadoVal"></div>
   </div>
+  </section>
+  </div>
 
-</div>
+</main>
 
+<footer class="rodape">
+  <div class="rodape-dentro">
+    <img src="img/visual/logo-branca.svg" alt="UPED, Unidade Pediátrica de Juazeiro" width="150" height="83">
+    <ul>
+      <li><i data-icone="escudo"></i>Informação segura</li>
+      <li><i data-icone="coracao"></i>Cuidado humanizado</li>
+      <li><i data-icone="estrela"></i>Excelência sempre</li>
+    </ul>
+    <p>Developed by Datum Studio</p>
+  </div>
+</footer>
+
+<script src="js/icones.js"></script>
+<script src="js/topo.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
@@ -74,7 +110,7 @@
     const res = document.getElementById('resultado');
     res.innerHTML = '';
     if (!cpfValido(campoCpf.value)) {
-      msg.textContent = 'Confira o CPF: os números digitados não formam um CPF válido.';
+      msg.textContent = 'CPF inválido. Confira os números.';
       msg.className = 'admin-msg err';
       return;
     }
@@ -84,7 +120,7 @@
       const doc = await db.collection('certificados').doc(cpfHash(campoCpf.value)).get();
       const itens = doc.exists ? (doc.data().itens || []) : [];
       if (itens.length === 0) {
-        msg.textContent = 'Nenhum certificado encontrado para esse CPF. Pode ser que a Educação Permanente ainda não tenha emitido os certificados da turma.';
+        msg.textContent = 'Nenhum certificado para esse CPF. O da sua turma pode ainda não ter saído.';
         msg.className = 'admin-msg err';
         return;
       }

@@ -4,37 +4,50 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Banco de Ideias — Central Digital UPED</title>
+<link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="wrap">
-
-  <nav class="trilha" aria-label="Você está em">
-    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
-    <b aria-current="page">Banco de Ideias</b>
-  </nav>
-
-  <header>
-    <div class="brand">
-      <div class="brand-mark">UP</div>
-      <div>
-        <h1>Banco de Ideias</h1>
-        <p>Sugestões, inovação e melhoria contínua vindas de toda a equipe</p>
-      </div>
-    </div>
-    <div class="header-acoes">
-      <div id="sessao"></div>
-    </div>
-  </header>
-
-  <div class="cert-cta">
-    <p>Tem uma ideia para melhorar a unidade? <b>Conte para a gente.</b> Não precisa de login.</p>
-    <button class="btn-cta" id="btnAbrir" onclick="abrirForm()">Enviar uma ideia</button>
+<header class="barra">
+  <div class="barra-dentro">
+    <a class="barra-logo" href="index.html"><img src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro: página inicial" width="126" height="70"></a>
+    <button class="menu-botao" aria-expanded="false" aria-controls="menu"><i data-icone="menu"></i>Menu</button>
+    <nav class="menu" id="menu" aria-label="Áreas da Central">
+      <a class="menu-inicio" href="index.html"><i data-icone="casa"></i>Início</a>
+      <a href="pops.html">Protocolos</a>
+      <a href="documentos.html">Documentos</a>
+      <a href="educacao.html">Educação</a>
+      <a href="qualidade.html">Qualidade</a>
+      <a href="boletim.html">Indicadores</a>
+      <a href="comunica.html">Direção Comunica</a>
+      <a href="ideias.html" aria-current=page>Ideias</a>
+      <a href="contatos.html">Contatos</a>
+    </nav>
+    <div id="sessao"></div>
   </div>
+</header>
 
-  <div class="notif-form" id="formIdeia" style="margin-top:16px;" hidden>
+<section class="abertura b-vermelho">
+  <div class="abertura-dentro">
+    <div class="abertura-texto">
+      <nav class="volta" aria-label="Voltar"><a href="index.html"><i data-icone="voltar"></i>Voltar para a Central Digital</a></nav>
+      <h1>Banco de Ideias</h1>
+      <p class="lema">Sua ideia pode transformar o cuidado!</p>
+      <div id="atalhos"></div>
+    </div>
+    <div class="abertura-mascote"><p class="quem"><b>Jaca</b>o jacaré</p><img src="img/visual/jaca.webp" alt=""></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  
+
+  <div class="duas-colunas">
+  <div class="notif-form" id="formIdeia">
+    <h2 class="secao" id="enviar">Pequenas ideias, grandes mudanças!</h2>
     <label for="iTitulo">Qual é a ideia?</label>
     <input type="text" id="iTitulo" maxlength="120" placeholder="Em uma frase. Ex.: Quadro de avisos na copa">
     <label for="iDescricao">Conte um pouco mais</label>
@@ -46,17 +59,46 @@
       <div><label for="iAutor">Seu nome (opcional)</label><input type="text" id="iAutor" maxlength="120" placeholder="Em branco, a ideia vai anônima"></div>
       <div><label for="iContato">Contato para retorno (opcional)</label><input type="text" id="iContato" maxlength="150" placeholder="E-mail ou telefone"></div>
     </div>
-    <label class="ideia-check"><input type="checkbox" id="iMostrar"> <span>Se a ideia for publicada aqui, pode mostrar meu nome</span></label>
+    <label class="ideia-check"><input type="checkbox" id="iMostrar"> <span>Pode mostrar meu nome no site</span></label>
     <div class="notif-honey"><label for="iHoney">Não preencha este campo</label><input type="text" id="iHoney" tabindex="-1" autocomplete="off"></div>
     <button class="btn-enviar" id="btnEnviar" onclick="enviarIdeia()">Enviar ideia</button>
     <p id="msg" class="admin-msg" role="status"></p>
   </div>
 
-  <h2 class="edu-secao">Ideias da equipe</h2>
+  <aside class="lateral">
+    <section class="bloco cheio b-amarelo">
+      <h2 class="bloco-titulo">Como funciona?</h2>
+      <ol class="passos">
+        <li>Envie sua ideia ou sugestão</li>
+        <li>A Direção lê e analisa</li>
+        <li>As publicadas aparecem aqui, com a resposta</li>
+        <li>Se aprovada, sua ideia vira ação!</li>
+      </ol>
+    </section>
+    <section class="bloco c-marinho" id="numeros" hidden></section>
+  </aside>
+  </div>
+
+  <h2 class="secao">Ideias da equipe</h2>
   <div id="lista"><p class="doc-meta" style="margin:0 4px;">Carregando…</p></div>
 
-</div>
+</main>
 
+<footer class="rodape">
+  <div class="rodape-dentro">
+    <img src="img/visual/logo-branca.svg" alt="UPED, Unidade Pediátrica de Juazeiro" width="150" height="83">
+    <ul>
+      <li><i data-icone="escudo"></i>Informação segura</li>
+      <li><i data-icone="coracao"></i>Cuidado humanizado</li>
+      <li><i data-icone="estrela"></i>Excelência sempre</li>
+      <li><i data-icone="equipe"></i>Juntos somos mais fortes!</li>
+    </ul>
+    <p>Developed by Datum Studio</p>
+  </div>
+</footer>
+
+<script src="js/icones.js"></script>
+<script src="js/topo.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
@@ -67,12 +109,6 @@
 <script>
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-
-  function abrirForm() {
-    document.getElementById('formIdeia').hidden = false;
-    document.getElementById('btnAbrir').hidden = true;
-    document.getElementById('iTitulo').focus();
   }
 
   async function enviarIdeia() {
@@ -97,12 +133,12 @@
       document.getElementById('formIdeia').innerHTML = `
         <div class="notif-ok">
           <p class="doc-title" style="margin:0 0 6px;">Ideia enviada. Obrigado!</p>
-          <p class="pop-desc" style="margin:0;">A Direção vai ler. As ideias publicadas aparecem aqui embaixo, com o andamento e a resposta.</p>
+          <p class="pop-desc" style="margin:0;">A Direção vai ler.</p>
           <button class="btn-enviar" onclick="location.reload()">Enviar outra ideia</button>
         </div>`;
     } catch (e) {
       console.error('Erro ao enviar ideia:', e);
-      erro('Não foi possível enviar agora. Tente de novo em alguns instantes.');
+      erro('Não foi possível enviar. Tente de novo.');
       btn.disabled = false;
     }
   }
@@ -111,6 +147,11 @@
     const el = document.getElementById('lista');
     const itens = snap.docs.map(d => d.data()).sort((a, b) => (b.publicadaEm?.seconds || 0) - (a.publicadaEm?.seconds || 0));
     if (itens.length === 0) { el.innerHTML = '<p class="doc-meta" style="margin:0 4px;">Nenhuma ideia publicada ainda. Que tal enviar a primeira?</p>'; return; }
+    const quadro = document.getElementById('numeros');
+    quadro.hidden = false;
+    quadro.innerHTML = '<h2 class="bloco-titulo">Ideias publicadas</h2>'
+      + Object.keys(STATUS_IDEIA).map(s => [STATUS_IDEIA[s], itens.filter(i => i.status === s).length]).filter(l => l[1])
+        .map(l => `<p class="numero-linha"><span>${l[0]}</span><b>${l[1]}</b></p>`).join('');
     el.innerHTML = '<div class="pops-grid">' + itens.map(i => `
       <div class="pop-card">
         <span class="status-pill ideia-${esc(i.status)}">${esc(STATUS_IDEIA[i.status] || STATUS_IDEIA.analise)}</span>

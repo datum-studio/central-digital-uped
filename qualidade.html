@@ -4,37 +4,55 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Qualidade e Segurança — Central Digital UPED</title>
+<link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="wrap">
+<header class="barra">
+  <div class="barra-dentro">
+    <a class="barra-logo" href="index.html"><img src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro: página inicial" width="126" height="70"></a>
+    <button class="menu-botao" aria-expanded="false" aria-controls="menu"><i data-icone="menu"></i>Menu</button>
+    <nav class="menu" id="menu" aria-label="Áreas da Central">
+      <a class="menu-inicio" href="index.html"><i data-icone="casa"></i>Início</a>
+      <a href="pops.html">Protocolos</a>
+      <a href="documentos.html">Documentos</a>
+      <a href="educacao.html">Educação</a>
+      <a href="qualidade.html" aria-current=page>Qualidade</a>
+      <a href="boletim.html">Indicadores</a>
+      <a href="comunica.html">Direção Comunica</a>
+      <a href="ideias.html">Ideias</a>
+      <a href="contatos.html">Contatos</a>
+    </nav>
+    <div id="sessao"></div>
+  </div>
+</header>
 
-  <nav class="trilha" aria-label="Você está em">
-    <a href="index.html">← Home</a><span aria-hidden="true">›</span>
-    <b aria-current="page">Qualidade e Segurança</b>
-  </nav>
+<section class="abertura b-azul">
+  <div class="abertura-dentro">
+    <div class="abertura-texto">
+      <nav class="volta" aria-label="Voltar"><a href="index.html"><i data-icone="voltar"></i>Voltar para a Central Digital</a></nav>
+      <h1>Qualidade e Segurança</h1>
+      <p class="lema">Qualidade que acolhe. Segurança que protege.</p>
+      <a class="btn-claro" href="#notificar">Notificar um evento<i data-icone="ir"></i></a>
+      <div id="atalhos"></div>
+    </div>
+    <div class="abertura-mascote"><p class="quem"><b>Bura</b>a coruja buraqueira</p><img src="img/visual/bura.webp" alt=""></div>
+  </div>
+</section>
 
-  <header>
-    <div class="brand">
-      <div class="brand-mark">UP</div>
-      <div>
-        <h1>Qualidade e Segurança</h1>
-        <p>Segurança do paciente, indicadores e notificação de eventos</p>
-      </div>
-    </div>
-    <div class="header-acoes">
-      <div id="sessao"></div>
-    </div>
-  </header>
+<main class="wrap">
+
+  
 
   <div id="alertasBloco"></div>
 
-  <h2 class="edu-secao">Indicadores de qualidade</h2>
+  <h2 class="secao">Indicadores de qualidade</h2>
   <div id="indicadoresBloco"><p class="doc-meta" style="margin:0 4px;">Carregando…</p></div>
 
-  <h2 class="edu-secao" id="notificar">Notificar um evento</h2>
+  <h2 class="secao" id="notificar">Notificar um evento</h2>
+  <div class="duas-colunas">
   <div class="notif-form">
     <p class="notif-intro">
       Use este espaço para relatar um evento adverso, um quase-erro (near miss) ou uma situação de risco.
@@ -60,7 +78,7 @@
     </div>
 
     <label>O que aconteceu</label>
-    <textarea id="nDescricao" rows="5" placeholder="Descreva o que aconteceu, onde e o que foi feito em seguida. Quanto mais claro, melhor a análise."></textarea>
+    <textarea id="nDescricao" rows="5" placeholder="O que aconteceu, onde e o que foi feito"></textarea>
     <p class="doc-meta" id="nContador" style="margin:4px 0 0;">Mínimo de 10 caracteres.</p>
 
     <label>Houve dano ao paciente?</label>
@@ -74,16 +92,44 @@
     </select>
 
     <label>Quer se identificar? (opcional)</label>
-    <input type="text" id="nContato" placeholder="Nome e um contato, se quiser retorno. Deixe em branco para notificar de forma anônima">
+    <input type="text" id="nContato" placeholder="Em branco, vai como anônima">
 
     <div class="notif-honey"><label>Não preencha este campo</label><input type="text" id="nHoney" tabindex="-1" autocomplete="off"></div>
 
     <button id="btnEnviarNotif" class="btn-enviar" onclick="enviarNotificacao()">Enviar notificação</button>
     <p id="msgNotif" class="admin-msg"></p>
   </div>
+  <aside class="lateral">
+    <section class="bloco c-ciano">
+      <h2 class="bloco-titulo"><span class="disco"><i data-icone="plano"></i></span>Metas de segurança do paciente</h2>
+      <ol class="passos">
+        <li>Identificação correta do paciente</li>
+        <li>Comunicação efetiva</li>
+        <li>Segurança na prescrição, no uso e na administração de medicamentos</li>
+        <li>Cirurgia segura</li>
+        <li>Higiene das mãos</li>
+        <li>Redução do risco de quedas e de lesões por pressão</li>
+      </ol>
+    </section>
+  </aside>
+  </div>
 
-</div>
+</main>
 
+<footer class="rodape">
+  <div class="rodape-dentro">
+    <img src="img/visual/logo-branca.svg" alt="UPED, Unidade Pediátrica de Juazeiro" width="150" height="83">
+    <ul>
+      <li><i data-icone="escudo"></i>Informação segura</li>
+      <li><i data-icone="coracao"></i>Cuidado humanizado</li>
+      <li><i data-icone="estrela"></i>Excelência sempre</li>
+    </ul>
+    <p>Developed by Datum Studio</p>
+  </div>
+</footer>
+
+<script src="js/icones.js"></script>
+<script src="js/topo.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
@@ -115,12 +161,12 @@
       .sort((a, b) => (b.atualizadoEm?.seconds || 0) - (a.atualizadoEm?.seconds || 0));
     if (itens.length === 0) return;
     document.getElementById('alertasBloco').innerHTML =
-      '<h2 class="edu-secao" style="margin-top:0;">Alertas de segurança</h2><div class="alerta-lista">' +
+      '<h2 class="secao" style="margin-top:0;">Alertas de segurança</h2><div class="alerta-lista">' +
       itens.map(a => {
         const nivel = NIVEIS_TXT[a.nivel] ? a.nivel : 'informativo';
         const data = a.atualizadoEm?.toDate ? a.atualizadoEm.toDate().toLocaleDateString('pt-BR') : '';
         return `
-          <div class="alerta-card alerta-${nivel}">
+          <div class="alerta-card alerta-${nivel} c-${{ informativo: 'azul', atencao: 'laranja', urgente: 'vermelho' }[nivel]}">
             <span class="alerta-nivel">${esc(NIVEIS_TXT[nivel])}</span>
             <p class="doc-title" style="margin:6px 0 4px;">${esc(a.titulo)}</p>
             <p class="alerta-corpo">${esc(a.corpo)}</p>
@@ -140,7 +186,7 @@
     // agrupa por indicador e ordena os lançamentos do mais novo para o mais antigo
     const porNome = {};
     itens.forEach(i => { (porNome[i.nome] = porNome[i.nome] || []).push(i); });
-    const cards = Object.keys(porNome).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(nome => {
+    const cards = Object.keys(porNome).sort((a, b) => a.localeCompare(b, 'pt-BR')).map((nome, n) => {
       const serie = porNome[nome].sort((a, b) => (b.mes || '').localeCompare(a.mes || ''));
       const at = serie[0], ant = serie[1];
       const un = sufixo(at.unidade);
@@ -157,7 +203,7 @@
         }
       }
       return `
-        <div class="ind-card">
+        <div class="ind-card c-${['azul', 'verde', 'laranja', 'roxo', 'ciano', 'magenta'][n % 6]}">
           <p class="ind-nome">${esc(nome)}</p>
           <p class="ind-valor">${fmtNum(at.valor)}<small>${esc(un)}</small></p>
           <p class="doc-meta" style="margin:0;">Referência: ${mesBr(at.mes)}</p>
@@ -208,12 +254,12 @@
       document.querySelector('.notif-form').innerHTML = `
         <div class="notif-ok">
           <p class="doc-title" style="margin:0 0 6px;">Notificação enviada.</p>
-          <p class="pop-desc" style="margin:0;">Obrigado por notificar. A Qualidade e a Direção recebem o relato e fazem a análise. Nada do que você escreveu aparece nesta página.</p>
+          <p class="pop-desc" style="margin:0;">Obrigado! Só a Qualidade e a Direção veem o relato.</p>
           <button class="btn-enviar" style="margin-top:14px;" onclick="location.reload()">Enviar outra notificação</button>
         </div>`;
     } catch (e) {
       console.error('Erro ao enviar notificação:', e);
-      erro('Não foi possível enviar (' + (e.code || e.message) + '). Tente novamente em alguns instantes.');
+      erro('Não foi possível enviar (' + (e.code || e.message) + '). Tente de novo.');
       btn.disabled = false;
     }
   }

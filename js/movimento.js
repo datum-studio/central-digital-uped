@@ -164,6 +164,35 @@ function confirmar(pergunta, botao = 'Confirmar') {
   }, { passive: true });
 })();
 
+// ---- Lista que não cabe: some aos poucos embaixo e mostra uma seta até chegar ao fim ----
+function mostrarQueTemMais(listas) {
+  listas.forEach(l => {
+    const ver = () => l.parentElement.classList.toggle('tem-mais', l.scrollHeight - l.clientHeight - l.scrollTop > 6);
+    l.addEventListener('scroll', ver, { passive: true }); addEventListener('resize', ver); ver();
+  });
+}
+
+// ---- Confete para quem faz aniversário hoje: uma vez quando o quadro aparece, e a cada toque no destaque ----
+function festejar(quadro, destaque) {
+  function confete() {
+    if (!MOV() || quadro.querySelector('.confetes')) return;
+    const cores = ['#F9B318', '#DE2029', '#92C03E', '#3842B4', '#24A9E1'], caixa = elem('<div class="confetes" aria-hidden="true"></div>'), alto = quadro.offsetHeight;
+    quadro.append(caixa);
+    for (let i = 0; i < 44; i++) {
+      const p = document.createElement('i'), lado = Math.random() - .5;
+      p.style.cssText = `left:${Math.random() * 100}%;background:${cores[i % 5]};border-radius:${i % 3 ? 2 : 9}px`;
+      caixa.append(p);
+      p.animate([{ transform: 'translate(0,-20px) rotate(0deg)', opacity: 1 }, { opacity: 1, offset: .75 }, { transform: `translate(${lado * 130}px,${alto * (.6 + Math.random() * .4)}px) rotate(${lado * 1400}deg)`, opacity: 0 }],
+        { duration: 1700 + Math.random() * 1300, delay: Math.random() * 500, easing: 'cubic-bezier(.2,.5,.5,1)', fill: 'both' });
+    }
+    setTimeout(() => caixa.remove(), 3600);
+  }
+  destaque.addEventListener('click', () => { pulsar(destaque); confete(); });
+  if (!window.IntersectionObserver) return;
+  const olho = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { olho.disconnect(); setTimeout(confete, 350); } }, { threshold: .6 });
+  olho.observe(destaque);
+}
+
 // ---- Carrossel com profundidade: devolve { ir, passo } e avisa quando muda ----
 function carrossel(raiz, inicio, aoMudar) {
   const cartoes = [...raiz.querySelectorAll('.roda-cartao')], N = cartoes.length;
@@ -177,7 +206,8 @@ function carrossel(raiz, inicio, aoMudar) {
       if (Math.abs(k - antes) > Math.max(2, N / 2)) { c.style.transition = 'none'; c.style.transform = forma(k + Math.sign(k)); c.style.opacity = 0; void c.offsetWidth; c.style.transition = ''; }
       c.dataset.k = k;
       c.style.transform = forma(k);
-      c.style.filter = a && a < 3 ? `blur(${a * 1.8}px)` : 'none';
+      const desfoque = a && a < 3 ? `blur(${a * 1.8}px)` : 'none', figura = c.querySelector('.roda-figura');
+      (figura || c).style.filter = desfoque; // na turma de mascotes o nome da área fica sempre nítido
       c.style.opacity = a > 2 ? 0 : a > 1 ? .6 : 1;
       c.style.visibility = a > 3 ? 'hidden' : '';
       c.style.zIndex = 10 - a;
@@ -192,7 +222,8 @@ function carrossel(raiz, inicio, aoMudar) {
   raiz.addEventListener('pointermove', e => { if (x0 === null) return; const d = e.clientX - x0; if (Math.abs(d) > 36) { x0 = null; arrastou = true; ir(atual + (d < 0 ? 1 : -1)); } });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => raiz.addEventListener(t, () => { x0 = null; }));
   raiz.tabIndex = 0;
-  raiz.addEventListener('keydown', e => { if (e.key === 'ArrowRight') ir(atual + 1); if (e.key === 'ArrowLeft') ir(atual - 1); if (e.key === 'Enter' && cartoes[atual].href) cartoes[atual].click(); });
+  raiz.addEventListener('keydown', e => { if (e.key === 'ArrowRight') ir(atual + 1); if (e.key === 'ArrowLeft') ir(atual - 1);
+    const lista = /^Arrow(Up|Down)$/.test(e.key) && cartoes[atual].querySelector('.roda-lista'); if (lista) { e.preventDefault(); lista.scrollTop += e.key === 'ArrowDown' ? 60 : -60; } if (e.key === 'Enter' && cartoes[atual].href) cartoes[atual].click(); });
   arrumar();
   addEventListener('resize', arrumar);
   return { ir, passo: n => ir(atual + n) };
@@ -341,7 +372,7 @@ function trocarCrescendo(cartao, trocar, acharNovo) {
   if (!turma || !cards.length) return;
   const roda = elem(`<div class="roda roda-turma" role="group" aria-label="Áreas da Central, com os mascotes">${cards.map(c => {
     const cor = [...c.querySelector('.hub-bloco').classList].find(k => k.startsWith('b-'));
-    return `<a class="roda-cartao ${cor}" href="${c.getAttribute('href')}" aria-label="${escMov(c.querySelector('h3').textContent)}"><img src="${c.querySelector('img').getAttribute('src')}" alt=""></a>`;
+    return `<a class="roda-cartao ${cor}" href="${c.getAttribute('href')}" ><span class="roda-figura"><img src="${c.querySelector('img').getAttribute('src')}" alt=""></span><b>${escMov(c.querySelector('h3').textContent)}</b></a>`;
   }).join('')}</div>`);
   turma.after(roda);
   carrossel(roda, 0);

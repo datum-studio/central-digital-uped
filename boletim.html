@@ -924,6 +924,11 @@
     .footer-dots svg{ width:20px; height:14px; }
   }
 
+  /* Imprimir e salvar em PDF: só Administrador (js/boletim-publicacao.js libera). Vale também para Ctrl+P. */
+  @media print{
+    body:not(.pode-imprimir)>*{display:none !important;}
+    body:not(.pode-imprimir)::before{content:"A impressão do Boletim é feita pela Direção.";display:block;padding:40px;font-size:18px;color:#1B2153;}
+  }
 </style>
 </head>
 <body>
@@ -1184,7 +1189,7 @@
         <label for="seSelector">Consultar semana:</label>
         <select id="seSelector"></select>
       </div>
-      <button class="btn-secundario" onclick="imprimirBoletim()">Imprimir / Salvar PDF</button>
+      <button class="btn-secundario" id="btnImprimir" style="display:none;" onclick="imprimirBoletim()">Imprimir / Salvar PDF</button>
       <button class="btn-secundario" id="btnDiagnostico" style="display:none;" onclick="abrirDiagnosticoSemana()">Verificar dados da semana</button>
     </div></div>
 
@@ -1197,7 +1202,7 @@
 <script src="js/firebase-config.js?v=c62caf6a"></script>
 <script src="js/auth.js?v=663fb991"></script>
 <script src="js/sessao.js?v=a4d52e1d"></script>
-<script src="js/boletim-publicacao.js?v=1e94f672"></script>
+<script src="js/boletim-publicacao.js?v=a316485f"></script>
 <script>
 /* =========================================================================
    CONFIGURAÇÃO DO FIREBASE

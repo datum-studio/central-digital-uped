@@ -7,7 +7,7 @@
 <title>Painel — Central Digital UPED</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=9b16e05f">
-<link rel="stylesheet" href="css/movimento.css?v=954a5e12">
+<link rel="stylesheet" href="css/movimento.css?v=94b14d2c">
 <script src="js/inicio.js?v=882ea4aa"></script>
 <link rel="stylesheet" href="css/lista.css?v=a7b7423f">
 </head>
@@ -638,7 +638,7 @@
 <script src="js/movimento.js?v=bbc24d58"></script>
 <script src="js/cardapio.js?v=e69cb67c"></script>
 <script src="js/curso-etapas.js?v=fdfa7993"></script>
-<script src="js/listas.js?v=a61eb05c"></script>
+<script src="js/listas.js?v=b890ef83"></script>
 <script>
   const DIAS = [
     { key: 'segunda', label: 'Segunda' }, { key: 'terca', label: 'Terça' },
@@ -2719,7 +2719,7 @@
       }).sort((a, b) => (a.ativo === false) - (b.ativo === false)
         || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
       el.innerHTML = itens.map(p => {
-        const ativo = p.ativo !== false, nome = p.nome || p.email || 'Sem nome';
+        const ativo = p.ativo !== false, nome = String(p.nome || p.email || 'Sem nome').trim() || 'Sem nome';
         const mods = modulosDoUsuario({ ...p, ativo: true }).map(m => NOME_CURTO[m] || MODULOS[m].nome);
         const resumo = p.papel === 'admin' ? 'Acesso total' : !mods.length ? 'Sem acesso' : mods.length < 3 ? mods.join(' e ') : mods.length + ' módulos';
         const partes = nome.trim().split(/\s+/), iniciais = (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();

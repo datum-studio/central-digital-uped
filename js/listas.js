@@ -5,7 +5,7 @@
 //   nenhum dos dois: só os três pontinhos
 // O onclick de ocultar e excluir precisa devolver a promessa ("return excluirPop(...)").
 (function () {
-  const simples = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const simples = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
   // Sabe se a pessoa desistiu na janela "Tem certeza?"
   let desistiu = false;
@@ -50,7 +50,19 @@
     const titulo = r.querySelector('.doc-title'), nome = elem('<button type="button" class="linha-abrir"></button>');
     nome.append(...titulo.childNodes); titulo.append(nome);
     const dentro = !abrir.matches('.principal');
-    nome.onclick = ev => { abrir.onclick(ev); if (dentro) porNoFormulario(outros); };
+    const falhou = e => { console.error('Abrir item da lista:', e); mostrarAviso('Não foi possível abrir. Atualize a página e tente de novo.'); };
+    nome.onclick = ev => {
+      ev.stopPropagation();
+      try {
+        const p = abrir.onclick(ev);
+        if (p && p.catch) p.catch(falhou);
+        if (!dentro) return;
+        if (!estado.form) throw new Error('o formulário não abriu');
+        porNoFormulario(outros);
+      } catch (e) { falhou(e); }
+    };
+    // Clique em qualquer ponto da linha, menos nos três pontinhos
+    r.addEventListener('click', ev => { if (!ev.target.closest('button,a,.mais')) nome.click(); });
     r.classList.add('abre');
     acoes.replaceChildren(...(dentro || !outros.length ? [] : [tresPontinhos(outros)]), elem(`<span class="linha-seta" aria-hidden="true">${icone('ir')}</span>`));
   }
@@ -92,6 +104,10 @@ const painelAcesso = (function () {
   const d = document.getElementById('painelAcesso');
   let aberto = false, relogio;
   d.addEventListener('cancel', e => { e.preventDefault(); cancelarForm('acesso'); });
+  d.addEventListener('close', () => { // fechado pelo próprio navegador: o painel precisa poder abrir de novo
+    if (!aberto) return;
+    aberto = false; formSujo = false; if (estado.form === 'acesso') fecharForm('acesso');
+  });
   d.addEventListener('mousedown', e => { if (e.target === d) cancelarForm('acesso'); });
   return {
     get aberto() { return aberto; },

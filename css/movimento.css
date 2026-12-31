@@ -154,7 +154,7 @@
 .girando,[aria-busy=true]::before,.carregando::before{content:"";flex:none;display:inline-block;width:1.05em;height:1.05em;box-sizing:border-box;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.16em;animation:girar .7s linear infinite;} @keyframes girar{to{rotate:360deg;}}
 [aria-busy=true]::before,.carregando::before{margin-right:9px;} [aria-busy=true]{cursor:progress !important;pointer-events:none;} html:not(.mov) :is(.girando,[aria-busy=true],.carregando)::before,html:not(.mov) .girando{animation-duration:1.8s;}
 .faixa-espera{position:fixed;left:50%;top:84px;z-index:90;display:flex;align-items:center;gap:11px;max-width:calc(100vw - 32px);width:max-content;box-sizing:border-box;padding:12px 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;line-height:1.3;box-shadow:0 12px 30px rgba(18,22,62,.32);translate:-50% 0;opacity:0;visibility:hidden;pointer-events:none;} .faixa-espera.aberta{opacity:1;visibility:visible;} .mov .faixa-espera{transition:opacity .18s,visibility .18s;}
-.mov :is(button,.btn-reto,.btn-linha,.btn-cheio,.btn-vazado,.btn-claro,.header-card,.lista-botao,.doc-acao,.hub-card):active{scale:.97;transition-duration:.06s;}
+.mov :is(button:not(.linha-abrir),.btn-reto,.btn-linha,.btn-cheio,.btn-vazado,.btn-claro,.header-card,.lista-botao,.doc-acao,.hub-card):active{scale:.97;transition-duration:.06s;}
 .abrindo-painel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:52vh;font-weight:700;font-size:18px;color:var(--navy);} .abrindo-painel[hidden]{display:none;} .abrindo-painel img{height:150px;width:auto;}
 .admin-section button:is([class=""],.pulsa:not(.btn-toggle,.btn-cancelar)){background-color:var(--navy);}
 .entrou{text-align:center;padding:26px 0 18px;} .entrou .ok-desenho{width:104px;height:104px;margin:0 auto 16px;display:block;} .entrou h2{margin:0 0 6px;} .entrou p{margin:0;}
@@ -275,3 +275,6 @@ button.agenda-linha{width:100%;border:0;border-bottom:1px solid var(--linha);bac
 /* ---- Voltar ---- */
 .volta a:first-child{min-height:44px;} .trilha-partes{gap:6px 16px;} .trilha-partes a:first-child{white-space:normal;} .trilha-painel.trilha-painel{flex-wrap:nowrap;align-items:flex-start;}
 @media(max-width:640px){ .trilha-partes a+a{display:none;} }
+
+/* O toque responde na linha inteira. O nome nunca pode encolher ao toque: a área de clique (::after) encolheria junto e o clique se perderia. */
+.destaque-admin-row.abre{cursor:pointer;-webkit-tap-highlight-color:transparent;} .destaque-admin-row.abre:active,.destaque-admin-row.abrindo{background:#E1E6FB;}

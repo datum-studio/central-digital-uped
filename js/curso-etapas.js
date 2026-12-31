@@ -152,8 +152,8 @@ function painelInscricoes(c, n) {
   const abertas = c.inscricoesAbertas === true, antes = momentoDoCurso(c) === 'antes', vagas = Number(c.vagas) || 0;
   return {
     titulo: abertas ? 'Convide a equipe' : antes ? 'Abra as inscrições' : 'Inscrições encerradas',
-    texto: abertas ? 'Envie o link. Cada pessoa se inscreve com nome e CPF.' : antes ? 'Depois, envie o link para a equipe se inscrever.' : 'Quem chegar sem inscrição entra pela etapa Check-in.',
-    botao: abertas ? ['Copiar link', 'copiarLinkDoCurso(this)', 'link'] : antes ? ['Abrir inscrições', `alternarCampoCurso('${esc(cursoAbertoId)}', 'inscricoesAbertas', false)`] : ['Ir para o check-in', 'abrirEtapa(1)'],
+    texto: abertas ? 'Envie a mensagem pronta. Cada pessoa se inscreve pelo link, com nome e CPF.' : antes ? 'Depois, envie o link para a equipe se inscrever.' : 'Quem chegar sem inscrição entra pela etapa Check-in.',
+    botao: abertas ? ['Divulgar curso', `divulgarCurso('${esc(cursoAbertoId)}', cursosCache[cursoAbertoId])`, 'compartilhar'] : antes ? ['Abrir inscrições', `alternarCampoCurso('${esc(cursoAbertoId)}', 'inscricoesAbertas', false)`] : ['Ir para o check-in', 'abrirEtapa(1)'],
     mais: noPainel() ? [['Inscrever alguém', 'abrirInscManual()', 'mais'], ...EDITAR_CURSO()] : [['Ver inscritos', 'irAoPainel(0)', 'lista']],
     numero: n.total, de: vagas, legenda: vagas ? `de ${plural(vagas, 'vaga', 'vagas')}` : n.total === 1 ? 'inscrito' : 'inscritos',
     chave: { nome: 'Inscrições', texto: abertas ? 'Abertas' : 'Fechadas', ligada: abertas, campo: 'inscricoesAbertas' },
@@ -186,14 +186,6 @@ function painelCertificados(c, n) {
   if (!n.faltam) return { ...base, titulo: 'Certificados emitidos', texto: 'Cada pessoa baixa o seu em Certificados, com o CPF.', botao: null };
   return { ...base, titulo: 'Emita os certificados', texto: 'Cada presente baixa o seu com o CPF.',
     botao: [n.faltam === 1 ? 'Emitir 1 certificado' : `Emitir ${n.faltam} certificados`, noPainel() ? 'emitirTodos()' : 'irAoPainel(2)', 'certificado'] };
-}
-
-async function copiarLinkDoCurso(botao) {
-  const url = location.href.replace(/[^/]*$/, '').replace(/[^/]*\.html.*$/, '') + 'curso.html?id=' + encodeURIComponent(cursoAbertoId);
-  if (!await copiarTexto(url)) return mostrarAviso('Copie o link: ' + url);
-  const antes = botao.innerHTML;
-  botao.innerHTML = icone('certo') + 'Link copiado';
-  setTimeout(() => { if (botao.isConnected) botao.innerHTML = antes; }, 2500);
 }
 
 // ---- Lista ----

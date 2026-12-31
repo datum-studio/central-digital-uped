@@ -1,0 +1,72 @@
+/* Página de divulgação do curso (curso.html) e janela "Divulgar curso" (painel). */
+
+/* Quem chega pelo link vê só o curso, sem o menu do portal. Quem entrou com login continua com o menu. */
+.visitante :is(.barra,.doca){display:none;}
+.visitante.com-doca body{padding-bottom:0;}
+.visitante .rodape{display:block;}
+
+.pg-curso{background:#FBF8F0;}
+.pg-curso .wrap{max-width:980px;padding:22px 24px 56px;}
+.cartaz-logo{display:none;}
+.visitante .cartaz-logo{display:block;width:fit-content;margin:0 auto 6px;}
+.cartaz-logo img{display:block;width:210px;height:auto;}
+.pg-curso .volta{margin:0 0 10px;} .pg-curso .volta[hidden],.cartaz .btn-reto[hidden]{display:none;}
+.pg-curso .volta a{color:var(--navy);}
+
+.cartaz{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;margin-top:44px;border-radius:32px;background:#F9B318;color:var(--ink);}
+.cartaz-fundo{position:absolute;inset:0;border-radius:inherit;overflow:hidden;}
+.cartaz-fundo::before{content:"";position:absolute;right:-70px;top:-90px;width:400px;height:400px;border-radius:50%;background:#FFC747;}
+.cartaz-texto{position:relative;padding:36px 0 38px 38px;}
+.cartaz-selo{display:inline-block;padding:8px 16px;border-radius:999px;background:#DE2029;color:#fff;font-weight:800;font-size:15px;line-height:1.2;}
+.cartaz h1{margin:16px 0 0;font-family:var(--titulo);font-weight:700;font-size:clamp(36px,5vw,58px);line-height:1;color:var(--navy);overflow-wrap:break-word;text-wrap:balance;}
+.cartaz-desc{margin:16px 0 0;max-width:52ch;font-size:18px;line-height:1.5;white-space:pre-line;}
+.cartaz .btn-reto{margin-top:24px;text-decoration:none;}
+.cartaz-arte{position:relative;align-self:end;}
+.cartaz-arte img{display:block;width:300px;max-width:none;height:auto;margin:-46px 0 -14px -26px;}
+
+.cartaz-info{display:flex;flex-wrap:wrap;gap:14px;margin:26px 0 0;padding:0;list-style:none;}
+.cartaz-info li{flex:1 1 calc(50% - 7px);display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;box-sizing:border-box;padding:18px 20px;border:1px solid #E9E2D0;border-radius:22px;background:#fff;}
+.cartaz-info li.largo{flex-basis:100%;}
+.cartaz-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:#fff;background:var(--navy);}
+.cartaz-ic .icone{width:25px;height:25px;}
+.cartaz-ic.vermelho{background:#DE2029;} .cartaz-ic.verde{background:#92C03E;color:var(--ink);} .cartaz-ic.amarelo{background:#F9B318;color:var(--ink);}
+.cartaz-info small{display:block;font-size:15px;color:var(--ink-soft);}
+.cartaz-info b{display:block;font-size:18px;line-height:1.35;color:var(--ink);overflow-wrap:break-word;}
+.cartaz-info b+span{display:block;margin-top:3px;font-size:16px;color:var(--ink-soft);}
+.pg-curso .notif-form{margin-top:26px;border-color:#E9E2D0;scroll-margin-top:20px;}
+.pg-curso .controle-curso{max-width:none;}
+.cartaz-pe{margin:22px 4px 0;font-size:16px;color:var(--ink-soft);}
+.cartaz-pe a{color:var(--navy);}
+
+@media(max-width:640px){
+  .pg-curso .wrap{padding:16px 16px 40px;}
+  .cartaz-logo img{width:160px;}
+  .cartaz{display:block;margin-top:18px;border-radius:26px;}
+  .cartaz-texto{padding:24px 22px 0;}
+  .cartaz h1{font-size:clamp(34px,10vw,42px);}
+  .cartaz-desc{font-size:17px;}
+  .cartaz .btn-reto{width:100%;}
+  .cartaz-arte{height:176px;overflow:hidden;margin-top:14px;border-radius:0 0 26px 26px;}
+  .cartaz-arte img{width:220px;margin:0 auto;}
+  .cartaz-fundo::before{top:auto;bottom:-190px;right:calc(50% - 200px);}
+  .cartaz-info{gap:10px;margin-top:14px;} .cartaz-info li{flex-basis:100%;padding:16px;}
+}
+
+/* Janela "Divulgar curso" */
+.folha:has(.divulgar){width:min(860px,calc(100vw - 32px));}
+.divulgar{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;}
+.divulgar-arte{position:relative;aspect-ratio:4/5;border-radius:16px;background:#F2F4FD;overflow:hidden;display:grid;place-items:center;color:var(--ink-soft);}
+.divulgar-arte img{display:block;width:100%;height:100%;object-fit:cover;}
+.divulgar label{display:block;margin:0 0 6px;font-weight:700;font-size:15px;color:var(--navy);}
+.divulgar textarea{box-sizing:border-box;width:100%;min-height:230px;padding:12px 14px;border:1px solid #A9B1CF;border-radius:12px;font:400 16px/1.45 var(--corpo);color:var(--ink);background:#fff;resize:vertical;}
+.divulgar-aviso{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#FFF3D6;color:var(--ink);font-size:16px;}
+.divulgar-botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+.divulgar-botoes .principal{grid-column:1/-1;}
+.divulgar .btn-reto .icone{width:20px;height:20px;flex:none;}
+@media(max-width:640px){
+  .folha:has(.divulgar){width:100%;}
+  .divulgar{grid-template-columns:minmax(0,1fr);gap:14px;} .divulgar-arte{width:150px;margin:0 auto;border-radius:12px;}
+  .divulgar textarea{min-height:150px;} .divulgar-botoes .btn-reto{padding:10px 12px;}
+}
+.cartaz #atalhos{margin:22px 0 0;} .cartaz #atalhos:empty{display:none;} .cartaz #atalhos a{background:#fff;color:var(--navy);}
+@media(max-width:640px){ .cartaz-texto #atalhos{margin-top:16px;} }

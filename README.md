@@ -207,6 +207,15 @@ Limites e cuidados:
   enviar conteúdo próprio, e os dados recebidos passam por limpeza antes de entrar
   na mensagem.
 
+
+### Divulgar um curso
+
+`curso.html?id=...` é a página de divulgação: quem chega pelo link vê só o curso (sem o menu do
+portal) e se inscreve ali mesmo. No painel, "Divulgar" abre a mensagem pronta para o WhatsApp e uma
+imagem com QR code (`js/curso-divulgar.js`, `css/curso.css`). Tudo sai do cadastro do curso; campo em
+branco não aparece. A prévia do link no WhatsApp é igual para todos os cursos
+(`img/visual/curso-previa.jpg`), porque o WhatsApp não executa o JavaScript da página.
+
 ## Inscrever alguém pelo painel
 
 Em Cursos e Certificados, abra "Inscritos" no curso e use "+ Inscrever alguém". Serve

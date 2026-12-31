@@ -1,19 +1,32 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="visitante">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
-<title>Inscrição — Central Digital UPED</title>
+<title>Curso na UPED</title>
+<!-- Prévia do link no WhatsApp: é a mesma para todos os cursos. -->
+<meta name="description" content="Veja data, local e temas e faça sua inscrição.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="UPED">
+<meta property="og:title" content="Curso na UPED">
+<meta property="og:description" content="Veja data, local e temas e faça sua inscrição.">
+<meta property="og:image" content="https://centraldigitaluped.datumstudio.com.br/img/visual/curso-previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=9b16e05f">
 <link rel="stylesheet" href="css/movimento.css?v=37c9afd4">
+<link rel="stylesheet" href="css/curso.css?v=eca5b3de">
 <script src="js/inicio.js?v=882ea4aa"></script>
 </head>
-<body>
+<body class="pg-curso">
 <header class="barra">
   <div class="barra-dentro">
     <a class="barra-logo" href="index.html"><img src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro: página inicial" width="126" height="70"></a>
@@ -33,24 +46,23 @@
   </div>
 </header>
 
-<section class="abertura b-verde">
-  <div class="abertura-dentro">
-    <div class="abertura-texto">
-      <nav class="volta" aria-label="Voltar"><a data-voltar href="educacao.html#curso"><i data-icone="voltar"></i>Voltar para Educação Permanente</a></nav>
-      <h1 id="cursoNome" class="nome-livre">Carregando…</h1>
-      <p class="lema" id="cursoSub">Inscrição em curso</p>
+<main class="wrap">
+  <a class="cartaz-logo" href="index.html"><img src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro: página inicial" width="210" height="116"></a>
+  <nav class="volta" id="volta" aria-label="Voltar" hidden><a data-voltar href="educacao.html#curso"><i data-icone="voltar"></i>Voltar para Educação Permanente</a></nav>
+
+  <section class="cartaz">
+    <div class="cartaz-fundo"></div>
+    <div class="cartaz-texto">
+      <span class="cartaz-selo" id="cursoSelo">Curso UPED</span>
+      <h1 id="cursoNome">Carregando…</h1>
+      <p class="cartaz-desc" id="cursoDesc" hidden></p>
+      <a class="btn-reto" id="cursoBotao" href="#formInscricao" hidden>Quero me inscrever</a>
       <div id="atalhos"></div>
     </div>
-    <div class="abertura-mascote"><p class="quem"><b>Pingo</b>a água do rio</p><img src="img/visual/pingo.webp" alt=""></div>
-  </div>
-</section>
+    <div class="cartaz-arte"><img src="img/visual/mel.webp" alt="" width="481" height="635"></div>
+  </section>
 
-<main class="wrap">
-
-  
-
-  <div id="conteudo"><p class="doc-meta"><span class="carregando">Carregando…</span></p></div>
-
+  <div id="conteudo"></div>
 </main>
 
 <footer class="rodape">
@@ -77,7 +89,9 @@
 <script src="js/cert.js?v=3aa3932d"></script>
 <script src="js/email-config.js?v=2e6b3cd2"></script>
 <script src="js/email.js?v=b685d108"></script>
-<script src="js/curso-etapas.js?v=3352d912"></script>
+<script src="js/vendor/qrcode.js?v=6e6189e2"></script>
+<script src="js/curso-divulgar.js?v=152adc6d"></script>
+<script src="js/curso-etapas.js?v=312b769c"></script>
 <script>
   const cursoId = new URLSearchParams(location.search).get('id') || '';
   let curso = null;
@@ -95,24 +109,19 @@
 
   function render() {
     const el = document.getElementById('conteudo');
+    document.title = (curso.titulo || 'Curso') + ' — UPED';
     document.getElementById('cursoNome').textContent = curso.titulo || 'Curso';
-    document.getElementById('cursoSub').textContent =
-      [dataBr(curso.dataInicio) + (curso.dataFim ? ' a ' + dataBr(curso.dataFim) : ''), curso.horario, curso.local]
-        .filter(Boolean).join(' · ');
+    const desc = document.getElementById('cursoDesc'), botao = document.getElementById('cursoBotao');
+    desc.textContent = curso.descricao || '';
+    desc.hidden = !curso.descricao;
+    document.getElementById('cursoSelo').textContent = curso.inscricoesAbertas ? 'Inscrições abertas' : 'Curso UPED';
+    // No dia do curso, com as inscrições já fechadas, o botão leva à presença.
+    botao.hidden = ehAdmin || !(curso.inscricoesAbertas || curso.checkinAberto);
+    botao.textContent = curso.inscricoesAbertas ? 'Quero me inscrever' : 'Confirmar presença';
+    botao.href = curso.inscricoesAbertas ? '#formInscricao' : '#formCheckin';
 
-    const info = [
-      curso.cargaHoraria && ['Carga horária', curso.cargaHoraria],
-      curso.instrutor && ['Instrutor', curso.instrutor],
-      curso.local && ['Local', curso.local],
-      curso.horario && ['Horário', curso.horario],
-      curso.vagas > 0 && ['Vagas', String(curso.vagas)],
-    ].filter(Boolean);
-
-    let h = `
-      <div class="curso-topo">
-        ${curso.descricao ? `<p class="curso-desc">${esc(curso.descricao)}</p>` : ''}
-        ${info.length ? `<div class="curso-info">${info.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
-      </div>`;
+    let h = `<ul class="cartaz-info">${quadrosDoCurso(curso).map(([ic, cor, nome, valor, sob, largo]) => `
+      <li${largo ? ' class="largo"' : ''}><span class="cartaz-ic ${cor}">${icone(ic)}</span><div><small>${nome}</small><b>${esc(valor)}</b>${sob ? `<span>${esc(sob)}</span>` : ''}</div></li>`).join('')}</ul>`;
 
     if (ehAdmin) {
       h += `
@@ -155,7 +164,7 @@
         <p id="msgInscricao" class="admin-msg"></p>
       </div>`;
     } else {
-      h += '<p class="doc-meta" style="margin:14px 4px;">As inscrições deste curso estão fechadas.</p>';
+      h += '<p class="cartaz-pe">As inscrições deste curso estão fechadas.</p>';
     }
 
     if (curso.checkinAberto) {
@@ -172,7 +181,7 @@
       </div>`;
     }
 
-    h += '<p class="doc-meta" style="margin:22px 4px;"><a href="certificados.html">Emitir certificado</a></p>';
+    h += '<p class="cartaz-pe">Já fez o curso? <a href="certificados.html">Baixe seu certificado</a></p>';
     el.innerHTML = h;
 
     ['iCpf', 'cCpf'].forEach(id => {
@@ -250,10 +259,17 @@
     }
   }
 
-  montarSessao([{ area: 'cursos', rotulo: 'Editar cursos' }]);
+  // Pelo link do WhatsApp, só o curso. Quem veio de outra página do portal pode voltar; com login, o menu aparece.
+  document.getElementById('volta').hidden = !document.referrer.startsWith(location.origin + '/');
+  montarSessao([{ area: 'cursos', rotulo: 'Editar cursos' }]).then(u => {
+    if (!u) return;
+    document.documentElement.classList.remove('visitante');
+    document.getElementById('volta').hidden = false;
+  });
 
   if (!cursoId) {
-    document.getElementById('conteudo').innerHTML = '<p class="doc-meta">Link incompleto. Escolha o curso em Educação Permanente.</p>';
+    document.getElementById('cursoNome').textContent = 'Curso não encontrado';
+    document.getElementById('conteudo').innerHTML = '<p class="cartaz-pe">Link incompleto. Escolha o curso em Educação Permanente.</p>';
   } else {
     Promise.all([
       db.collection('cursos').doc(cursoId).get(),
@@ -262,14 +278,14 @@
       ehAdmin = !!(u && podeEditar('cursos', u));
       if (!doc.exists) {
         document.getElementById('cursoNome').textContent = 'Curso não encontrado';
-        document.getElementById('conteudo').innerHTML = '<p class="doc-meta">O link está errado ou o curso saiu do ar.</p>';
+        document.getElementById('conteudo').innerHTML = '<p class="cartaz-pe">O link está errado ou o curso saiu do ar.</p>';
         return;
       }
       curso = doc.data();
       render();
     }).catch(e => {
       console.error('Erro ao carregar curso:', e);
-      document.getElementById('conteudo').innerHTML = `<p class="doc-meta">Não foi possível carregar (${esc(e.code || e.message)}).</p>`;
+      document.getElementById('conteudo').innerHTML = `<p class="cartaz-pe">Não foi possível carregar (${esc(e.code || e.message)}).</p>`;
     });
   }
 </script>

@@ -1,5 +1,6 @@
 // Comunicados: usados na Home (UPED News), em Direção Comunica e no painel.
-// Coleção comunicados: { titulo, corpo, tipo, quando, link, linkTexto, ativo, data }
+// Coleção comunicados: { titulo, corpo, tipo, dataEvento, dataFim, horaInicio, horaFim, local, link, linkTexto, ativo, data }
+// dataEvento ('AAAA-MM-DD') põe o comunicado na agenda. "quando" é o texto livre dos antigos.
 
 const TIPOS_COMUNICADO = {
   comunicado: 'Comunicado',
@@ -43,4 +44,22 @@ function resumoComunicado(d) {
   const texto = String(d.corpo || '');
   if (!d.tipo || texto.length <= 160) return corpoComunicado(d);
   return escCom(texto.slice(0, 150).replace(/\s+\S*$/, '')) + '… <a href="comunica.html">Ler tudo</a>';
+}
+
+// '14:00' -> '14h', '14:30' -> '14h30'
+function horaCurta(h) {
+  const m = /^(\d{2}):(\d{2})/.exec(h || '');
+  return m ? Number(m[1]) + 'h' + (m[2] === '00' ? '' : m[2]) : '';
+}
+function horarioComunicado(d) {
+  return horaCurta(d.horaInicio) + (d.horaInicio && d.horaFim ? ' às ' + horaCurta(d.horaFim) : '');
+}
+// 'Sexta, 08/01, 10h às 12h, Sala de Reuniões'. Os antigos mostram o texto que foi digitado.
+function quandoComunicado(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d.dataEvento || '');
+  if (!m) return [d.quando, d.local].filter(Boolean).join(', ');
+  const dia = new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0];
+  const curta = s => s.slice(8) + '/' + s.slice(5, 7) + (+s.slice(0, 4) === new Date().getFullYear() ? '' : '/' + s.slice(0, 4));
+  if (d.dataFim > d.dataEvento) return [`De ${curta(d.dataEvento)} a ${curta(d.dataFim)}`, horarioComunicado(d), d.local].filter(Boolean).join(', ');
+  return [dia[0].toUpperCase() + dia.slice(1), curta(d.dataEvento), horarioComunicado(d), d.local].filter(Boolean).join(', ');
 }

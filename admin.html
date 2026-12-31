@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="only light">
 <title>Painel — Central Digital UPED</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=87bd77f9">
-<link rel="stylesheet" href="css/movimento.css?v=ab231a42">
+<link rel="stylesheet" href="css/style.css?v=b30b0a13">
+<link rel="stylesheet" href="css/movimento.css?v=7e4ff3b7">
 <script src="js/inicio.js?v=882ea4aa"></script>
 <link rel="stylesheet" href="css/lista.css?v=a7b7423f">
 </head>
@@ -44,9 +44,8 @@
     <!-- ÁREA: Cardápio -->
     <div id="areaCardapio" class="admin-section area-detalhe" style="display:none;">
       <h3>Cardápio de Hoje</h3>
-      <p class="area-intro">Um item por linha.</p>
       <div id="diasCardapio"></div>
-      <button onclick="salvarCardapio()">Salvar cardápio</button>
+      <button id="btnSalvarCardapio" onclick="salvarCardapio()" hidden>Salvar cardápio</button>
       <p id="msgCardapio" class="admin-msg"></p>
     </div>
 
@@ -97,8 +96,21 @@
       </select>
       <label for="comunicadoTitulo">Título</label>
       <input type="text" id="comunicadoTitulo" placeholder="Ex.: Reunião geral na sexta">
-      <label for="comunicadoQuando">Quando e onde (opcional)</label>
-      <input type="text" id="comunicadoQuando" placeholder="Ex.: Sexta, 14h, no auditório">
+      <div id="comunicadoAgenda">
+        <div class="campos-agenda">
+          <div><label for="comunicadoData">Data <span class="opcional">(opcional)</span></label><input type="date" id="comunicadoData"></div>
+          <div id="campoAte"><label for="comunicadoAte">Até (opcional)</label><input type="date" id="comunicadoAte"></div>
+          <div class="campo-hora"><label for="comunicadoInicio">Início <span class="opcional">(opcional)</span></label><input type="time" id="comunicadoInicio"></div>
+          <div class="campo-hora"><label for="comunicadoFim">Término (opcional)</label><input type="time" id="comunicadoFim"></div>
+        </div>
+        <label for="comunicadoLocal">Local (opcional)</label>
+        <input type="text" id="comunicadoLocal" placeholder="Ex.: Auditório">
+        <div id="comunicadoAntigo" hidden>
+          <label for="comunicadoQuando">Como estava escrito antes</label>
+          <input type="text" id="comunicadoQuando">
+        </div>
+        <p class="doc-meta nota-agenda">Com data, aparece na agenda.</p>
+      </div>
       <label>Texto do comunicado</label>
       <textarea id="comunicadoCorpo" rows="5" placeholder="Escreva o aviso aqui..."></textarea>
       <label for="comunicadoLink">Link (opcional)</label>
@@ -430,7 +442,7 @@
 
         <div class="curso-switches">
           <label class="switch-linha"><input type="checkbox" id="cursoInscricoes"> <span>Inscrições abertas</span></label>
-          <label class="switch-linha"><input type="checkbox" id="cursoCheckin"> <span>Check-in aberto (só no dia do curso)</span></label>
+          <input type="checkbox" id="cursoCheckin" style="display:none;" tabindex="-1" aria-hidden="true">
         </div>
 
         <h3 style="margin-top:26px;">Assinatura 1: facilitador</h3>
@@ -491,15 +503,11 @@
 
       <div id="blocoInscritos" style="display:none;">
         <h3 id="inscritosTitulo">Inscritos</h3>
-        <p id="inscritosResumo" class="doc-meta"></p>
-        <input type="search" id="buscaInscrito" placeholder="Buscar por nome" oninput="renderizarInscritos()">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <button id="btnAbrirInscManual" onclick="abrirInscManual()">+ Inscrever alguém</button>
-          <button onclick="emitirTodos()">Emitir certificado de todos os presentes</button>
-          <button class="btn-cancelar" onclick="imprimirPresenca()">Imprimir lista de presença</button>
-          <button class="btn-cancelar" onclick="carregarInscritos()">Atualizar lista</button>
+        <div class="curso-quadro">
+          <div id="etapas" class="etapas" role="group" aria-label="Etapas do curso"></div>
+          <div id="etapaPainel" class="etapa-painel"></div>
         </div>
-        <div id="formInscManual" style="display:none;margin-top:18px;padding:4px 18px 18px;border:1px solid #ddd;border-radius:14px;">
+        <div id="formInscManual" class="insc-manual" style="display:none;">
           <label>Nome completo</label>
           <input type="text" id="mNome" maxlength="120" placeholder="Como deve sair no certificado">
           <label>CPF</label>
@@ -522,7 +530,8 @@
           </div>
           <p id="msgInscManual" class="admin-msg"></p>
         </div>
-        <p id="msgInscritos" class="admin-msg"></p>
+        <p id="msgInscritos" class="admin-msg" role="status"></p>
+        <input type="search" id="buscaInscrito" placeholder="Buscar por nome ou CPF" aria-label="Buscar por nome ou CPF" oninput="renderizarInscritos()" hidden>
         <div id="listaInscritos" style="margin-top:12px;"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
@@ -622,10 +631,12 @@
 <script src="js/cert.js?v=de52e7b1"></script>
 <script src="js/email-config.js?v=2e6b3cd2"></script>
 <script src="js/email.js?v=b685d108"></script>
-<script src="js/comunicados.js?v=f34443b6"></script>
+<script src="js/comunicados.js?v=84963a6e"></script>
 <script src="js/ideias.js?v=4247298d"></script>
-<script src="js/icones.js?v=5ef99dbd"></script>
+<script src="js/icones.js?v=e6b40181"></script>
 <script src="js/movimento.js?v=82f00b2d"></script>
+<script src="js/cardapio.js?v=e69cb67c"></script>
+<script src="js/curso-etapas.js?v=fdfa7993"></script>
 <script>
   const DIAS = [
     { key: 'segunda', label: 'Segunda' }, { key: 'terca', label: 'Terça' },
@@ -887,65 +898,6 @@
     history.back(); // tira do histórico a entrada do formulário
   }
 
-  // ---- Cardápio ----
-  function montarFormularioCardapio() {
-    const el = document.getElementById('diasCardapio');
-    el.innerHTML = DIAS.map(d => `
-      <div class="dia-row">
-        <span>${d.label}</span>
-        <div>
-          <textarea id="almoco-${d.key}" rows="3" placeholder="Um item por linha&#10;Ex.: Arroz branco&#10;Feijão carioca&#10;Frango grelhado"></textarea>
-          <input type="text" id="sobremesa-${d.key}" placeholder="Sobremesa (opcional)" style="margin-top:6px;">
-        </div>
-      </div>
-    `).join('');
-    carregarCardapioExistente();
-  }
-
-  async function carregarCardapioExistente() {
-    const msg = document.getElementById('msgCardapio');
-    try {
-      const doc = await db.collection('cardapio').doc('atual').get();
-      if (!doc.exists) return;
-      const dias = doc.data().dias || {};
-      DIAS.forEach(d => {
-        const dado = dias[d.key];
-        if (!dado) return;
-        document.getElementById(`almoco-${d.key}`).value = (dado.almoco || []).join('\n');
-        document.getElementById(`sobremesa-${d.key}`).value = dado.sobremesa || '';
-      });
-    } catch (e) {
-      console.error('Erro ao carregar cardápio existente:', e);
-      msg.textContent = 'Não foi possível carregar o cardápio atual: ' +
-        'se você salvar agora, pode sobrescrever dias que não aparecem aqui. Recarregue a página antes de salvar.';
-      msg.className = 'admin-msg err';
-    }
-  }
-
-  async function salvarCardapio() {
-    const msg = document.getElementById('msgCardapio');
-    const dias = {};
-    DIAS.forEach(d => {
-      const almoco = document.getElementById(`almoco-${d.key}`).value
-        .split('\n').map(s => s.trim()).filter(Boolean);
-      const sobremesa = document.getElementById(`sobremesa-${d.key}`).value.trim();
-      dias[d.key] = { almoco, sobremesa };
-    });
-    try {
-      await db.collection('cardapio').doc('atual').set({
-        dias,
-        semanaInicio: firebase.firestore.FieldValue.serverTimestamp(),
-        atualizadoPor: usuario.nome || usuario.email,
-      });
-      formSujo = false;
-      msg.textContent = 'Cardápio salvo.';
-      msg.className = 'admin-msg ok';
-    } catch (e) {
-      msg.textContent = 'Erro ao salvar: ' + e.message;
-      msg.className = 'admin-msg err';
-    }
-  }
-
   // ---- Destaque ----
   function limparFormDestaque() {
     ['destaqueTitulo', 'destaqueUrl'].forEach(id => document.getElementById(id).value = '');
@@ -1011,9 +963,22 @@
   let comunicadosCache = {};
   let comunicadoEditandoId = null;
 
+  // Campanha dura dias e não tem horário; reunião é num dia só. O aviso de curso novo não tem: o próprio curso já está na agenda.
+  const TEM_DATA = ['reuniao', 'evento', 'campanha'];
+  function camposDaAgenda() {
+    const tipo = document.getElementById('comunicadoTipo').value;
+    document.getElementById('comunicadoAgenda').hidden = tipo === 'curso';
+    document.querySelector('[for=comunicadoData] .opcional').hidden = TEM_DATA.includes(tipo);
+    document.querySelector('[for=comunicadoInicio] .opcional').hidden = tipo === 'reuniao';
+    document.getElementById('campoAte').hidden = !['evento', 'campanha'].includes(tipo);
+    document.querySelectorAll('#comunicadoAgenda .campo-hora').forEach(c => { c.hidden = tipo === 'campanha'; });
+  }
+  document.getElementById('comunicadoTipo').addEventListener('change', camposDaAgenda);
   function limparFormComunicado() {
-    ['comunicadoTitulo', 'comunicadoQuando', 'comunicadoCorpo', 'comunicadoLink'].forEach(id => document.getElementById(id).value = '');
+    ['comunicadoTitulo', 'comunicadoData', 'comunicadoAte', 'comunicadoInicio', 'comunicadoFim', 'comunicadoLocal', 'comunicadoQuando', 'comunicadoCorpo', 'comunicadoLink'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('comunicadoTipo').value = 'comunicado';
+    document.getElementById('comunicadoAntigo').hidden = true;
+    camposDaAgenda();
     comunicadoEditandoId = null;
     document.getElementById('titulo-comunicado').textContent = 'Novo comunicado';
     document.getElementById('btnSalvar-comunicado').textContent = 'Publicar comunicado';
@@ -1032,6 +997,9 @@
     const set = (el, val) => document.getElementById(el).value = val || '';
     set('comunicadoTipo', tipoComunicado(d));
     set('comunicadoTitulo', d.titulo); set('comunicadoQuando', d.quando);
+    set('comunicadoData', d.dataEvento); set('comunicadoAte', d.dataFim); set('comunicadoInicio', d.horaInicio); set('comunicadoFim', d.horaFim); set('comunicadoLocal', d.local);
+    document.getElementById('comunicadoAntigo').hidden = !d.quando;
+    camposDaAgenda();
     set('comunicadoCorpo', caixa.textContent.trim()); set('comunicadoLink', link);
     document.getElementById('titulo-comunicado').textContent = 'Editar comunicado';
     document.getElementById('btnSalvar-comunicado').textContent = 'Salvar alterações';
@@ -1047,8 +1015,19 @@
     const tipo = v('comunicadoTipo');
     if (!titulo) return erro('Preencha o título.');
     if (link && !/^https?:\/\//i.test(link)) return erro('O link precisa começar com http:// ou https://');
+    // Campo escondido para o tipo escolhido não é gravado, mesmo que tenha ficado algo digitado nele
+    const semHora = tipo === 'campanha', semAte = !['evento', 'campanha'].includes(tipo);
+    const dia = v('comunicadoData'), ate = semAte ? '' : v('comunicadoAte'), inicio = semHora ? '' : v('comunicadoInicio'), fim = semHora ? '' : v('comunicadoFim');
+    if (tipo !== 'curso') {
+      if (tipo === 'reuniao' && !(dia && inicio)) return erro('Preencha a data e o início.');
+      if (!dia && (TEM_DATA.includes(tipo) || ate || inicio || fim)) return erro('Falta a data.');
+      if (ate && ate < dia) return erro('A data final precisa ser depois da data de início.');
+      if (fim && !inicio) return erro('Falta o horário de início.');
+      if (fim && fim <= inicio && !(ate > dia)) return erro('O término precisa ser depois do início.');
+    }
     const dados = {
-      tipo, titulo, quando: v('comunicadoQuando'), corpo: v('comunicadoCorpo'),
+      tipo, titulo, dataEvento: dia, dataFim: ate, horaInicio: inicio, horaFim: fim, local: v('comunicadoLocal'),
+      quando: dia ? '' : v('comunicadoQuando'), corpo: v('comunicadoCorpo'),
       link, linkTexto: link ? (tipo === 'curso' ? 'Ver e inscrever-se' : 'Saiba mais') : '',
       atualizadoPor: usuario.nome || usuario.email,
     };
@@ -1083,7 +1062,7 @@
             <div>
               <p class="doc-title" style="margin:0;">${esc(d.titulo)}</p>
               <p class="doc-meta" style="margin:0;">
-                ${TIPOS_COMUNICADO[tipoComunicado(d)]} · ${data} · <span class="status-pill ${ativo ? 'status-visivel' : 'status-oculto'}">${ativo ? 'Visível' : 'Oculto'}</span>
+                ${TIPOS_COMUNICADO[tipoComunicado(d)]} · ${d.dataEvento ? 'Na agenda: ' + esc(quandoComunicado(d)) : TEM_DATA.includes(d.tipo) ? 'Sem data na agenda' : data} · <span class="status-pill ${ativo ? 'status-visivel' : 'status-oculto'}">${ativo ? 'Visível' : 'Oculto'}</span>
               </p>
             </div>
             <div class="row-actions">
@@ -2166,21 +2145,6 @@
     }
   }
 
-  async function alternarCampoCurso(id, campo, valor) {
-    const msg = document.getElementById('msgCurso');
-    try {
-      await db.collection('cursos').doc(id).update({ [campo]: !valor });
-      msg.textContent = campo === 'checkinAberto'
-        ? (!valor ? 'Check-in aberto.' : 'Check-in fechado.')
-        : (!valor ? 'Inscrições abertas.' : 'Inscrições fechadas.');
-      msg.className = 'admin-msg ok';
-      carregarListaCursos();
-    } catch (e) {
-      msg.textContent = 'Não foi possível alterar: ' + e.message;
-      msg.className = 'admin-msg err';
-    }
-  }
-
   async function carregarListaCursos() {
     const el = document.getElementById('listaCursos');
     try {
@@ -2200,19 +2164,17 @@
           <p class="doc-meta">
             ${dataBr(d.dataInicio)}${d.dataFim ? ' a ' + dataBr(d.dataFim) : ''}${d.cargaHoraria ? ' · ' + esc(d.cargaHoraria) : ''}
             <span class="status-pill ${d.inscricoesAbertas ? 'status-visivel' : 'status-neutro'}">${d.inscricoesAbertas ? 'Inscrições abertas' : 'Inscrições fechadas'}</span>
-            ${d.checkinAberto ? '<span class="status-pill notif-pill-analise">Check-in liberado</span>' : ''}
+            ${d.checkinAberto ? '<span class="status-pill notif-pill-analise">Check-in pelo celular ligado</span>' : ''}
             ${d.assinatura1 && d.assinatura1.img ? '' : '<span class="status-pill status-oculto">Falta a assinatura</span>'}
             ${oculto ? '<span class="status-pill status-oculto">Oculto</span>' : ''}
           </p>
           <div class="row-actions">
-            <button class="btn-toggle principal" onclick="abrirInscritos('${id}')">Inscritos e certificados</button>
+            <button class="btn-toggle principal" onclick="abrirInscritos('${id}')">Abrir curso</button>
             <button class="btn-toggle editar" onclick="copiarLink('${id}', this)">Copiar link de inscrição</button>
             <button class="btn-toggle editar" onclick="editarCurso('${id}')">Editar</button>
           </div>
           <details class="mais-acoes"><summary>Mais opções</summary>
             <div class="row-actions">
-              <button class="btn-toggle ${d.inscricoesAbertas ? 'ocultar' : 'reativar'}" onclick="alternarCampoCurso('${id}', 'inscricoesAbertas', ${d.inscricoesAbertas === true})">${d.inscricoesAbertas ? 'Fechar inscrições' : 'Abrir inscrições'}</button>
-              <button class="btn-toggle ${d.checkinAberto ? 'ocultar' : 'reativar'}" onclick="alternarCampoCurso('${id}', 'checkinAberto', ${d.checkinAberto === true})">${d.checkinAberto ? 'Fechar check-in' : 'Liberar check-in'}</button>
               <button class="btn-toggle ${oculto ? 'reativar' : 'ocultar'}" onclick="alternarAtivo('cursos', '${id}', ${!oculto}, carregarListaCursos)">${oculto ? 'Mostrar no site' : 'Ocultar do site'}</button>
               <button class="btn-toggle excluir" onclick="excluirCurso('${id}')">Excluir</button>
             </div>
@@ -2230,6 +2192,7 @@
     document.getElementById('blocoInscritos').style.display = 'none';
     document.getElementById('blocoCurso').style.display = 'block';
     cursoAbertoId = null;
+    pararInscritos();
   }
 
   function abrirInscritos(id) { ir({ area: 'cursos', curso: id }); }
@@ -2257,105 +2220,9 @@
     document.getElementById('inscritosTitulo').textContent = cursosCache[id]?.titulo || 'Inscritos';
     document.getElementById('buscaInscrito').value = '';
     document.getElementById('msgInscritos').textContent = '';
+    etapaEscolhida = etapaPedida(id);
     fecharInscManual();
     carregarInscritos();
-  }
-
-  async function carregarInscritos() {
-    const el = document.getElementById('listaInscritos');
-    el.innerHTML = '<p class="doc-meta"><span class="carregando">Carregando…</span></p>';
-    try {
-      const [snapIns, snapChk] = await Promise.all([
-        db.collection('inscricoes').where('cursoId', '==', cursoAbertoId).get(),
-        db.collection('checkins').where('cursoId', '==', cursoAbertoId).get(),
-      ]);
-      const porHash = {};
-      snapIns.docs.forEach(doc => {
-        const d = doc.data();
-        porHash[d.cpfHash] = {
-          id: doc.id, nome: d.nome || '', cpfHash: d.cpfHash, email: d.email || '',
-          setor: d.setor || '', cargo: d.cargo || '', inscrito: true,
-          presente: d.presente === true, fezCheckin: false,
-        };
-      });
-      snapChk.docs.forEach(doc => {
-        const d = doc.data();
-        if (porHash[d.cpfHash]) {
-          porHash[d.cpfHash].fezCheckin = true;
-        } else {
-          porHash[d.cpfHash] = {
-            id: null, nome: d.nome || '', cpfHash: d.cpfHash, email: '', setor: '', cargo: '',
-            inscrito: false, presente: false, fezCheckin: true,
-          };
-        }
-      });
-      inscritosLista = Object.values(porHash)
-        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-      renderizarInscritos();
-    } catch (e) {
-      console.error('Erro ao carregar inscritos:', e);
-      el.innerHTML = `<p class="doc-meta">Não foi possível carregar (${esc(e.code || e.message)}).</p>`;
-    }
-  }
-
-  // Lista de presença pronta para imprimir ou salvar em PDF, com espaço para assinar.
-  function imprimirPresenca() {
-    const c = cursosCache[cursoAbertoId] || {};
-    const janela = window.open('', '_blank');
-    if (!janela) { mostrarAviso('O navegador bloqueou a janela de impressão. Libere os pop-ups deste site e tente de novo.'); return; }
-    const linhas = inscritosLista.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.nome)}</td>
-      <td>${esc([p.setor, p.cargo].filter(Boolean).join(' · '))}</td><td>${estaPresente(p) ? 'Presente' : ''}</td><td></td></tr>`).join('');
-    const quando = [dataBr(c.dataInicio) + (c.dataFim ? ' a ' + dataBr(c.dataFim) : ''), c.horario, c.local, c.cargaHoraria,
-      c.instrutor && 'Facilitador: ' + c.instrutor].filter(Boolean).map(esc).join(' · ');
-    janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Lista de presença: ${esc(c.titulo)}</title>
-      <style>body{font:13px Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 14px}
-      table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:8px;text-align:left}th{background:#eee}
-      td:last-child{width:34%}tr{break-inside:avoid}</style></head><body>
-      <h1>Lista de presença: ${esc(c.titulo)}</h1><p>Unidade Pediátrica de Juazeiro (UPED)<br>${quando}</p>
-      <table><thead><tr><th>Nº</th><th>Nome</th><th>Setor e cargo</th><th>Presença</th><th>Assinatura</th></tr></thead><tbody>${linhas}</tbody></table>
-      </body></html>`);
-    janela.document.close();
-    janela.focus();
-    janela.print();
-  }
-
-  function estaPresente(p) { return p.presente || p.fezCheckin; }
-
-  function renderizarInscritos() {
-    const el = document.getElementById('listaInscritos');
-    const termo = normalizarTxt(document.getElementById('buscaInscrito').value);
-    const presentes = inscritosLista.filter(estaPresente).length;
-    document.getElementById('inscritosResumo').textContent =
-      `${inscritosLista.length} pessoa(s) · ${presentes} com presença confirmada`;
-    if (inscritosLista.length === 0) {
-      el.innerHTML = '<p class="doc-meta">Ninguém inscrito ainda.</p>';
-      return;
-    }
-    const itens = inscritosLista.filter(p => !termo || normalizarTxt(p.nome).includes(termo));
-    if (itens.length === 0) { el.innerHTML = '<p class="doc-meta">Nenhum nome encontrado.</p>'; return; }
-    el.innerHTML = itens.map(p => {
-      const pres = estaPresente(p);
-      return `
-        <div class="destaque-admin-row ${pres ? '' : 'linha-oculta'}">
-          <div>
-            <p class="doc-title" style="margin:0;">${esc(p.nome)}</p>
-            <p class="doc-meta" style="margin:0;">
-              ${esc([p.setor, p.cargo].filter(Boolean).join(' · ') || 'sem setor informado')}
-              ${p.email ? ' · ' + esc(p.email) : ''}
-              ${p.inscrito ? '' : ' · <b>check-in sem inscrição</b>'}
-              · <span class="status-pill ${pres ? 'status-visivel' : 'status-oculto'}">${pres ? 'Presente' : 'Ausente'}</span>
-              ${p.fezCheckin ? '<span class="status-pill notif-pill-analise">check-in no dia</span>' : ''}
-            </p>
-          </div>
-          <div class="row-actions">
-            ${p.inscrito
-              ? `<button class="btn-toggle ${p.presente ? 'ocultar' : 'reativar'}" onclick="alternarPresenca('${esc(p.id)}', ${p.presente})">${p.presente ? 'Marcar ausente' : 'Marcar presente'}</button>`
-              : ''}
-            ${pres ? `<button class="btn-toggle editar" onclick="emitirUm('${esc(p.cpfHash)}')">Emitir certificado</button>` : ''}
-          </div>
-        </div>
-      `;
-    }).join('');
   }
 
   // ---- Inscrição feita pelo admin (quem chegou sem se inscrever, por exemplo) ----
@@ -2367,7 +2234,8 @@
     document.getElementById('mPresente').checked = false;
   }
 
-  function abrirInscManual() {
+  function abrirInscManual(chegouAgora) {
+    document.getElementById('mPresente').checked = chegouAgora === true;
     document.getElementById('formInscManual').style.display = 'block';
     document.getElementById('mNome').focus();
   }
@@ -2397,7 +2265,7 @@
       telefone: v('mTel'), setor: v('mSetor'), cargo: v('mCargo'),
       criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
     };
-    if (presente) dados.presente = true;
+    if (presente) Object.assign(dados, { presente: true, presenteEm: dados.criadoEm, presentePor: usuario.nome || usuario.email || '' });
     btn.disabled = true;
     msg.textContent = 'Inscrevendo…';
     msg.className = 'admin-msg';
@@ -2422,7 +2290,6 @@
       msg.textContent = `${nome} foi inscrito(a)${presente ? ' e já está com presença confirmada' : ''}.`;
       msg.className = 'admin-msg ok';
       document.getElementById('mNome').focus();
-      carregarInscritos();
     } catch (e) {
       console.error('Erro na inscrição manual:', e);
       erro(e.code === 'permission-denied'
@@ -2430,15 +2297,6 @@
         : 'Não foi possível inscrever: ' + e.message);
     } finally {
       btn.disabled = false;
-    }
-  }
-
-  async function alternarPresenca(idInscricao, presente) {
-    try {
-      await db.collection('inscricoes').doc(idInscricao).update({ presente: !presente });
-      carregarInscritos();
-    } catch (e) {
-      mostrarAviso('Erro ao atualizar presença: ' + e.message);
     }
   }
 
@@ -2487,56 +2345,6 @@
       linkCertificado: base + 'certificado.html?codigo=' + encodeURIComponent(m.codigo),
     }));
     return emails.length;
-  }
-
-  async function emitirUm(cpfHash) {
-    const msg = document.getElementById('msgInscritos');
-    const p = inscritosLista.find(x => x.cpfHash === cpfHash);
-    if (!p) return;
-    const curso = cursosCache[cursoAbertoId] || {};
-    if (!(curso.assinatura1 && curso.assinatura1.img)) {
-      msg.textContent = 'Falta a assinatura do curso.';
-      msg.className = 'admin-msg err';
-      return;
-    }
-    const aviso = emailLigado() && p.email ? ' O aviso vai para o e-mail da pessoa.' : '';
-    if (!await confirmar(`Emitir o certificado de ${p.nome}?${aviso}`, 'Emitir')) return;
-    try {
-      await gravarCertificados([p]);
-      msg.innerHTML = `Certificado de ${esc(p.nome)} emitido. Código ${esc(codigoCertificado(cursoAbertoId, cpfHash))}.`;
-      msg.className = 'admin-msg ok';
-    } catch (e) {
-      msg.textContent = 'Erro ao emitir: ' + e.message;
-      msg.className = 'admin-msg err';
-    }
-  }
-
-  async function emitirTodos() {
-    const msg = document.getElementById('msgInscritos');
-    const curso = cursosCache[cursoAbertoId] || {};
-    const presentes = inscritosLista.filter(estaPresente);
-    if (presentes.length === 0) {
-      msg.textContent = 'Ninguém com presença confirmada ainda.';
-      msg.className = 'admin-msg err';
-      return;
-    }
-    if (!(curso.assinatura1 && curso.assinatura1.img)) {
-      msg.textContent = 'Falta a assinatura do curso.';
-      msg.className = 'admin-msg err';
-      return;
-    }
-    if (!await confirmar(`Emitir certificado para ${presentes.length} pessoa(s)? Quem já tem não recebe outro.`, 'Emitir')) return;
-    try {
-      for (let i = 0; i < presentes.length; i += 200) {
-        await gravarCertificados(presentes.slice(i, i + 200));
-      }
-      msg.textContent = `${presentes.length} certificado(s) emitido(s). Já dá para baixar com o CPF.`
-        + (emailLigado() ? ' Quem tem e-mail foi avisado.' : '');
-      msg.className = 'admin-msg ok';
-    } catch (e) {
-      msg.textContent = 'Erro ao emitir: ' + e.message;
-      msg.className = 'admin-msg err';
-    }
   }
 
   // ---- Banco de Ideias ----

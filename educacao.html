@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=87bd77f9">
-<link rel="stylesheet" href="css/movimento.css?v=ab231a42">
+<link rel="stylesheet" href="css/style.css?v=b30b0a13">
+<link rel="stylesheet" href="css/movimento.css?v=7e4ff3b7">
 <script src="js/inicio.js?v=882ea4aa"></script>
 </head>
 <body>
@@ -52,7 +52,7 @@
   <h2 class="secao">Agenda</h2>
   <div class="agenda">
     <section class="calendario" id="calendario" aria-label="Calendário do mês"></section>
-    <section id="agendaLista" aria-live="polite"></section>
+    <section><div id="agendaFiltros" class="agenda-filtros" role="group" aria-label="Mostrar na agenda"></div><div id="agendaLista" aria-live="polite"></div></section>
     <section class="bloco cheio b-azul">
       <h2 class="bloco-titulo">Seu certificado</h2>
       <p>Fez um curso da UPED? Baixe com o CPF.</p>
@@ -78,7 +78,7 @@
   </div>
 </footer>
 
-<script src="js/icones.js?v=5ef99dbd"></script>
+<script src="js/icones.js?v=e6b40181"></script>
 <script src="js/movimento.js?v=82f00b2d"></script>
 <script src="js/topo.js?v=f951ac74"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
@@ -87,6 +87,8 @@
 <script src="js/firebase-config.js?v=c62caf6a"></script>
 <script src="js/auth.js?v=1b6b6d79"></script>
 <script src="js/sessao.js?v=a9050448"></script>
+<script src="js/comunicados.js?v=84963a6e"></script>
+<script src="js/agenda.js?v=e37de5a6"></script>
 <script>
   const ABAS = [
     { id: 'curso', nome: 'Cursos com certificado', vazio: 'Nenhum curso cadastrado ainda.' },
@@ -133,63 +135,6 @@
     if (!d) return false;
     const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
     return d < hoje;
-  }
-
-  // Agenda: cursos e treinamentos do mês mostrado no calendário.
-  let mesVisto = null;
-  const isoDe = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-  function eventos() {
-    return [
-      ...itens.filter(i => i.tipo === 'treinamento').map(i => ({ data: i.data, titulo: i.titulo, info: [i.horario, i.local], tipo: 'Treinamento', url: linkSeguro(i.arquivoUrl), fora: true })),
-      ...cursos.map(c => ({ data: c.dataInicio, fim: c.dataFim, titulo: c.titulo, info: [c.horario, c.local], tipo: 'Curso', url: 'curso.html?id=' + encodeURIComponent(c.id) })),
-    ].filter(e => parseData(e.data)).sort((a, b) => a.data.localeCompare(b.data));
-  }
-
-  function montarAgenda() {
-    const todos = eventos();
-    const hoje = isoDe(new Date());
-    if (!mesVisto) {
-      const proximo = todos.find(e => (e.fim || e.data) >= hoje);
-      const base = proximo && proximo.data > hoje ? parseData(proximo.data) : new Date();
-      mesVisto = new Date(base.getFullYear(), base.getMonth(), 1);
-    }
-    const ano = mesVisto.getFullYear(), mes = mesVisto.getMonth();
-    const nomeMes = mesVisto.toLocaleDateString('pt-BR', { month: 'long' });
-    const inicio = isoDe(mesVisto), fim = isoDe(new Date(ano, mes + 1, 0));
-    const doMes = todos.filter(e => e.data <= fim && (e.fim || e.data) >= inicio);
-    const dias = Array.from({ length: new Date(ano, mes + 1, 0).getDate() }, (_, n) => {
-      const dia = isoDe(new Date(ano, mes, n + 1));
-      const tem = doMes.filter(e => e.data <= dia && (e.fim || e.data) >= dia);
-      return `<span class="${tem.length ? 'tem' : ''}${dia === hoje ? ' hoje-dia' : ''}"${tem.length ? ` title="${esc(tem.map(e => e.titulo).join(', '))}"` : ''}>${n + 1}</span>`;
-    }).join('');
-    document.getElementById('calendario').innerHTML = `
-      <div class="cal-topo">
-        <button data-mes="-1" aria-label="Mês anterior">${icone('voltar')}</button>
-        <b>${nomeMes[0].toUpperCase() + nomeMes.slice(1)} de ${ano}</b>
-        <button data-mes="1" aria-label="Próximo mês">${icone('ir')}</button>
-      </div>
-      <div class="cal-dias"><i>D</i><i>S</i><i>T</i><i>Q</i><i>Q</i><i>S</i><i>S</i>${'<span></span>'.repeat(mesVisto.getDay())}${dias}</div>`;
-    document.querySelectorAll('#calendario button').forEach(b => b.addEventListener('click', () => {
-      const passo = b.dataset.mes;
-      mesVisto = new Date(ano, mes + Number(passo), 1);
-      montarAgenda();
-      document.querySelector(`#calendario [data-mes="${passo}"]`).focus();
-    }));
-    // com o mês vazio ou quase vazio, mostra também o que vem depois
-    const depois = doMes.length < 3 ? todos.filter(e => e.data > fim && e.data >= hoje).slice(0, 3 - doMes.length) : [];
-    const linha = e => {
-        const d = parseData(e.data);
-        const tag = e.url ? 'a' : 'div';
-        const link = e.url ? ` href="${esc(e.url)}"${e.fora ? ' target="_blank" rel="noopener"' : ''}` : '';
-        return `<${tag} class="agenda-linha${(e.fim || e.data) < hoje ? ' passou' : ''}"${link}>
-          <span class="mini-dia"><strong>${String(d.getDate()).padStart(2, '0')}</strong>${MESES[d.getMonth()]}</span>
-          <span><b>${esc(e.titulo)}</b>${esc(e.info.filter(Boolean).join(' · '))}</span>
-          <span class="etiqueta">${e.tipo}</span></${tag}>`;
-      };
-    document.getElementById('agendaLista').innerHTML =
-      (doMes.length ? doMes.map(linha).join('') : `<p class="agenda-vazia">Nada marcado em ${nomeMes}.</p>`)
-      + (depois.length ? `<p class="agenda-depois">Em seguida</p>` + depois.map(linha).join('') : '');
   }
 
   function cardTreinamento(i, passado) {
@@ -303,7 +248,7 @@
   db.collection('cursos').get().then(snap => {
     cursos = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(c => c.ativo !== false);
     montarAbas();
-    montarAgenda();
+    Agenda.por('cursos', cursos);
     if (abaAtiva === 'curso') renderizar();
   }).catch(e => console.error('Erro ao carregar cursos:', e));
 
@@ -313,7 +258,7 @@
       return { ...d, atualizadoEm: d.atualizadoEm?.toDate ? d.atualizadoEm.toDate() : null };
     }).filter(i => i.ativo !== false && ABAS.some(a => a.id === i.tipo));
     montarAbas();
-    montarAgenda();
+    Agenda.por('educacao', itens);
     renderizar();
   }).catch(e => {
     console.error('Erro ao carregar Educação Permanente:', e);
@@ -331,7 +276,8 @@
     renderizar();
   });
   montarAbas();
-  montarAgenda();
+  Agenda.montar({ calendario: document.getElementById('calendario'), filtros: document.getElementById('agendaFiltros'), lista: document.getElementById('agendaLista') });
+  Agenda.carregar('comunicados');
   montarSessao([{ area: 'cursos', rotulo: 'Editar cursos' }, { area: 'educacao', rotulo: 'Editar treinamentos e materiais' }]);
 </script>
 <script src="js/resposta.js?v=3ae70e86"></script>

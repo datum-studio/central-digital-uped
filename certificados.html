@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=87bd77f9">
-<link rel="stylesheet" href="css/movimento.css?v=ab231a42">
+<link rel="stylesheet" href="css/style.css?v=b30b0a13">
+<link rel="stylesheet" href="css/movimento.css?v=7e4ff3b7">
 <script src="js/inicio.js?v=882ea4aa"></script>
 </head>
 <body>
@@ -88,7 +88,7 @@
   </div>
 </footer>
 
-<script src="js/icones.js?v=5ef99dbd"></script>
+<script src="js/icones.js?v=e6b40181"></script>
 <script src="js/movimento.js?v=82f00b2d"></script>
 <script src="js/topo.js?v=f951ac74"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
@@ -98,7 +98,7 @@
 <script src="js/auth.js?v=1b6b6d79"></script>
 <script src="js/sessao.js?v=a9050448"></script>
 <script src="js/cert.js?v=de52e7b1"></script>
-<script src="js/cert-externos.js?v=175b05b6"></script>
+<script src="js/cert-externos.js?v=e479f106"></script>
 <script>
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -159,7 +159,7 @@
       const achados = lista.filter(x => x.codigo), avisos = lista.filter(x => x.aviso), falhas = lista.filter(x => x.falhou);
       if (!quantos && achados.length) res.insertAdjacentHTML('beforeend', `<p class="doc-meta" style="margin:16px 0 8px;">${esc(achados[0].nome)}</p>`);
       res.insertAdjacentHTML('beforeend',
-        achados.map(x => linhaCert(x.curso.nome, [x.curso.carga, x.curso.data, 'código ' + x.codigo], x.curso.site + '?c=' + encodeURIComponent(x.codigo))).join('')
+        achados.map(x => linhaCert(x.curso.nome, [x.curso.carga, x.curso.data, 'código ' + x.codigo], `certificado.html?curso=${x.curso.id}&c=${encodeURIComponent(x.codigo)}`)).join('')
         + avisos.map(x => linhaCert(x.curso.nome, [x.aviso])).join('')
         + falhas.map(x => `<p class="doc-meta" style="margin:10px 0 0;">Não deu para consultar ${esc(x.curso.nome)} agora. <a href="${esc(x.curso.site)}" target="_blank" rel="noopener">Ver no site do curso</a></p>`).join(''));
       if (!quantos && !achados.length && !avisos.length && !falhas.length && !falhou) {

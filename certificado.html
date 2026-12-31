@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=87bd77f9">
-<link rel="stylesheet" href="css/movimento.css?v=ab231a42">
+<link rel="stylesheet" href="css/style.css?v=b30b0a13">
+<link rel="stylesheet" href="css/movimento.css?v=7e4ff3b7">
 <script src="js/inicio.js?v=882ea4aa"></script>
 </head>
 <body>
@@ -66,7 +66,7 @@
   </div>
 </footer>
 
-<script src="js/icones.js?v=5ef99dbd"></script>
+<script src="js/icones.js?v=e6b40181"></script>
 <script src="js/movimento.js?v=82f00b2d"></script>
 <script src="js/topo.js?v=f951ac74"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
@@ -77,6 +77,7 @@
 <script src="js/firebase-config.js?v=c62caf6a"></script>
 <script src="js/cert-fontes.js?v=35d6d468"></script>
 <script src="js/cert-arte.js?v=088f2e10"></script>
+<script src="js/cert-externos.js?v=e479f106"></script>
 <script>
   // Layout em milímetros, A4 paisagem (297 x 210), nas mesmas posições da arte
   // aprovada nas capacitações da UPED.
@@ -96,7 +97,7 @@
     const dia = Number(m[3]);
     return `${dia === 1 ? '1º' : dia} de ${meses[Number(m[2]) - 1]} de ${m[1]}`;
   }
-  function avisar(txt) {
+  function avisarCert(txt) {
     document.getElementById('aviso').innerHTML = `<p class="doc-meta">${esc(txt)}</p>`;
   }
 
@@ -245,11 +246,43 @@
     if (pdfPronto) pdfPronto.save(nomeArquivo);
   }
 
-  if (!codigo) {
-    avisar('Link incompleto. Volte e abra o certificado pela lista.');
+  function mostrarPdf(r) {
+    pdfPronto = r.doc; nomeArquivo = r.arq;
+    const visor = document.getElementById('visor');
+    visor.src = r.doc.output('bloburl');
+    visor.style.display = 'block';
+    document.getElementById('aviso').innerHTML = '';
+    document.getElementById('btnBaixar').style.display = 'inline-block';
+  }
+
+  // PIO e Febris: os dados e as assinaturas vêm do site do curso.
+  async function abrirExterno(curso, codigoDoCurso) {
+    document.getElementById('sub').textContent = curso.nome;
+    document.getElementById('aviso').innerHTML = '<p class="doc-meta" role="status"><span class="carregando">Abrindo seu certificado…</span></p>';
+    const falhou = texto => {
+      document.getElementById('aviso').innerHTML = `<p class="doc-meta">${esc(texto)} <a href="${esc(curso.site + '?c=' + encodeURIComponent(codigoDoCurso))}">Abrir no site do curso</a></p>`;
+    };
+    try {
+      const c = await certificadoExterno(curso, codigoDoCurso);
+      if (c.erro) return falhou(c.erro);
+      const r = await gerarPDFExterno(c, curso);
+      document.getElementById('sub').textContent = `${c.nome} · ${curso.nome}`;
+      document.title = 'Certificado — ' + c.nome;
+      mostrarPdf(r);
+    } catch (e) {
+      console.error('Certificado externo:', e);
+      falhou('Não foi possível abrir o certificado agora.');
+    }
+  }
+
+  const deFora = new URLSearchParams(location.search), cursoDeFora = CURSOS_EXTERNOS.find(c => c.id === deFora.get('curso'));
+  if (cursoDeFora && deFora.get('c')) {
+    abrirExterno(cursoDeFora, deFora.get('c').trim());
+  } else if (!codigo) {
+    avisarCert('Link incompleto. Volte e abra o certificado pela lista.');
   } else {
     db.collection('validacoes').doc(codigo).get().then(async doc => {
-      if (!doc.exists) { avisar('Certificado não encontrado. Confira o código.'); return; }
+      if (!doc.exists) { avisarCert('Certificado não encontrado. Confira o código.'); return; }
       const d = doc.data();
       let curso = {};
       try {
@@ -260,19 +293,14 @@
       document.title = 'Certificado — ' + (d.nome || '');
       try {
         const r = await gerarPDF(d, curso);
-        pdfPronto = r.doc; nomeArquivo = r.arq;
-        const visor = document.getElementById('visor');
-        visor.src = r.doc.output('bloburl');
-        visor.style.display = 'block';
-        document.getElementById('aviso').innerHTML = '';
-        document.getElementById('btnBaixar').style.display = 'inline-block';
+        mostrarPdf(r);
       } catch (e) {
         console.error('Erro ao gerar o PDF:', e);
-        avisar('Não foi possível gerar o PDF neste navegador. Tente pelo Chrome ou por um computador.');
+        avisarCert('Não foi possível gerar o PDF neste navegador. Tente pelo Chrome ou por um computador.');
       }
     }).catch(e => {
       console.error('Erro ao carregar certificado:', e);
-      avisar('Não foi possível carregar (' + (e.code || e.message) + ').');
+      avisarCert('Não foi possível carregar (' + (e.code || e.message) + ').');
     });
   }
 </script>

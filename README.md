@@ -71,17 +71,17 @@ alguns minutos o site fica disponível em `https://<seu-usuario>.github.io/<repo
 
 ```
 usuarios/{uid}          → { nome, email, papel, modulos: [...], ativo, atualizadoEm, atualizadoPor }   (só admin escreve; cada pessoa lê o próprio)
-cardapio/atual           → { dias: { segunda: {almoco:[...], sobremesa}, ... }, semanaInicio, atualizadoPor }
+cardapio/atual           → { dias: { segunda: {almoco:[...], sobremesa, jantar:[...], sobremesaJantar}, ... }, semanaInicio, atualizadoPor }
 destaque/{id}            → { titulo, arquivoUrl, atualizadoEm, atualizadoPor }
 aniversariantes/{id}     → { nome, dia, mes, atualizadoPor }   (editável pelo RH/admin; só dia e mês, sem ano)
-comunicados/{id}         → { tipo (comunicado|aviso|reuniao|evento|campanha|curso), titulo, quando, corpo, link, linkTexto, data, ativo, atualizadoPor }   (Direção; página comunica.html e os 3 últimos no UPED News; avisos antigos não têm tipo e guardam HTML no corpo)
+comunicados/{id}         → { tipo (comunicado|aviso|reuniao|evento|campanha|curso), titulo, dataEvento, dataFim, horaInicio, horaFim, local, quando (texto livre dos antigos), corpo, link, linkTexto, data, ativo, atualizadoPor }   (Direção; com dataEvento entra na agenda, js/agenda.js; página comunica.html e os 3 últimos no UPED News; avisos antigos não têm tipo e guardam HTML no corpo)
 pops/{id}                → { titulo, categoria, versao, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pelo NEP/admin; página pública pops.html)
 educacao/{id}            → { tipo (treinamento|material|certificado|link), titulo, data (AAAA-MM-DD), horario, local, publico, responsavel, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pelo NEP/admin; página pública educacao.html)
 alertas/{id}             → { titulo, corpo, nivel (informativo|atencao|urgente), ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; aparece em qualidade.html)
 indicadores/{id}         → { nome, mes (AAAA-MM), valor, meta, unidade, sentido (maior|menor), observacao, ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; um lançamento por indicador/mês)
 notificacoes/{id}        → { tipo, dataEvento, setor, descricao, dano, contato, status (nova|analise|concluida), criadoEm }   (qualquer pessoa CRIA sem login; só Qualidade/Direção/admin leem, alteram e excluem)
 cursos/{id}              → { titulo, descricao, dataInicio, dataFim, cargaHoraria, horario, local, instrutor, vagas, inscricoesAbertas, checkinAberto, assinaturaImg (PNG em base64), assinaturaNome, assinaturaCargo, textoCertificado, ativo, atualizadoEm, atualizadoPor }   (escreve quem tem o módulo Cursos; leitura pública)
-inscricoes/{cursoId}_{cpfHash} → { cursoId, nome, cpfHash, email, telefone, setor, cargo, criadoEm, presente }   (criação pública enquanto as inscrições estiverem abertas; leitura de quem tem o módulo Cursos)
+inscricoes/{cursoId}_{cpfHash} → { cursoId, nome, cpfHash, email, telefone, setor, cargo, criadoEm, presente, presenteEm, presentePor }   (criação pública enquanto as inscrições estiverem abertas; leitura de quem tem o módulo Cursos)
 checkins/{cursoId}_{cpfHash}   → { cursoId, nome, cpfHash, em }   (criação pública enquanto o check-in estiver aberto; leitura de quem tem o módulo Cursos)
 certificados/{cpfHash}   → { nome, itens: [ { codigo, cursoId, cursoTitulo, cargaHoraria, data } ] }   (get público pelo id; a coleção não pode ser listada)
 validacoes/{codigo}      → { nome, cursoId, cursoTitulo, cargaHoraria, dataConclusao, emitidoEm }   (get público, para validar o código impresso)
@@ -121,10 +121,14 @@ colocar o App Check do Firebase na frente da coleção.
 ## Cursos e certificados
 
 Fluxo: o admin cadastra o curso no painel e sobe a imagem da assinatura; divulga o
-link `curso.html?id=...`; a pessoa se inscreve; no dia, o admin marca "Check-in
-liberado" e a pessoa confirma presença pela mesma página (ou o admin marca a
-presença na lista); por fim o admin clica em emitir e cada pessoa baixa o
-certificado em `certificados.html`, informando o CPF.
+link `curso.html?id=...`; a pessoa se inscreve; no dia, a equipe marca a
+presença na lista do curso, no painel; por fim clica em emitir e cada pessoa baixa
+o certificado em `certificados.html`, informando o CPF. O check-in pelo celular do
+participante é uma opção, desligada de início (`checkinAberto`). As três etapas
+ficam em `js/curso-etapas.js`.
+
+PIO e Febris têm site próprio, mas o certificado abre na Central
+(`certificado.html?curso=pio&c=CODIGO`): ver `js/cert-externos.js`.
 
 **O CPF não é gravado.** O navegador transforma o CPF num código de 32 caracteres
 (`cpfHash`, em `js/cert.js`) e é esse código que vai para o banco. Por isso:

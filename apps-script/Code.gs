@@ -132,8 +132,8 @@ function corpoInscricao(nome, curso, data, horario, local, link) {
   return moldura('Inscrição confirmada',
     '<p>Olá, ' + (nome || 'tudo bem') + '!</p>'
     + '<p>Sua inscrição foi confirmada.</p>' + tabela
-    + '<p>No dia do curso, confirme sua presença pela mesma página da inscrição. '
-    + 'A confirmação de presença é o que libera o seu certificado.</p>'
+    + '<p>No dia do curso, leve o crachá. A equipe confirma sua presença na chegada, '
+    + 'e é isso que libera o seu certificado.</p>'
     + botao(link, 'Ver a página do curso'));
 }
 

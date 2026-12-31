@@ -15,14 +15,14 @@
     ['destaque', 'Documento em destaque', d => d.titulo, () => [], d => http(d.arquivoUrl) || 'index.html'],
     ['cursos', 'Curso', d => d.titulo, d => [d.descricao, d.instrutor, d.local], (d, id) => 'curso.html?id=' + encodeURIComponent(id)],
     ['educacao', 'Educação Permanente', d => d.titulo, d => [d.descricao, d.local, d.responsavel], d => http(d.arquivoUrl) || 'educacao.html#' + encodeURIComponent(d.tipo || '')],
-    ['comunicados', 'Direção Comunica', d => d.titulo, d => [d.tipo ? d.corpo : '', d.quando], () => 'comunica.html'],
+    ['comunicados', 'Direção Comunica', d => d.titulo, d => [d.tipo ? d.corpo : '', quandoComunicado(d)], () => 'comunica.html'],
     ['alertas', 'Alerta de segurança', d => d.titulo, d => [d.corpo], () => 'qualidade.html'],
     ['ideias_publicas', 'Banco de Ideias', d => d.titulo, d => [d.descricao, d.setor], () => 'ideias.html'],
     ['contatos', 'Contatos', d => d.ramal ? `${d.nome}, ramal ${d.ramal}` : d.nome, d => [d.grupo, d.observacao, d.telefone], () => 'contatos.html'],
   ];
   const fixo = (titulo, area, texto, url) => ({ titulo, area, texto: normalizar(texto), url });
   // Os quadros da própria Home. Quem digita "aniversario" ou "cardapio" é levado até o quadro.
-  const OUTROS_NOMES = { cardapio: 'comida almoco sobremesa refeicao nutricao semana', bday: 'aniversario niver parabens', news: 'noticias novidades comunicados avisos', doc: 'documentos novo' };
+  const OUTROS_NOMES = { cardapio: 'comida almoco jantar sobremesa refeicao nutricao semana', bday: 'aniversario niver parabens', news: 'noticias novidades comunicados avisos', doc: 'documentos novo', 'agenda-home': 'calendario eventos reuniao reunioes campanhas cursos treinamentos datas' };
   function secoesDaHome() {
     return [...document.querySelectorAll('.acontece .dyn-card')].map(q => {
       const tipo = Object.keys(OUTROS_NOMES).find(t => q.classList.contains(t)) || '';

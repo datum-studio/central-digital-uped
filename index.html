@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=87bd77f9">
-<link rel="stylesheet" href="css/movimento.css?v=ab231a42">
+<link rel="stylesheet" href="css/style.css?v=b30b0a13">
+<link rel="stylesheet" href="css/movimento.css?v=7e4ff3b7">
 <script src="js/inicio.js?v=882ea4aa"></script>
 </head>
 <body>
@@ -106,6 +106,11 @@
         <div id="comunicadosConteudo"><p class="doc-meta"><span class="carregando">Carregando…</span></p></div>
         <a class="ver-mais" href="comunica.html">Ver todas as notícias<i data-icone="ir"></i></a>
       </section>
+      <section class="dyn-card agenda-home c-ciano">
+        <h3 class="dyn-head"><i data-icone="calendario"></i>Agenda da UPED</h3>
+        <div id="agendaConteudo"><p class="doc-meta"><span class="carregando">Carregando…</span></p></div>
+        <a class="ver-mais" href="comunica.html#agenda">Ver a agenda completa<i data-icone="ir"></i></a>
+      </section>
       <section class="dyn-card doc c-marinho">
         <h3 class="dyn-head"><i data-icone="estrela"></i>Documento em destaque</h3>
         <div id="destaqueConteudo"><p class="doc-meta"><span class="carregando">Carregando…</span></p></div>
@@ -149,8 +154,9 @@
   </div>
 </footer>
 
-<script src="js/icones.js?v=5ef99dbd"></script>
+<script src="js/icones.js?v=e6b40181"></script>
 <script src="js/movimento.js?v=82f00b2d"></script>
+<script src="js/cardapio.js?v=e69cb67c"></script>
 <script src="js/topo.js?v=f951ac74"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
@@ -158,8 +164,9 @@
 <script src="js/firebase-config.js?v=c62caf6a"></script>
 <script src="js/auth.js?v=1b6b6d79"></script>
 <script src="js/sessao.js?v=a9050448"></script>
-<script src="js/comunicados.js?v=f34443b6"></script>
-<script src="js/busca-portal.js?v=56292766"></script>
+<script src="js/comunicados.js?v=84963a6e"></script>
+<script src="js/agenda.js?v=e37de5a6"></script>
+<script src="js/busca-portal.js?v=623de7b2"></script>
 <script>
   const hoje = new Date();
   const diaMes = d => d?.toDate ? `<strong>${String(d.toDate().getDate()).padStart(2, '0')}</strong>${d.toDate().toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase()}` : '';
@@ -211,10 +218,6 @@
 
   // ---- Cardápio da semana ----
   const nomesDia = { segunda: 'Segunda', terca: 'Terça', quarta: 'Quarta', quinta: 'Quinta', sexta: 'Sexta', sabado: 'Sábado', domingo: 'Domingo' };
-  // "ALMOÇO" e "JANTAR" digitados como item viram título da refeição
-  const itensDoDia = d => (d.almoco || []).map(x => /^\s*(caf[eé]( da manh[aã])?|desjejum|colaç[aã]o|almo[cç]o|lanche|jantar|ceia)\s*:?\s*$/i.test(x)
-    ? `<li class="refeicao">${escCom(x.replace(':', '').trim().toLowerCase())}</li>` : `<li>${escCom(x)}</li>`).join('')
-    + (d.sobremesa ? `<li><b>Sobremesa:</b> ${escCom(d.sobremesa)}</li>` : '');
   let cardapioSemanaAtual = null;
   let diaSemanaKeyAtual = null;
 
@@ -226,7 +229,7 @@
     diaSemanaKeyAtual = ['domingo','segunda','terca','quarta','quinta','sexta','sabado'][hoje.getDay()];
     const diaHoje = d.dias?.[diaSemanaKeyAtual];
 
-    if (!diaHoje) { el.innerHTML = '<p class="doc-meta">Sem cardápio cadastrado para hoje.</p>'; return; }
+    if (!diaTemCardapio(diaHoje)) { el.innerHTML = '<p class="doc-meta">Sem cardápio cadastrado para hoje.</p>'; return; }
     el.innerHTML = `
       <p class="menu-hoje">Hoje, ${hoje.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} (${nomesDia[diaSemanaKeyAtual]})</p>
       <ul class="menu-list">
@@ -242,7 +245,7 @@
   function abrirCardapioCompleto() {
     if (!cardapioSemanaAtual) return;
     const cores = ['b-vermelho', 'b-amarelo', 'b-azul', 'b-verde'];
-    const dias = Object.keys(nomesDia).filter(k => { const d = cardapioSemanaAtual.dias?.[k]; return d && (d.almoco?.length || d.sobremesa); });
+    const dias = Object.keys(nomesDia).filter(k => { const d = cardapioSemanaAtual.dias?.[k]; return diaTemCardapio(d); });
     const caixa = elem(`<div><div class="roda roda-dias" role="group" aria-label="Cardápio de cada dia">${dias.map((k, i) => {
       const d = cardapioSemanaAtual.dias[k];
       return `<div class="roda-cartao ${cores[i % 4]}"><h3>${nomesDia[k]}</h3><div class="roda-lista elastico"><ul>${itensDoDia(d)}</ul></div></div>`;
@@ -254,14 +257,19 @@
     roda.focus({ preventScroll: true }); // as setas do teclado também trocam o dia
   }
 
+  // ---- Agenda: os próximos 4. O calendário fica em Direção Comunica e na Educação Permanente ----
+  Agenda.montar({ lista: document.getElementById('agendaConteudo'), proximos: 4 });
+  Agenda.carregar('cursos', 'educacao');
+
   // ---- UPED News: os 3 avisos mais recentes. A lista completa fica em Direção Comunica (comunica.html) ----
   db.collection('comunicados').orderBy('data', 'desc').get().then(snap => {
+    Agenda.por('comunicados', snap.docs.map(doc => doc.data()));
     const el = document.getElementById('comunicadosConteudo');
     const visiveis = snap.docs.filter(doc => doc.data().ativo !== false).slice(0, 3);
     if (visiveis.length === 0) { el.innerHTML = '<p class="doc-meta">Nenhum comunicado no momento.</p>'; return; }
     el.innerHTML = visiveis.map(doc => {
       const d = doc.data();
-      return `<div class="news-item"><span class="mini-dia">${diaMes(d.data)}</span><div><b>${escCom(d.titulo)}</b>${d.quando ? `<span class="news-quando">${escCom(d.quando)}</span>` : ''}<p>${resumoComunicado(d)}</p></div></div>`;
+      return `<div class="news-item"><span class="mini-dia">${diaMes(d.data)}</span><div><b>${escCom(d.titulo)}</b>${quandoComunicado(d) ? `<span class="news-quando">${escCom(quandoComunicado(d))}</span>` : ''}<p>${resumoComunicado(d)}</p></div></div>`;
     }).join('');
   }).catch(e => {
     console.error('Erro ao carregar comunicados:', e);

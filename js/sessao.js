@@ -27,10 +27,7 @@ async function montarSessao(atalhos) {
   try { u = await getUsuarioAtual(); } catch (e) { console.error('Sessão:', e); }
 
   if (!u) {
-    // Depois de entrar, a pessoa volta para a página em que estava.
-    const aqui = location.pathname.split('/').pop() + location.search;
-    const volta = /^(index\.html)?$/.test(aqui) ? '' : '?volta=' + encodeURIComponent(aqui);
-    el.innerHTML = `<a class="header-card sessao-entrar" href="login.html${volta}"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5" /> <path d="M15 12H3" /> <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></svg>Entrar</a>`;
+    el.innerHTML = `<a class="header-card sessao-entrar" href="login.html"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5" /> <path d="M15 12H3" /> <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></svg>Entrar</a>`;
     return null;
   }
 

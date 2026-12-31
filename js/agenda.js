@@ -1,7 +1,7 @@
 /*
   Agenda da UPED: reuniões, eventos, campanhas, cursos e treinamentos num calendário só.
   Usada em educacao.html e comunica.html, e na Home só com os próximos. Cada página chama:
-    Agenda.montar({ calendario, filtros, lista, curta })   ou   Agenda.montar({ lista, proximos: 4 })
+    Agenda.montar({ calendario, filtros, lista })   ou   Agenda.montar({ lista, proximos: 4 })
     Agenda.por('cursos' | 'educacao' | 'comunicados', documentos)
   Comunicado só entra com a data preenchida (dataEvento). O texto antigo de "quando" não vira data.
 */
@@ -14,7 +14,7 @@ const Agenda = (function () {
   };
   const MES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
   const fontes = {};
-  let el = null, mes = null, dia = null, tipo = '', eventos = [], escolheuMes = false;
+  let el = null, mes = null, dia = null, tipo = '', eventos = [];
 
   const x = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const http = u => /^https?:\/\//i.test(u || '') ? u : '';
@@ -65,10 +65,8 @@ const Agenda = (function () {
     const tipos = Object.keys(TIPOS).filter(t => eventos.some(e => e.tipo === t));
     if (!tipos.includes(tipo)) tipo = '';
     const vistos = eventos.filter(e => !tipo || e.tipo === tipo);
-    if (!escolheuMes) {
-      const proximo = vistos.find(e => ate(e) >= hoje), base = proximo && proximo.data > hoje ? data(proximo.data) : new Date();
-      mes = new Date(base.getFullYear(), base.getMonth(), 1);
-    }
+    const mesDeHoje = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    if (!mes) mes = mesDeHoje;
     const ano = mes.getFullYear(), m = mes.getMonth(), nomeMes = mes.toLocaleDateString('pt-BR', { month: 'long' });
     const inicio = iso(mes), fim = iso(new Date(ano, m + 1, 0));
     const doMes = vistos.filter(e => e.data <= fim && ate(e) >= inicio);
@@ -86,22 +84,23 @@ const Agenda = (function () {
     el.calendario.innerHTML = `
       <div class="cal-topo">
         <button type="button" data-mes="-1" aria-label="Mês anterior">${icone('voltar')}</button>
-        <b>${nomeMes[0].toUpperCase() + nomeMes.slice(1)} de ${ano}</b>
+        <b>${nomeMes[0].toUpperCase() + nomeMes.slice(1)} de ${ano}${+mes === +mesDeHoje ? '' : '<button type="button" class="cal-hoje" data-mes="hoje">Voltar para hoje</button>'}</b>
         <button type="button" data-mes="1" aria-label="Próximo mês">${icone('ir')}</button>
       </div>
       <div class="cal-dias"><i>D</i><i>S</i><i>T</i><i>Q</i><i>Q</i><i>S</i><i>S</i>${'<span></span>'.repeat(mes.getDay())}${dias}</div>`;
 
     if (dia) {
       const d = data(dia);
-      el.lista.innerHTML = `<p class="agenda-depois agenda-do-dia"><span>${d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</span><button type="button" data-todos>Ver o mês</button></p>`
+      el.lista.innerHTML = `<p class="agenda-depois agenda-do-dia"><span>${d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}${dia < hoje ? ' (já passou)' : ''}</span><button type="button" data-todos>Ver o mês</button></p>`
         + vistos.filter(e => noDia(e, dia)).map(e => linha(e, hoje)).join('');
       return;
     }
-    // Com o mês vazio ou quase vazio, mostra também o que vem depois. Na agenda curta, só o que ainda vai acontecer.
-    const lista = el.curta ? doMes.filter(e => ate(e) >= hoje).slice(0, 5) : doMes;
-    const depois = lista.length < 3 ? vistos.filter(e => e.data > fim && e.data >= hoje).slice(0, 3 - lista.length) : [];
-    el.lista.innerHTML = (lista.length ? lista.map(e => linha(e, hoje)).join('') : `<p class="agenda-vazia">Nada marcado em ${nomeMes}.</p>`)
-      + (depois.length ? '<p class="agenda-depois">Em seguida</p>' + depois.map(e => linha(e, hoje)).join('') : '');
+    // Primeiro o que vem pela frente (com pouca coisa no mês, entram os próximos meses); depois o que já passou no mês.
+    const vem = doMes.filter(e => ate(e) >= hoje), foi = doMes.filter(e => ate(e) < hoje).reverse();
+    const depois = fim >= hoje && vem.length < 3 ? vistos.filter(e => e.data > fim).slice(0, 3 - vem.length) : [];
+    const grupo = (titulo, itens) => itens.length ? (titulo ? `<p class="agenda-depois">${titulo}</p>` : '') + itens.map(e => linha(e, hoje)).join('') : '';
+    el.lista.innerHTML = (doMes.length ? '' : `<p class="agenda-vazia">Nada marcado em ${nomeMes}.</p>`)
+      + grupo('', vem) + grupo('Em seguida', depois) + grupo(`Já passou em ${nomeMes}`, foi);
   }
 
   function detalhes(e) {
@@ -120,11 +119,10 @@ const Agenda = (function () {
       if (!b) return;
       let volta;
       if (b.dataset.mes) {
-        escolheuMes = true; dia = null;
-        mes = new Date(mes.getFullYear(), mes.getMonth() + Number(b.dataset.mes), 1);
-        volta = `[data-mes="${b.dataset.mes}"]`;
+        dia = null;
+        mes = b.dataset.mes === 'hoje' ? null : new Date(mes.getFullYear(), mes.getMonth() + Number(b.dataset.mes), 1);
+        volta = `[data-mes="${b.dataset.mes === 'hoje' ? 1 : b.dataset.mes}"]`;
       } else {
-        escolheuMes = true;
         dia = dia === b.dataset.dia ? null : b.dataset.dia;
         volta = `[data-dia="${b.dataset.dia}"]`;
       }

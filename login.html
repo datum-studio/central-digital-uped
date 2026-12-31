@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="only light">
 <title>Entrar — Central Digital UPED</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=b30b0a13">
-<link rel="stylesheet" href="css/movimento.css?v=7e4ff3b7">
+<link rel="stylesheet" href="css/style.css?v=9b16e05f">
+<link rel="stylesheet" href="css/movimento.css?v=eec27e6d">
 <script src="js/inicio.js?v=882ea4aa"></script>
 </head>
 <body>
@@ -47,11 +47,6 @@
 <script src="js/firebase-config.js?v=c62caf6a"></script>
 <script src="js/auth.js?v=1b6b6d79"></script>
 <script>
-  // ?volta=curso.html?id=... : só aceita páginas do próprio portal.
-  function destino() {
-    const volta = new URLSearchParams(location.search).get('volta') || '';
-    return /^[a-z-]+\.html(\?[^#]*)?$/.test(volta) ? volta : 'admin.html';
-  }
   const ERROS = {
     'auth/network-request-failed': 'Sem internet. Confira a conexão e tente de novo.',
     'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos ou troque a senha.',
@@ -78,10 +73,10 @@
     }
     // Deu certo: mostra na hora e já vai abrindo a página.
     const caixa = document.querySelector('.auth-box');
-    caixa.innerHTML = `<div class="entrou" role="status"><h2>Tudo certo!</h2><p><span class="carregando">${destino().startsWith('admin') ? 'Abrindo o painel…' : 'Voltando para a página…'}</span></p></div>`;
+    caixa.innerHTML = `<div class="entrou" role="status"><h2>Tudo certo!</h2><p><span class="carregando">Abrindo a página inicial…</span></p></div>`;
     caixa.firstChild.prepend(desenhoOk());
     guardar('sessionStorage', 'entrou', Date.now());
-    window.location.href = destino();
+    window.location.replace('index.html');
   }
   addEventListener('pageshow', e => { if (e.persisted && entrando) location.reload(); });
   // Manda o link do Firebase para a pessoa criar ou trocar a própria senha.

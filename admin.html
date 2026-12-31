@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="only light">
 <title>Painel — Central Digital UPED</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=b30b0a13">
-<link rel="stylesheet" href="css/movimento.css?v=7e4ff3b7">
+<link rel="stylesheet" href="css/style.css?v=9b16e05f">
+<link rel="stylesheet" href="css/movimento.css?v=eec27e6d">
 <script src="js/inicio.js?v=882ea4aa"></script>
 <link rel="stylesheet" href="css/lista.css?v=a7b7423f">
 </head>
@@ -2777,7 +2777,7 @@
       document.getElementById('abrindoPainel').innerHTML = '<p>Não deu para abrir o painel. Confira a internet.</p><button type="button" class="btn-reto" onclick="location.reload()">Tentar de novo</button>';
       return;
     }
-    if (!usuario) { window.location.replace('login.html?volta=' + encodeURIComponent('admin.html' + location.search)); return; }
+    if (!usuario) { window.location.replace('login.html'); return; }
 
     document.getElementById('abrindoPainel').hidden = true;
     addEventListener('load', () => boasVindas(usuario)); if (document.readyState === 'complete') boasVindas(usuario);

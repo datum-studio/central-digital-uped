@@ -24,7 +24,7 @@ const publicacaoPronta = (async () => {
   const querEditar = new URLSearchParams(location.search).get('editar') === '1';
   const u = await montarSessao(querEditar ? [] : [{ area: 'boletim', rotulo: 'Editar boletim', href: 'boletim.html?editar=1' }]);
   if (ehAdministrador(u)) { document.body.classList.add('pode-imprimir'); elB('btnImprimir').style.display = ''; }
-  if (querEditar && !u) { location.replace('login.html?volta=' + encodeURIComponent('boletim.html?editar=1')); return; }
+  if (querEditar && !u) { location.replace('login.html'); return; }
   if (querEditar && podeEditar('boletim', u)) editorBoletim = u;
   const colecao = db.collection('boletins');
   const snap = await (editorBoletim ? colecao : colecao.where('publicado', '==', true)).get();

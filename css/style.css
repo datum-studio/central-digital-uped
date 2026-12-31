@@ -629,4 +629,7 @@ small{font-size:14px;} .switch-linha small,.admin-section label small{font-size:
 @media(max-width:640px){ .abertura{overflow-x:clip;overflow-y:visible;} }
 :root{--larg:1680px;--lado:clamp(32px,3.4vw,64px);}
 @media(min-width:641px){ .abertura:not(.abertura-home){margin-top:14px;} .abertura:not(.abertura-home) .abertura-mascote img{top:8px;margin:-13px 0 -46px;} .abertura:not(.abertura-home)~.wrap:first-of-type{padding-top:60px;} }
+@media(min-width:1280px){ .abertura:not(.abertura-home) .abertura-mascote img{height:392px;margin-bottom:-70px;} .abertura:not(.abertura-home):not(:has(.busca-caixa,.btn-claro)) .abertura-mascote img{height:352px;} .abertura:not(.abertura-home)~.wrap:first-of-type{padding-top:84px;} }
+@media(min-width:1500px){ .abertura:not(.abertura-home) .abertura-mascote img{height:416px;} .abertura:not(.abertura-home):not(:has(.busca-caixa,.btn-claro)) .abertura-mascote img{height:372px;} }
+@media(min-width:961px) and (max-width:1199px){ .abertura-texto>#atalhos{position:static;margin-top:18px;} }
 .com-lista{max-width:none;}

@@ -21,10 +21,10 @@
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=8f9884db">
-<link rel="stylesheet" href="css/movimento.css?v=37c9afd4">
-<link rel="stylesheet" href="css/curso.css?v=b86be26f">
-<script src="js/inicio.js?v=882ea4aa"></script>
+<link rel="stylesheet" href="css/style.css?v=adedefbd">
+<link rel="stylesheet" href="css/movimento.css?v=a547a02b">
+<link rel="stylesheet" href="css/curso.css?v=677db2ac">
+<script src="js/inicio.js?v=88ae9546"></script>
 </head>
 <body class="pg-curso">
 <header class="barra">
@@ -48,7 +48,7 @@
 
 <main class="wrap">
   <a class="cartaz-logo" href="index.html"><img src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro: página inicial" width="210" height="116"></a>
-  <nav class="volta" id="volta" aria-label="Voltar" hidden><a data-voltar href="educacao.html#curso"><i data-icone="voltar"></i>Voltar para Educação Permanente</a></nav>
+  <nav class="volta" id="volta" aria-label="Voltar" hidden><a data-voltar href="educacao.html#curso"><i data-icone="voltar"></i><span class="so-largo">Voltar para </span>Educação Permanente</a></nav>
 
   <section class="cartaz">
     <div class="cartaz-fundo"></div>
@@ -77,8 +77,8 @@
   </div>
 </footer>
 
-<script src="js/icones.js?v=e6b40181"></script>
-<script src="js/movimento.js?v=6e03aeec"></script>
+<script src="js/icones.js?v=e8be9c6a"></script>
+<script src="js/movimento.js?v=5cbe95fd"></script>
 <script src="js/topo.js?v=f951ac74"></script>
 <script src="js/vendor/firebase-app-compat.js?v=0c898ce8"></script>
 <script src="js/vendor/firebase-auth-compat.js?v=7a96bf1b"></script>
@@ -90,12 +90,13 @@
 <script src="js/email-config.js?v=2e6b3cd2"></script>
 <script src="js/email.js?v=b685d108"></script>
 <script src="js/vendor/qrcode.js?v=6e6189e2"></script>
-<script src="js/curso-divulgar.js?v=152adc6d"></script>
-<script src="js/curso-etapas.js?v=312b769c"></script>
+<script src="js/curso-divulgar.js?v=1c559474"></script>
+<script src="js/curso-etapas.js?v=3a513d8c"></script>
 <script>
   const cursoId = new URLSearchParams(location.search).get('id') || '';
   let curso = null;
   let ehAdmin = false;
+  let lotado = false; // as vagas acabaram
   // Usados pelo controle do curso (js/curso-etapas.js)
   const cursosCache = {};
   let cursoAbertoId = null, inscritosLista = [];
@@ -114,11 +115,12 @@
     const desc = document.getElementById('cursoDesc'), botao = document.getElementById('cursoBotao');
     desc.textContent = curso.descricao || '';
     desc.hidden = !curso.descricao;
-    document.getElementById('cursoSelo').textContent = curso.inscricoesAbertas ? 'Inscrições abertas' : 'Curso UPED';
+    document.getElementById('cursoSelo').textContent = lotado ? 'Vagas esgotadas' : curso.inscricoesAbertas ? 'Inscrições abertas' : 'Curso UPED';
     // No dia do curso, com as inscrições já fechadas, o botão leva à presença.
-    botao.hidden = ehAdmin || !(curso.inscricoesAbertas || curso.checkinAberto);
-    botao.textContent = curso.inscricoesAbertas ? 'Quero me inscrever' : 'Confirmar presença';
-    botao.href = curso.inscricoesAbertas ? '#formInscricao' : '#formCheckin';
+    const inscreve = curso.inscricoesAbertas && !lotado;
+    botao.hidden = ehAdmin || !(inscreve || curso.checkinAberto);
+    botao.textContent = inscreve ? 'Quero me inscrever' : 'Confirmar presença';
+    botao.href = inscreve ? '#formInscricao' : '#formCheckin';
 
     let h = `<ul class="cartaz-info">${quadrosDoCurso(curso).map(([ic, cor, nome, valor, sob, largo]) => `
       <li${largo ? ' class="largo"' : ''}><span class="cartaz-ic ${cor}">${icone(ic)}</span><div><small>${nome}</small><b>${esc(valor)}</b>${sob ? `<span>${esc(sob)}</span>` : ''}</div></li>`).join('')}</ul>`;
@@ -143,7 +145,7 @@
       return;
     }
 
-    if (curso.inscricoesAbertas) {
+    if (inscreve) {
       h += `
       <div class="notif-form" id="formInscricao">
         <h2 class="secao" style="margin-top:0;">Fazer inscrição</h2>
@@ -164,7 +166,7 @@
         <p id="msgInscricao" class="admin-msg"></p>
       </div>`;
     } else {
-      h += '<p class="cartaz-pe">As inscrições deste curso estão fechadas.</p>';
+      h += `<p class="cartaz-pe">${lotado ? 'As vagas deste curso acabaram.' : 'As inscrições deste curso estão fechadas.'}</p>`;
     }
 
     if (curso.checkinAberto) {
@@ -190,6 +192,15 @@
     });
   }
 
+  async function verLotado() {
+    const vagas = Number(curso.vagas) || 0;
+    if (vagas <= 0) return false;
+    try {
+      const doc = await db.collection('vagas').doc(cursoId).get();
+      return doc.exists && doc.data().total >= vagas;
+    } catch (e) { console.error('Vagas:', e); return false; } // sem resposta, a regra ainda segura
+  }
+
   async function inscrever() {
     const msg = document.getElementById('msgInscricao');
     const btn = document.getElementById('btnInscrever');
@@ -203,7 +214,8 @@
     msg.className = 'admin-msg';
     const hash = cpfHash(cpf);
     try {
-      await db.collection('inscricoes').doc(cursoId + '_' + hash).set({
+      const id = cursoId + '_' + hash, lote = db.batch();
+      lote.set(db.collection('inscricoes').doc(id), {
         cursoId,
         nome,
         cpfHash: hash,
@@ -213,6 +225,13 @@
         cargo: document.getElementById('iCargo').value.trim().slice(0, 80),
         criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
       });
+      // Com limite, a contagem sobe na mesma gravação. Quem recusa a mais é a regra do banco.
+      if (Number(curso.vagas) > 0) {
+        const mais1 = firebase.firestore.FieldValue.increment(1);
+        lote.set(db.collection('vagas_controle').doc(cursoId), { total: mais1, ultima: id }, { merge: true });
+        lote.set(db.collection('vagas').doc(cursoId), { total: mais1 }, { merge: true });
+      }
+      await lote.commit();
       emailInscricao({
         para: document.getElementById('iEmail').value.trim(),
         nome, curso: curso.titulo || '',
@@ -227,6 +246,8 @@
         </div>`;
     } catch (e) {
       console.error('Erro na inscrição:', e);
+      // A última vaga pode ter saído enquanto a pessoa preenchia
+      if (await verLotado()) { erro('As vagas deste curso acabaram. Se você já se inscreveu, está tudo certo.'); return; }
       erro('Não foi possível concluir. Se você já se inscreveu, está tudo certo. Se não, tente de novo.');
       btn.disabled = false;
     }
@@ -281,7 +302,7 @@
         return;
       }
       curso = doc.data();
-      render();
+      return verLotado().then(sim => { lotado = sim; render(); });
     }).catch(e => {
       console.error('Erro ao carregar curso:', e);
       document.getElementById('conteudo').innerHTML = `<p class="cartaz-pe">Não foi possível carregar (${esc(e.code || e.message)}).</p>`;
@@ -289,5 +310,6 @@
   }
 </script>
 <script src="js/resposta.js?v=df5ca75a"></script>
+<script src="js/app.js?v=772fce94"></script>
 </body>
 </html>

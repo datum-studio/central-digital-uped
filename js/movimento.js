@@ -22,13 +22,13 @@ const celular = matchMedia('(max-width: 900px)');
   });
 })();
 
-// ---- Troca de ícone com desfoque ----
+// ---- Troca de ícone ----
 function trocarIcone(alvo, nome) {
   const velho = alvo.querySelector('.icone');
   if (!velho) return;
   const novo = elem(icone(nome));
   if (!MOV()) { velho.replaceWith(novo); return; }
-  const some = { opacity: 0, filter: 'blur(7px)', transform: 'scale(.5)' }, inteiro = { opacity: 1, filter: 'blur(0)', transform: 'scale(1)' };
+  const some = { opacity: 0, transform: 'scale(.5)' }, inteiro = { opacity: 1, transform: 'scale(1)' };
   velho.animate([inteiro, some], { duration: 130, easing: 'ease-in' }).finished.catch(() => {}).then(() => {
     velho.replaceWith(novo);
     novo.animate([some, inteiro], { duration: 220, easing: 'ease-out' });
@@ -68,7 +68,7 @@ const avisar = (function () {
     const lista = vivos().reverse(); // o mais novo na frente
     let soma = 0;
     lista.forEach((a, k) => {
-      a.style.zIndex = 10 - k;
+      a.style.zIndex = 10 - k; a.classList.toggle('atras', k > 0 && !aberta);
       a.style.transform = aberta ? `translateY(${-soma}px)` : `translateY(${-k * 13}px) scale(${1 - k * .06})`;
       a.style.opacity = aberta ? 1 : 1 - k * .1;
       soma += a.offsetHeight + 8;
@@ -244,7 +244,8 @@ function expandirPara(cartao, url) {
   const cor = getComputedStyle(cartao.matches('.agenda-linha') ? document.querySelector('.abertura') : bloco).backgroundColor;
   const fundo = elem('<div class="expande"></div>'); fundo.style.background = cor; document.body.append(fundo);
   const op = { duration: 300, easing: 'cubic-bezier(.3,0,.15,1)', fill: 'forwards' };
-  fundo.animate([{ clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 20px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], op);
+  fundo.style.transformOrigin = '0 0';
+  fundo.animate([{ transform: `translate(${r.left}px,${r.top}px) scale(${r.width / innerWidth},${r.height / innerHeight})` }, { transform: 'none' }], op);
   const img = bloco.querySelector('img');
   let copia;
   if (img) {

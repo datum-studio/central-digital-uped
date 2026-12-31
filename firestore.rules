@@ -171,6 +171,43 @@ service cloud.firestore {
         && id == d.cursoId + '_' + d.cpfHash;
     }
 
+    // Curso com limite de vagas: a inscrição só entra junto com +1 na contagem do curso, e a
+    // contagem não passa do limite. Vagas 0 ou em branco = sem limite.
+    function limiteDe(cursoId) {
+      let v = get(/databases/$(database)/documents/cursos/$(cursoId)).data.get("vagas", 0);
+      return v is number ? v : 0;
+    }
+    function temVaga(id) {
+      let cursoId = request.resource.data.cursoId;
+      return limiteDe(cursoId) <= 0
+        || getAfter(/databases/$(database)/documents/vagas_controle/$(cursoId)).data.ultima == id;
+    }
+
+    // Quantas pessoas já se inscreveram em cada curso com limite, em dois documentos:
+    //   vagas/{curso}           { total }          aberto: é só um número, para a página dizer que lotou
+    //   vagas_controle/{curso}  { total, ultima }  fechado: "ultima" é o id da inscrição e leva o cpfHash
+    // De fora, só soma 1, e só na mesma gravação de uma inscrição nova. O painel acerta o total.
+    match /vagas/{cursoId} {
+      allow get: if true;
+      allow list: if membro();
+      allow write: if pode("cursos", []);
+      allow create, update: if request.resource.data.keys().hasOnly(["total"])
+                    && request.resource.data.total == getAfter(/databases/$(database)/documents/vagas_controle/$(cursoId)).data.total
+                    && existsAfter(/databases/$(database)/documents/inscricoes/$(getAfter(/databases/$(database)/documents/vagas_controle/$(cursoId)).data.ultima))
+                    && !exists(/databases/$(database)/documents/inscricoes/$(getAfter(/databases/$(database)/documents/vagas_controle/$(cursoId)).data.ultima));
+    }
+    match /vagas_controle/{cursoId} {
+      allow read, write: if pode("cursos", []);
+      allow create, update: if request.resource.data.keys().hasOnly(["total", "ultima"])
+                    && request.resource.data.total == (resource == null ? 0 : resource.data.total) + 1
+                    && request.resource.data.total <= limiteDe(cursoId)
+                    && request.resource.data.total == getAfter(/databases/$(database)/documents/vagas/$(cursoId)).data.total
+                    && request.resource.data.ultima is string
+                    && request.resource.data.ultima.matches('^' + cursoId + '_[0-9a-f]{32}$')
+                    && !exists(/databases/$(database)/documents/inscricoes/$(request.resource.data.ultima))
+                    && existsAfter(/databases/$(database)/documents/inscricoes/$(request.resource.data.ultima));
+    }
+
     // Inscrições — qualquer pessoa se inscreve sem login, desde que as inscrições
     // daquele curso estejam abertas. Só quem tem o módulo Cursos lê, altera e apaga, e também
     // pode inscrever alguém pelo painel, mesmo com as inscrições fechadas.
@@ -187,6 +224,7 @@ service cloud.firestore {
                     && request.resource.data.nome is string
                     && request.resource.data.nome.size() >= 3 && request.resource.data.nome.size() <= 120
                     && idDaPessoa(id)
+                    && temVaga(id)
                     && request.resource.data.email is string && request.resource.data.email.size() <= 150
                     && request.resource.data.telefone is string && request.resource.data.telefone.size() <= 30
                     && request.resource.data.setor is string && request.resource.data.setor.size() <= 80

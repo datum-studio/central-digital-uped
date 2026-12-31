@@ -6,13 +6,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
 <title>Certificados — Central Digital UPED</title>
+<meta name="description" content="Busque o seu certificado ou confira um código.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="UPED">
+<meta property="og:title" content="Certificados UPED">
+<meta property="og:description" content="Busque o seu certificado ou confira um código.">
+<meta property="og:image" content="https://centraldigitaluped.datumstudio.com.br/img/visual/central-previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=8f9884db">
-<link rel="stylesheet" href="css/movimento.css?v=37c9afd4">
+<link rel="stylesheet" href="css/style.css?v=adedefbd">
+<link rel="stylesheet" href="css/movimento.css?v=a547a02b">
 <script src="js/porteiro.js?v=8cbdf296" data-aberta></script>
-<script src="js/inicio.js?v=882ea4aa"></script>
+<script src="js/inicio.js?v=88ae9546"></script>
 </head>
 <body>
 <header class="barra">
@@ -37,7 +48,7 @@
 <section class="abertura b-verde">
   <div class="abertura-dentro">
     <div class="abertura-texto">
-      <nav class="volta so-equipe" aria-label="Voltar"><a data-voltar href="educacao.html"><i data-icone="voltar"></i>Voltar para Educação Permanente</a></nav>
+      <nav class="volta so-equipe" aria-label="Voltar"><a data-voltar href="educacao.html"><i data-icone="voltar"></i><span class="so-largo">Voltar para </span>Educação Permanente</a></nav>
       <h1>Certificados</h1>
       <p class="lema">Baixe o seu com o CPF</p>
       <div id="atalhos"></div>
@@ -90,8 +101,8 @@
   </div>
 </footer>
 
-<script src="js/icones.js?v=e6b40181"></script>
-<script src="js/movimento.js?v=6e03aeec"></script>
+<script src="js/icones.js?v=e8be9c6a"></script>
+<script src="js/movimento.js?v=5cbe95fd"></script>
 <script src="js/topo.js?v=f951ac74"></script>
 <script src="js/vendor/firebase-app-compat.js?v=0c898ce8"></script>
 <script src="js/vendor/firebase-auth-compat.js?v=7a96bf1b"></script>
@@ -112,11 +123,11 @@
   const campoCpf = document.getElementById('cpf');
   campoCpf.addEventListener('input', () => { campoCpf.value = formatarCpf(campoCpf.value); });
 
-  const linhaCert = (titulo, detalhe, href) => `
+  const linhaCert = (titulo, detalhe, href, codigo) => `
     <div class="cert-item">
       <div>
         <p class="doc-title" style="margin:0;">${esc(titulo)}</p>
-        <p class="doc-meta" style="margin:0;">${detalhe.filter(Boolean).map(esc).join(' · ')}</p>
+        <p class="doc-meta" style="margin:0;">${detalhe.filter(Boolean).map(esc).concat(codigo ? `código <span class="codigo">${esc(codigo)}</span>` : []).join(' · ')}</p>
       </div>
       ${href ? `<a class="btn-toggle editar" href="${esc(href)}" target="_blank" rel="noopener">Abrir certificado</a>` : ''}
     </div>`;
@@ -145,7 +156,7 @@
       if (quantos) {
         res.innerHTML = `<p class="doc-meta" style="margin:16px 0 8px;">${esc(doc.data().nome || '')}</p>` +
           [...itens].sort((a, b) => (b.data || '').localeCompare(a.data || ''))
-            .map(i => linhaCert(i.cursoTitulo, [i.cargaHoraria, dataBr(i.data), 'código ' + i.codigo], 'certificado.html?codigo=' + encodeURIComponent(i.codigo))).join('');
+            .map(i => linhaCert(i.cursoTitulo, [i.cargaHoraria, dataBr(i.data)], 'certificado.html?codigo=' + encodeURIComponent(i.codigo), i.codigo)).join('');
       }
     } catch (e) {
       if (esta !== buscaAtual) return;
@@ -161,7 +172,7 @@
       const achados = lista.filter(x => x.codigo), avisos = lista.filter(x => x.aviso), falhas = lista.filter(x => x.falhou);
       if (!quantos && achados.length) res.insertAdjacentHTML('beforeend', `<p class="doc-meta" style="margin:16px 0 8px;">${esc(achados[0].nome)}</p>`);
       res.insertAdjacentHTML('beforeend',
-        achados.map(x => linhaCert(x.curso.nome, [x.curso.carga, x.curso.data, 'código ' + x.codigo], `certificado.html?curso=${x.curso.id}&c=${encodeURIComponent(x.codigo)}`)).join('')
+        achados.map(x => linhaCert(x.curso.nome, [x.curso.carga, x.curso.data], `certificado.html?curso=${x.curso.id}&c=${encodeURIComponent(x.codigo)}`, x.codigo)).join('')
         + avisos.map(x => linhaCert(x.curso.nome, [x.aviso])).join('')
         + falhas.map(x => `<p class="doc-meta" style="margin:10px 0 0;">Não deu para consultar ${esc(x.curso.nome)} agora. <a href="${esc(x.curso.site)}" target="_blank" rel="noopener">Ver no site do curso</a></p>`).join(''));
       if (!quantos && !achados.length && !avisos.length && !falhas.length && !falhou) {
@@ -177,7 +188,7 @@
   const codigoNaUrl = (new URLSearchParams(location.search).get('v') || '').trim().toUpperCase();
   if (codigoNaUrl) {
     document.getElementById('codigo').value = codigoNaUrl;
-    setTimeout(() => { validar(); document.getElementById('codigo').scrollIntoView({ behavior: 'smooth' }); }, 60);
+    setTimeout(() => { validar(); document.getElementById('codigo').scrollIntoView({ behavior: MOV() ? 'smooth' : 'auto' }); }, 60);
   }
 
   async function validar() {
@@ -216,5 +227,6 @@
   montarSessao([{ area: 'cursos', rotulo: 'Editar cursos' }]);
 </script>
 <script src="js/resposta.js?v=df5ca75a"></script>
+<script src="js/app.js?v=772fce94"></script>
 </body>
 </html>

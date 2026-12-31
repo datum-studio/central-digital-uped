@@ -54,12 +54,21 @@ function horaCurta(h) {
 function horarioComunicado(d) {
   return horaCurta(d.horaInicio) + (d.horaInicio && d.horaFim ? ' às ' + horaCurta(d.horaFim) : '');
 }
-// 'Sexta, 08/01, 10h às 12h, Sala de Reuniões'. Os antigos mostram o texto que foi digitado.
+// '2026-01-08' -> 'quinta, 8 de janeiro'. O ano só aparece quando não é o atual.
+function diaExtenso(iso, comAno) {
+  const d = new Date(iso + 'T12:00:00'), ano = d.getFullYear();
+  return d.toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0] + ', ' + d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
+    + ((comAno === undefined ? ano !== new Date().getFullYear() : comAno) ? ' de ' + ano : '');
+}
+function periodoExtenso(ini, fim) {
+  const mesmoAno = ini.slice(0, 4) === fim.slice(0, 4);
+  return `De ${diaExtenso(ini, mesmoAno ? false : true)}, até ${diaExtenso(fim)}`;
+}
+// 'Quinta, 8 de janeiro, 10h às 12h, Sala de Reuniões'. Os antigos mostram o texto que foi digitado.
 function quandoComunicado(d) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d.dataEvento || '');
   if (!m) return [d.quando, d.local].filter(Boolean).join(', ');
-  const dia = new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0];
-  const curta = s => s.slice(8) + '/' + s.slice(5, 7) + (+s.slice(0, 4) === new Date().getFullYear() ? '' : '/' + s.slice(0, 4));
-  if (d.dataFim > d.dataEvento) return [`De ${curta(d.dataEvento)} a ${curta(d.dataFim)}`, horarioComunicado(d), d.local].filter(Boolean).join(', ');
-  return [dia[0].toUpperCase() + dia.slice(1), curta(d.dataEvento), horarioComunicado(d), d.local].filter(Boolean).join(', ');
+  if (d.dataFim > d.dataEvento) return [periodoExtenso(d.dataEvento, d.dataFim), horarioComunicado(d), d.local].filter(Boolean).join(', ');
+  const dia = diaExtenso(d.dataEvento);
+  return [dia[0].toUpperCase() + dia.slice(1), horarioComunicado(d), d.local].filter(Boolean).join(', ');
 }

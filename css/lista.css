@@ -11,9 +11,9 @@
 .lista-janela ul{margin:0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;outline:none;scrollbar-width:thin;scrollbar-color:#A9B1CF transparent;}
 .lista-janela li{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:8px 12px;box-sizing:border-box;border-radius:11px;font-size:16px;line-height:1.35;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .lista-janela li.marcado,.lista-janela li:active{background:#E7EAFB;} .lista-janela li[aria-selected=true]{font-weight:700;color:#3842B4;} .lista-janela li svg{flex:none;} .lista-janela li[aria-disabled=true]{color:#6B7290;cursor:default;}
-.lista-janela.embaixo{inset:auto 0 0;width:100%;max-width:none;max-height:75vh;padding:20px 12px calc(16px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;box-shadow:none;} .lista-janela.embaixo::backdrop{background:rgba(18,22,62,.58);}
+.lista-janela.embaixo{inset:auto 0 0;width:100%;max-width:none;max-height:75vh;max-height:75svh;padding:20px 12px calc(16px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;box-shadow:none;} .lista-janela.embaixo::backdrop{background:rgba(18,22,62,.58);}
 .lista-janela.embaixo li{min-height:54px;font-size:17px;} .lista-titulo{margin:0 12px 10px;font-weight:700;font-size:20px;color:#3842B4;}
-@media(prefers-reduced-motion:no-preference){ .lista-janela.embaixo[open]{animation:lista-sobe .22s cubic-bezier(.2,.8,.3,1);} .lista-janela:not(.embaixo)[open]{animation:lista-abre .12s ease-out;} }
+@media(prefers-reduced-motion:no-preference){ .lista-janela.embaixo[open]{animation:lista-sobe .22s cubic-bezier(.2,.8,.3,1);} .lista-janela.embaixo[open]::backdrop{animation:lista-abre .22s ease-out;} .lista-janela:not(.embaixo)[open]{animation:lista-abre .12s ease-out;} }
 @keyframes lista-sobe{from{transform:translateY(60%);opacity:.4;}} @keyframes lista-abre{from{opacity:0;}}
 /* "Tem certeza?" do Boletim */
 .pergunta{position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 32px));height:fit-content;box-sizing:border-box;padding:24px;border:0;border-radius:24px;background:#fff;color:#1B2153;box-shadow:0 30px 80px rgba(18,22,62,.4);} .pergunta::backdrop{background:rgba(18,22,62,.58);}

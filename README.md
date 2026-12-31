@@ -91,6 +91,8 @@ alertas/metas-seguranca  → { ativo: false, metas: [{ texto, visivel }] }   (qu
 indicadores/{id}         → { nome, mes (AAAA-MM), valor, meta, unidade, sentido (maior|menor), observacao, ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; um lançamento por indicador/mês)
 notificacoes/{id}        → { tipo, dataEvento, setor, descricao, dano, contato, status (nova|analise|concluida), criadoEm }   (a equipe CRIA; só Qualidade/Direção/admin leem, alteram e excluem)
 cursos/{id}              → { titulo, descricao, dataInicio, dataFim, cargaHoraria, horario, local, instrutor, vagas, inscricoesAbertas, checkinAberto, assinaturaImg (PNG em base64), assinaturaNome, assinaturaCargo, textoCertificado, ativo, atualizadoEm, atualizadoPor }   (escreve quem tem o módulo Cursos; cada curso abre pelo link; a lista é da equipe)
+vagas/{cursoId}          → { total }   (inscritos de curso com limite; só o número, aberto pelo id)
+vagas_controle/{cursoId} → { total, ultima }   (confere o limite; só o módulo Cursos lê)
 inscricoes/{cursoId}_{cpfHash} → { cursoId, nome, cpfHash, email, telefone, setor, cargo, criadoEm, presente, presenteEm, presentePor }   (criação pública enquanto as inscrições estiverem abertas; leitura de quem tem o módulo Cursos)
 checkins/{cursoId}_{cpfHash}   → { cursoId, nome, cpfHash, em }   (criação pública enquanto o check-in estiver aberto; leitura de quem tem o módulo Cursos)
 certificados/{cpfHash}   → { nome, itens: [ { codigo, cursoId, cursoTitulo, cargaHoraria, data } ] }   (get público pelo id; a coleção não pode ser listada)
@@ -151,8 +153,11 @@ A assinatura é guardada como PNG em base64 dentro do documento do curso, porque
 Firebase Storage exigiria o plano Blaze. O navegador reduz a imagem antes de salvar;
 o limite do Firestore é 1 MB por documento.
 
-O campo de vagas é informativo: como a lista de inscritos é privada, a página de
-inscrição não tem como contar quantas vagas restam e não bloqueia sozinha.
+Com limite de vagas, a inscrição pelo link fecha sozinha quando lota. Quem garante é a regra
+do banco: cada inscrição grava junto +1 em `vagas/{id}` (`{ total }`, aberto) e em
+`vagas_controle/{id}` (`{ total, ultima }`, só o módulo Cursos lê, porque `ultima` leva o
+cpfHash). Pelo painel dá para inscrever além do limite. Ao abrir o curso, o painel acerta a
+contagem (`acertarVagas`, em `js/curso-etapas.js`). Vagas 0 = sem limite.
 
 O certificado usa a **mesma arte aprovada** nas capacitações de Punção Intraóssea e
 Doenças Infecciosas e Febris. A arte virou um fundo genérico (`js/cert-arte.js`):
@@ -250,6 +255,23 @@ Os números entram sozinhos, do Sistema de Plantão (`uped-plantao`) e das plani
 site". A equipe só vê as semanas publicadas. Só aparecem semanas completas (7 dias,
 diurno e noturno). Exige o bloco `boletins` do `firestore.rules` publicado no Firebase.
 As imagens ficam em `img/boletim/` e a parte de publicar em `js/boletim-publicacao.js`.
+
+## Aplicativo no celular
+
+- Nome, cor e ícones: `app.webmanifest` e `img/app/`. O convite para instalar e a atualização ao voltar: `js/app.js`.
+- **Não criar service worker** (cópia do portal guardada no aparelho): prenderia a equipe em versão antiga e deixaria no celular dados que exigem login. O app sempre abre o que está publicado.
+- Página nova da equipe leva no `<head>` as linhas `manifest`, `apple-touch-icon` e `apple-mobile-web-app-title`, e `js/app.js` no fim.
+- As páginas abertas (curso e certificados) não oferecem instalar.
+
+## Detalhes do visual
+
+- **Cor principal**: azul `--navy`. Cinzas, linhas e sombras puxam para ele. As cores das áreas (`b-*`, `c-*`) ficam.
+- **Botão** numa linha só. Texto longo: encurtar, ou esconder o começo no celular com `so-largo`.
+- **Contorno do foco**: usa `--foco`. Bloco colorido novo define a sua; cartão branco dentro dele volta para `--navy`.
+- **Tempo**: o que se sobrepõe usa `--entra` e `--sai`. Animar só `transform` e `opacity`.
+- **Altura da tela** em `svh` ou `dvh`. **Datas** por extenso com `diaExtenso` (`js/comunicados.js`).
+- **Códigos**: classe `codigo` (zero cortado, fonte Inter em `css/codigo.woff2`, licença OFL).
+- **Página nova** leva as linhas `og:` no `<head>`. A capa é `img/visual/central-previa.jpg`.
 
 ## Segurança
 

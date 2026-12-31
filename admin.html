@@ -6,12 +6,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
 <title>Painel — Central Digital UPED</title>
+<meta name="description" content="Onde a equipe autorizada atualiza a Central.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="UPED">
+<meta property="og:title" content="Painel da Central Digital UPED">
+<meta property="og:description" content="Onde a equipe autorizada atualiza a Central.">
+<meta property="og:image" content="https://centraldigitaluped.datumstudio.com.br/img/visual/central-previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="app.webmanifest?v=56874bf7">
+<link rel="apple-touch-icon" href="img/app/app-iphone-180.png">
+<meta name="apple-mobile-web-app-title" content="Central UPED">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=8f9884db">
-<link rel="stylesheet" href="css/movimento.css?v=37c9afd4">
-<script src="js/inicio.js?v=882ea4aa"></script>
-<link rel="stylesheet" href="css/lista.css?v=a7b7423f">
-<link rel="stylesheet" href="css/curso.css?v=b86be26f">
+<link rel="stylesheet" href="css/style.css?v=adedefbd">
+<link rel="stylesheet" href="css/movimento.css?v=a547a02b">
+<script src="js/inicio.js?v=88ae9546"></script>
+<link rel="stylesheet" href="css/lista.css?v=8bbf111e">
+<link rel="stylesheet" href="css/curso.css?v=677db2ac">
 </head>
 <body>
   <header class="painel-topo">
@@ -568,7 +582,7 @@
       <div class="area-topo" id="topo-contato">
         <div>
           <h3>Contatos</h3>
-          <p class="area-intro">Página aberta na internet: não coloque telefone pessoal.</p>
+          <p class="area-intro">Toda a equipe vê: não coloque telefone pessoal.</p>
         </div>
         <button class="btn-novo" onclick="novoItem('contato')">+ Novo contato</button>
       </div>
@@ -649,16 +663,16 @@
 <script src="js/cert.js?v=3aa3932d"></script>
 <script src="js/email-config.js?v=2e6b3cd2"></script>
 <script src="js/email.js?v=b685d108"></script>
-<script src="js/comunicados.js?v=84963a6e"></script>
+<script src="js/comunicados.js?v=1b5a1c5f"></script>
 <script src="js/ideias.js?v=4247298d"></script>
-<script src="js/icones.js?v=e6b40181"></script>
-<script src="js/movimento.js?v=6e03aeec"></script>
+<script src="js/icones.js?v=e8be9c6a"></script>
+<script src="js/movimento.js?v=5cbe95fd"></script>
 <script src="js/cardapio.js?v=e69cb67c"></script>
 <script src="js/metas.js?v=247f9ec8"></script>
 <script src="js/vendor/qrcode.js?v=6e6189e2"></script>
-<script src="js/curso-divulgar.js?v=152adc6d"></script>
-<script src="js/curso-etapas.js?v=312b769c"></script>
-<script src="js/listas.js?v=b890ef83"></script>
+<script src="js/curso-divulgar.js?v=1c559474"></script>
+<script src="js/curso-etapas.js?v=3a513d8c"></script>
+<script src="js/listas.js?v=58edfa4f"></script>
 <script>
   const DIAS = [
     { key: 'segunda', label: 'Segunda' }, { key: 'terca', label: 'Terça' },
@@ -747,7 +761,7 @@
 
   // Roda "seguir" na hora ou, se há algo digitado, só depois de a pessoa confirmar.
   async function antesDeSair(seguir) {
-    if (formSujo && !await confirmar('O que você digitou ainda não foi salvo.', 'Sair sem salvar')) return;
+    if (formSujo && !await confirmar('O que você digitou ainda não foi salvo.', 'Descartar')) return;
     formSujo = false;
     return seguir();
   }
@@ -813,11 +827,11 @@
     if (!def) return;
     const dentro = estado.curso || (estado.form && estado.form !== 'acesso'); // o acesso abre por cima da lista
     const partes = dentro
-      ? [`<a href="${enderecoDe({ area: estado.area })}" data-ir="${estado.area}">${icone('voltar')}Voltar para ${def.titulo}</a>`, '<a href="admin.html" data-ir="">Painel</a>']
+      ? [`<a href="${enderecoDe({ area: estado.area })}" data-ir="${estado.area}">${icone('voltar')}<span class="so-largo">Voltar para </span>${def.titulo}</a>`, '<a href="admin.html" data-ir="">Painel</a>']
       : [`<a href="admin.html" data-ir="">${icone('voltar')}Voltar para o painel</a>`];
     const pagina = estado.curso ? 'curso.html?id=' + encodeURIComponent(estado.curso) : def.pagina;
     el.innerHTML = '<div class="trilha-partes">' + partes.join('') + '</div>'
-      + (pagina ? `<a class="trilha-ver" href="${esc(pagina)}">${pagina === 'index.html' ? 'Ver na Home' : 'Ver a página'}</a>` : '');
+      + (pagina ? `<a class="trilha-ver" href="${esc(pagina)}">${pagina === 'index.html' ? 'Ver<span class="so-largo"> na Home</span>' : 'Ver<span class="so-largo"> a página</span>'}</a>` : '');
     el.querySelectorAll('[data-ir]').forEach(a => a.addEventListener('click', ev => {
       ev.preventDefault();
       ir(a.dataset.ir ? { area: a.dataset.ir } : {});
@@ -2075,6 +2089,8 @@
     try {
       if (cursoEditandoId) {
         await db.collection('cursos').doc(cursoEditandoId).update(dados);
+        cursosCache[cursoEditandoId] = { ...cursosCache[cursoEditandoId], ...dados };
+        acertarVagas(cursoEditandoId);
         msg.textContent = 'Curso atualizado!';
       } else {
         const ref = await db.collection('cursos').add({ ...dados, ativo: true });
@@ -2094,7 +2110,7 @@
   // Todo curso novo é anunciado no UPED News da Home.
   // Se quiser tirar do ar, basta ocultar o aviso em Direção Comunica, no painel.
   async function avisarNoNews(id, dados) {
-    const quando = dataBr(dados.dataInicio) + (dados.dataFim && dados.dataFim !== dados.dataInicio ? ' a ' + dataBr(dados.dataFim) : '');
+    const [quando] = datasDoCurso(dados);
     const partes = [quando, dados.horario, dados.local, dados.cargaHoraria && 'Carga horária: ' + dados.cargaHoraria]
       .filter(Boolean).join(' · ');
     const link = linkDoCurso(id);
@@ -2166,6 +2182,7 @@
       const itens = snap.docs.map(doc => {
         const d = doc.data();
         cursosCache[doc.id] = d;
+        if (d.inscricoesAbertas) acertarVagas(doc.id, { soSeFaltar: true });
         return { id: doc.id, ...d };
       }).sort((a, b) => (b.dataInicio || '').localeCompare(a.dataInicio || ''));
       if (itens.length === 0) { el.innerHTML = '<p class="doc-meta">Nenhum curso cadastrado ainda.</p>'; return; }
@@ -2765,7 +2782,7 @@
     const el = document.getElementById('codigoEquipe'), c = codigoAtual;
     el.innerHTML = !c
       ? `<p>Com um código, cada pessoa da equipe cria o próprio acesso.</p><div class="codigo-botoes"><button type="button" class="btn-toggle editar" onclick="trocarCodigo()">Criar código</button></div>`
-      : `<div><p class="doc-meta">Código da equipe${c.aberto ? '' : ' (cadastros pausados)'}</p><p class="codigo-valor ${c.aberto ? '' : 'desligado'}">${esc(mostrarCodigo(c.codigo))}</p></div>
+      : `<div><p class="doc-meta">Código da equipe${c.aberto ? '' : ' (cadastros pausados)'}</p><p class="codigo codigo-valor ${c.aberto ? '' : 'desligado'}">${esc(mostrarCodigo(c.codigo))}</p></div>
         <div class="codigo-botoes">${c.aberto ? '<button type="button" class="btn-toggle editar" onclick="copiarConvite()">Copiar convite</button>' : ''}
           <button type="button" class="btn-toggle quieto" onclick="trocarCodigo()">Trocar código</button>
           <button type="button" class="btn-toggle quieto" onclick="pausarCodigo()">${c.aberto ? 'Pausar cadastros' : 'Voltar a aceitar'}</button></div>`;
@@ -2908,5 +2925,6 @@
 </script>
 <script src="js/lista.js?v=fefe8545"></script>
 <script src="js/resposta.js?v=df5ca75a"></script>
+<script src="js/app.js?v=772fce94"></script>
 </body>
 </html>

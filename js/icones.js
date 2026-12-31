@@ -1,6 +1,8 @@
 // Ícones do portal (Lucide, licença ISC: https://lucide.dev/license).
 // No HTML: <i data-icone="lupa"></i>. No JavaScript: icone('lupa').
 const ICONES = {
+  celular: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" />',
+  compartilharIphone: '<path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />',
   local: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" />',
   mais: '<path d="M5 12h14" /> <path d="M12 5v14" />',
   pontos: '<circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" />',

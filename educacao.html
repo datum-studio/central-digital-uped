@@ -6,13 +6,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
 <title>Educação Permanente — Central Digital UPED</title>
+<meta name="description" content="Cursos, treinamentos e materiais para a equipe.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="UPED">
+<meta property="og:title" content="Educação Permanente da UPED">
+<meta property="og:description" content="Cursos, treinamentos e materiais para a equipe.">
+<meta property="og:image" content="https://centraldigitaluped.datumstudio.com.br/img/visual/central-previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="app.webmanifest?v=56874bf7">
+<link rel="apple-touch-icon" href="img/app/app-iphone-180.png">
+<meta name="apple-mobile-web-app-title" content="Central UPED">
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=8f9884db">
-<link rel="stylesheet" href="css/movimento.css?v=37c9afd4">
+<link rel="stylesheet" href="css/style.css?v=adedefbd">
+<link rel="stylesheet" href="css/movimento.css?v=a547a02b">
 <script src="js/porteiro.js?v=8cbdf296"></script>
-<script src="js/inicio.js?v=882ea4aa"></script>
+<script src="js/inicio.js?v=88ae9546"></script>
 </head>
 <body>
 <header class="barra">
@@ -37,7 +51,7 @@
 <section class="abertura b-verde">
   <div class="abertura-dentro">
     <div class="abertura-texto">
-      <nav class="volta" aria-label="Voltar"><a href="index.html"><i data-icone="voltar"></i>Voltar para a Central Digital</a></nav>
+      <nav class="volta" aria-label="Voltar"><a href="index.html"><i data-icone="voltar"></i><span class="so-largo">Voltar para a </span>Central Digital</a></nav>
       <h1>Educação Permanente</h1>
       <p class="lema">Aprender hoje para cuidar cada vez melhor!</p>
       <div class="busca-caixa"><i data-icone="lupa"></i><input type="search" id="busca" class="pops-busca" placeholder="Buscar curso, treinamento ou material..." aria-label="Buscar curso, treinamento ou material" autocomplete="off"></div>
@@ -80,8 +94,8 @@
   </div>
 </footer>
 
-<script src="js/icones.js?v=e6b40181"></script>
-<script src="js/movimento.js?v=6e03aeec"></script>
+<script src="js/icones.js?v=e8be9c6a"></script>
+<script src="js/movimento.js?v=5cbe95fd"></script>
 <script src="js/topo.js?v=f951ac74"></script>
 <script src="js/vendor/firebase-app-compat.js?v=0c898ce8"></script>
 <script src="js/vendor/firebase-auth-compat.js?v=7a96bf1b"></script>
@@ -89,8 +103,8 @@
 <script src="js/firebase-config.js?v=c62caf6a"></script>
 <script src="js/auth.js?v=7a87dd62"></script>
 <script src="js/sessao.js?v=28518903"></script>
-<script src="js/comunicados.js?v=84963a6e"></script>
-<script src="js/agenda.js?v=55c58d23"></script>
+<script src="js/comunicados.js?v=1b5a1c5f"></script>
+<script src="js/agenda.js?v=81dccf2c"></script>
 <script>
   const ABAS = [
     { id: 'curso', nome: 'Cursos com certificado', vazio: 'Nenhum curso cadastrado ainda.' },
@@ -102,6 +116,7 @@
   const MESES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
   let itens = [];
   let cursos = [];
+  let contagem = {}; // inscritos por curso com limite de vagas
   let abaAtiva = (ABAS.find(a => a.id === location.hash.slice(1)) || ABAS[0]).id;
 
   function esc(s) {
@@ -211,6 +226,12 @@
   }
 
 
+  function quandoCurso(c) {
+    if (!c.dataInicio) return '';
+    const t = c.dataFim > c.dataInicio ? periodoExtenso(c.dataInicio, c.dataFim) : diaExtenso(c.dataInicio);
+    return t[0].toUpperCase() + t.slice(1) + (c.horario ? ', ' + c.horario : '');
+  }
+
   function dataBr(iso) {
     return /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reverse().join('/') : '';
   }
@@ -229,17 +250,18 @@
     }
     const ordem = [...lista].sort((a, b) => (b.dataInicio || '').localeCompare(a.dataInicio || ''));
     h += '<div class="pops-grid" style="margin-top:14px;">' + ordem.map(c => {
-      const aberto = c.inscricoesAbertas === true;
+      const lotado = c.inscricoesAbertas === true && Number(c.vagas) > 0 && contagem[c.id] >= Number(c.vagas);
+      const aberto = c.inscricoesAbertas === true && !lotado;
       const checkin = c.checkinAberto === true;
       return `
         <div class="pop-card">
           <div class="pop-topo">
-            <span class="pop-categoria">${aberto ? 'Inscrições abertas' : checkin ? 'Em andamento' : passou({ data: c.dataFim || c.dataInicio }) ? 'Encerrado' : 'Inscrições fechadas'}</span>
+            <span class="pop-categoria">${lotado ? 'Vagas esgotadas' : aberto ? 'Inscrições abertas' : checkin ? 'Em andamento' : passou({ data: c.dataFim || c.dataInicio }) ? 'Encerrado' : 'Inscrições fechadas'}</span>
             ${checkin ? '<span class="badge-new">CHECK-IN</span>' : ''}
           </div>
           <p class="doc-title">${esc(c.titulo)}</p>
           ${c.descricao ? `<p class="pop-desc">${esc(c.descricao)}</p>` : ''}
-          <p class="doc-meta">${dataBr(c.dataInicio)}${c.dataFim ? ' a ' + dataBr(c.dataFim) : ''}${c.cargaHoraria ? ' · ' + esc(c.cargaHoraria) : ''}</p>
+          <p class="doc-meta">${esc(quandoCurso(c))}${c.cargaHoraria ? ' · ' + esc(c.cargaHoraria) : ''}</p>
           ${c.local ? `<p class="doc-meta">${esc(c.local)}</p>` : ''}
           <a class="btn-block" style="display:block;text-align:center;text-decoration:none;" href="curso.html?id=${encodeURIComponent(c.id)}">${aberto ? 'Ver e inscrever-se' : checkin ? 'Confirmar presença' : 'Ver detalhes'}</a>
         </div>`;
@@ -253,6 +275,11 @@
     Agenda.por('cursos', cursos);
     if (abaAtiva === 'curso') renderizar();
   }).catch(e => console.error('Erro ao carregar cursos:', e));
+
+  db.collection('vagas').get().then(snap => {
+    contagem = Object.fromEntries(snap.docs.map(d => [d.id, d.data().total]));
+    if (abaAtiva === 'curso' && cursos.length) renderizar();
+  }).catch(e => console.error('Vagas:', e));
 
   db.collection('educacao').get().then(snap => {
     itens = snap.docs.map(doc => {
@@ -283,5 +310,6 @@
   montarSessao([{ area: 'cursos', rotulo: 'Editar cursos' }, { area: 'educacao', rotulo: 'Editar treinamentos e materiais' }]);
 </script>
 <script src="js/resposta.js?v=df5ca75a"></script>
+<script src="js/app.js?v=772fce94"></script>
 </body>
 </html>

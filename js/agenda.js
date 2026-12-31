@@ -20,7 +20,6 @@ const Agenda = (function () {
   const http = u => /^https?:\/\//i.test(u || '') ? u : '';
   const iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   const data = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
-  const diaMes = s => s.slice(8) + '/' + s.slice(5, 7);
   const ate = e => e.fim || e.data;
   // '8h às 12h' e '14:30' viram '08' e '14:30' para ordenar dentro do dia
   const inicioDe = e => { const h = /(\d{1,2})(?:[:h](\d{2}))?/.exec(e.ordem || e.hora || ''); return h ? h[1].padStart(2, '0') + (h[2] || '00') : ''; };
@@ -50,7 +49,7 @@ const Agenda = (function () {
     const d = data(e.data), [nome, , cor] = TIPOS[e.tipo];
     return `<button type="button" class="agenda-linha c-${cor}${ate(e) < hoje ? ' passou' : ''}" data-evento="${eventos.indexOf(e)}">
       <span class="mini-dia"><strong>${String(d.getDate()).padStart(2, '0')}</strong>${MES[d.getMonth()]}</span>
-      <span><b>${x(e.titulo)}</b>${x([e.fim > e.data && (e.data <= hoje && e.fim >= hoje ? 'Até ' : 'De ' + diaMes(e.data) + ' a ') + diaMes(e.fim), e.hora, e.local].filter(Boolean).join(' · '))}</span>
+      <span><b>${x(e.titulo)}</b>${x([e.fim > e.data && 'Até ' + diaExtenso(e.fim), e.hora, e.local].filter(Boolean).join(' · '))}</span>
       <span class="etiqueta">${nome}</span></button>`;
   }
 

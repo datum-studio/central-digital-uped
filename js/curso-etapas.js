@@ -54,6 +54,7 @@ function carregarInscritos() {
         : colecao === 'certificados'
         ? Object.fromEntries(snap.docs.map(d => [d.id, ((d.data().itens || []).find(i => i.cursoId === idCurso) || {}).codigo]))
         : snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (colecao === 'inscricoes') acertarVagas(idCurso, { total: snap.size });
       if (chegou.inscricoes && chegou.checkins && chegou.validacoes && chegou.certificados) { juntarInscritos(); desenharCurso(); }
     }, e => {
       if (cursoAbertoId !== idCurso) return;
@@ -62,6 +63,21 @@ function carregarInscritos() {
       document.getElementById('listaInscritos').innerHTML =
         `<p class="doc-meta">Não foi possível carregar (${esc(e.code || e.message)}).</p><button class="btn-toggle editar" onclick="carregarInscritos()">Tentar de novo</button>`;
     }));
+}
+
+// A página do curso não lê os inscritos: ela vê só este número, e com ele fecha quando lota.
+// Cada inscrição pelo link soma 1 sozinha; aqui entram as feitas pelo painel e os cursos antigos.
+async function acertarVagas(id, { total, soSeFaltar } = {}) {
+  if (!(Number((cursosCache[id] || {}).vagas) > 0)) return;
+  try {
+    const doc = await db.collection('vagas').doc(id).get();
+    if (doc.exists && (soSeFaltar || doc.data().total === total)) return;
+    total = (await db.collection('inscricoes').where('cursoId', '==', id).get()).size;
+    const lote = db.batch();
+    lote.set(db.collection('vagas').doc(id), { total });
+    lote.set(db.collection('vagas_controle').doc(id), { total }, { merge: true });
+    await lote.commit();
+  } catch (e) { console.error('Vagas do curso:', e); }
 }
 
 function juntarInscritos() {
@@ -149,7 +165,14 @@ function desenharCurso() {
 const EDITAR_CURSO = () => noPainel() ? [['Editar curso', `editarCurso('${esc(cursoAbertoId)}')`, 'formulario']] : [];
 
 function painelInscricoes(c, n) {
-  const abertas = c.inscricoesAbertas === true, antes = momentoDoCurso(c) === 'antes', vagas = Number(c.vagas) || 0;
+  const abertas = c.inscricoesAbertas === true, antes = momentoDoCurso(c) === 'antes', vagas = Number(c.vagas) || 0, lotou = vagas > 0 && n.total >= vagas;
+  if (abertas && lotou) return {
+    titulo: 'Vagas esgotadas', texto: 'O link não aceita mais inscrições. Para abrir mais lugares, aumente as vagas em Editar curso.',
+    botao: noPainel() ? ['Editar curso', `editarCurso('${esc(cursoAbertoId)}')`, 'formulario'] : ['Ver inscritos', 'irAoPainel(0)', 'lista'],
+    mais: noPainel() ? [['Inscrever alguém', 'abrirInscManual()', 'mais'], ['Divulgar curso', `divulgarCurso('${esc(cursoAbertoId)}', cursosCache[cursoAbertoId])`, 'compartilhar']] : [],
+    numero: n.total, de: vagas, legenda: `de ${plural(vagas, 'vaga', 'vagas')}`,
+    chave: { nome: 'Inscrições', texto: 'Vagas esgotadas', ligada: true, campo: 'inscricoesAbertas' },
+  };
   return {
     titulo: abertas ? 'Convide a equipe' : antes ? 'Abra as inscrições' : 'Inscrições encerradas',
     texto: abertas ? 'Envie a mensagem pronta. Cada pessoa se inscreve pelo link, com nome e CPF.' : antes ? 'Depois, envie o link para a equipe se inscrever.' : 'Quem chegar sem inscrição entra pela etapa Check-in.',
@@ -268,8 +291,8 @@ function imprimirPresenca() {
   const quando = [dataBr(c.dataInicio) + (c.dataFim ? ' a ' + dataBr(c.dataFim) : ''), c.horario, c.local, c.cargaHoraria,
     c.instrutor && 'Facilitador: ' + c.instrutor].filter(Boolean).map(esc).join(' · ');
   janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Lista de presença: ${esc(c.titulo)}</title>
-    <style>body{font:13px Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 14px}
-    table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:8px;text-align:left;height:18px}th{background:#eee}
+    <style>body{font:13px Arial,sans-serif;margin:24px;color:#1B2153}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 14px}
+    table{width:100%;border-collapse:collapse}th,td{border:1px solid #8A90B0;padding:8px;text-align:left;height:18px}th{background:#E7EAFB}
     td:last-child{width:34%}tr{break-inside:avoid}</style></head><body>
     <h1>Lista de presença: ${esc(c.titulo)}</h1><p>Unidade Pediátrica de Juazeiro (UPED)<br>${quando}</p>
     <table><thead><tr><th>Nº</th><th>Nome</th><th>Setor e cargo</th><th>Presença</th><th>Assinatura</th></tr></thead><tbody>${linhas}</tbody></table>

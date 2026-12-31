@@ -3,7 +3,7 @@
 /* Quem chega pelo link vê só o curso, sem o menu do portal. Quem entrou com login continua com o menu. */
 .visitante .barra{display:none;}
 
-.pg-curso{background:#FBF8F0;}
+.pg-curso{background:#F2F4FD;}
 .pg-curso .wrap{max-width:980px;padding:22px 24px 56px;}
 .cartaz-logo{display:none;}
 .visitante .cartaz-logo{display:block;width:fit-content;margin:0 auto 6px;}
@@ -23,7 +23,7 @@
 .cartaz-arte img{display:block;width:300px;max-width:none;height:auto;margin:-46px 0 -14px -26px;}
 
 .cartaz-info{display:flex;flex-wrap:wrap;gap:14px;margin:26px 0 0;padding:0;list-style:none;}
-.cartaz-info li{flex:1 1 calc(50% - 7px);display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;box-sizing:border-box;padding:18px 20px;border:1px solid #E9E2D0;border-radius:22px;background:#fff;}
+.cartaz-info li{flex:1 1 calc(50% - 7px);display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;box-sizing:border-box;padding:18px 20px;border:1px solid var(--linha);border-radius:22px;background:#fff;}
 .cartaz-info li.largo{flex-basis:100%;}
 .cartaz-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:#fff;background:var(--navy);}
 .cartaz-ic .icone{width:25px;height:25px;}
@@ -31,9 +31,9 @@
 .cartaz-info small{display:block;font-size:15px;color:var(--ink-soft);}
 .cartaz-info b{display:block;font-size:18px;line-height:1.35;color:var(--ink);overflow-wrap:break-word;}
 .cartaz-info b+span{display:block;margin-top:3px;font-size:16px;color:var(--ink-soft);}
-.pg-curso .notif-form{margin-top:26px;border-color:#E9E2D0;scroll-margin-top:20px;}
+.pg-curso .notif-form{margin-top:26px;border-color:var(--linha);scroll-margin-top:20px;}
 .pg-curso .controle-curso{max-width:none;}
-.cartaz-pe{margin:22px 4px 0;font-size:16px;color:var(--ink-soft);}
+.cartaz-pe{margin:22px 0 0;font-size:16px;color:var(--ink-soft);}
 .cartaz-pe a{color:var(--navy);}
 
 @media(max-width:640px){

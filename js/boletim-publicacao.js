@@ -105,7 +105,7 @@ function perguntar(pergunta, botao) {
 async function trocarSemana(semana) {
   if (temTextoNaoSalvo()) {
     elB('seSelector').value = elB('pubSemana').value = semanaAberta; // fica na semana até a pessoa responder
-    if (!await perguntar('Os destaques desta semana ainda não foram salvos.', 'Trocar sem salvar')) return;
+    if (!await perguntar('Os destaques desta semana ainda não foram salvos.', 'Descartar')) return;
   }
   avisoBoletim('');
   renderizarSemana(semana);
@@ -163,7 +163,7 @@ async function gravarBoletim(publicado, destaques, mensagem) {
 
 async function salvarBoletim(publicar) {
   const texto = elB('destaquesTexto').value;
-  if (publicar && !texto.trim() && !await perguntar('Os destaques da semana estão em branco.', 'Publicar assim mesmo')) return;
+  if (publicar && !texto.trim() && !await perguntar('Os destaques da semana estão em branco.', 'Publicar')) return;
   return gravarBoletim(publicar, texto, publicar
     ? `${semanaAberta} está no site.`
     : 'Rascunho salvo. O público ainda não vê esta semana.');

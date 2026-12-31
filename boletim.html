@@ -7,24 +7,38 @@
 <meta name="color-scheme" content="only light">
 <script src="js/porteiro.js?v=8cbdf296"></script>
 <title>Boletim Epidemiológico — Central Digital UPED</title>
+<meta name="description" content="Indicadores, cenário viral e destaques da semana.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="UPED">
+<meta property="og:title" content="Boletim Epidemiológico da UPED">
+<meta property="og:description" content="Indicadores, cenário viral e destaques da semana.">
+<meta property="og:image" content="https://centraldigitaluped.datumstudio.com.br/img/visual/central-previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="app.webmanifest?v=56874bf7">
+<link rel="apple-touch-icon" href="img/app/app-iphone-180.png">
+<meta name="apple-mobile-web-app-title" content="Central UPED">
 <link rel="icon" type="image/png" href="img/boletim/icone.png">
 <script src="js/vendor/chart.umd.js?v=680f1ff7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --azul-ped:#1B6CA8;
-    --azul-escuro:#0F4A78;
-    --azul-claro:#E9F3FB;
+    --azul-ped:#3842B4;
+    --azul-escuro:#1B2153;
+    --azul-claro:#EEF0FC;
     --risco-azul:#2E86DE;
     --risco-verde:#27AE60;
     --risco-amarelo:#F0A500;
     --risco-vermelho:#E5484D;
-    --bg:#F3F6F9;
+    --bg:#F2F4FD;
     --card:#FFFFFF;
-    --texto:#1D2939;
-    --texto-suave:#5B6675;
-    --borda:#E3E9EF;
+    --texto:#1B2153;
+    --texto-suave:#4B5270;
+    --borda:#DCE0F0;
     --radius:16px;
     --font-display:'Baloo 2', sans-serif;
     --font-body:'Inter', sans-serif;
@@ -40,14 +54,14 @@
   /* ---------- LOADER / UPLOAD ---------- */
   .loader-screen{
     background:var(--card); border-radius:var(--radius); padding:48px 32px;
-    text-align:center; border:2px dashed var(--borda);
+    text-align:left; border:2px dashed var(--borda);
   }
   .loader-screen h2{ font-family:var(--font-display); color:var(--azul-escuro); margin-top:0;}
   .loader-screen p{ color:var(--texto-suave); margin-bottom:24px;}
   .upload-row{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:20px;}
   .upload-box{
     border:2px solid var(--borda); border-radius:12px; padding:20px; width:220px;
-    background:var(--azul-claro); cursor:pointer; transition:.15s;
+    background:var(--azul-claro); cursor:pointer;
   }
   .upload-box:hover{ border-color:var(--azul-ped); }
   .upload-box.filled{ border-color:var(--risco-verde); background:#EAF9EF; }
@@ -60,9 +74,10 @@
     background:var(--azul-ped); color:#fff; border:none; padding:12px 28px;
     border-radius:10px; font-weight:700; font-family:var(--font-body); cursor:pointer; font-size:15px;
   }
-  .btn:disabled{ background:#B7C6D3; cursor:not-allowed; }
+  .btn, .btn-secundario{ white-space:nowrap; }
+  .btn:disabled{ background:#A9B1CF; cursor:not-allowed; }
   .firebase-note{ font-size:12.5px; color:var(--texto-suave); margin-top:24px; border-top:1px solid var(--borda); padding-top:16px;}
-  .firebase-note code{ background:#F0F3F6; padding:1px 6px; border-radius:4px; }
+  .firebase-note code{ background:#EEF0FC; padding:1px .15em; border-radius:4px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 
   /* ---------- HEADER ---------- */
   .header-wrap{
@@ -87,11 +102,11 @@
   }
   .header h1 .linha1{ font-size:72px; display:block; }
   .header h1 .linha2{ font-size:33px; display:block; letter-spacing:.005em; margin-top:1px; }
-  .linha-deco{ display:block; margin-top:9px; }
+  .linha-deco{ display:block; margin-top:9px; max-width:100%; }
   .mascote-header{
     height:160px; max-height:160px; width:auto; object-fit:contain; object-position:top center;
     flex-shrink:0; align-self:flex-start; margin:6px -4px 0 12px;
-    filter:drop-shadow(0 4px 8px rgba(0,0,0,.10));
+    filter:drop-shadow(0 4px 8px rgba(27,33,83,.18));
   }
 
   /* faixa da semana epidemiológica */
@@ -158,7 +173,7 @@
     display:flex; align-items:stretch;
   }
   .indicadores-tab{
-    background:#1B6CA8; color:#fff;
+    background:#3842B4; color:#fff;
     font-family:var(--font-display); font-weight:700; font-size:15px; line-height:1;
     text-transform:uppercase; letter-spacing:.04em;
     padding:9px 24px; white-space:nowrap;
@@ -178,7 +193,7 @@
   }
   .kpi .kpi-ico{ width:54px; height:54px; flex-shrink:0; }
   .kpi .kpi-label{
-    font-size:10.5px; font-weight:700; color:#354764;
+    font-size:10.5px; font-weight:700; color:#3A4270;
     text-transform:uppercase; letter-spacing:.02em; line-height:1.3;
     min-height:32px; display:flex; align-items:center; justify-content:center;
   }
@@ -239,7 +254,7 @@
   /* NÍVEL 2 — Indicadores laboratoriais: faixa única, divisores discretos */
   .cenario-lab-faixa{
     display:grid; grid-template-columns:1fr 1fr 1fr;
-    background:#FAFAFC; border-radius:10px; padding:9px 4px; margin-bottom:16px;
+    background:#F6F7FD; border-radius:10px; padding:9px 4px; margin-bottom:16px;
   }
   .cenario-lab-item{
     display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px;
@@ -268,7 +283,7 @@
   }
   .virus-chip{
     display:inline-flex; align-items:baseline; gap:5px;
-    background:#F7F9FB; border-radius:7px; padding:3px 10px;
+    background:#F6F7FD; border-radius:7px; padding:3px 10px;
   }
   .virus-chip strong{ font-size:12px; font-weight:700; color:var(--texto); }
   .virus-chip .virus-qtd{ font-size:12px; font-weight:800; color:#6C4BA6; }
@@ -334,7 +349,7 @@
   @media(max-width:900px){ .dash-grid{ grid-template-columns:1fr; } }
   /* divisores verticais sutis */
   .dash-col{ padding:0 18px; min-width:0; overflow:hidden; }
-  .dash-col + .dash-col{ border-left:1px solid #E3E9EF; }
+  .dash-col + .dash-col{ border-left:1px solid #DCE0F0; }
   .dash-col:first-child{ padding-left:0; }
   .dash-col:last-child{ padding-right:0; }
   .chart-title{
@@ -440,7 +455,7 @@
   .prod-card .prod-ico{ width:36px; height:36px; flex-shrink:0; }
   .prod-card .prod-ico svg{ width:36px; height:36px; display:block; }
   .prod-card .prod-label{
-    font-size:9.5px; font-weight:700; color:#354764;
+    font-size:9.5px; font-weight:700; color:#3A4270;
     text-transform:uppercase; letter-spacing:.02em; line-height:1.25;
     min-height:24px; display:flex; align-items:center; justify-content:center;
   }
@@ -449,8 +464,8 @@
     width:calc(100% - 8px); box-sizing:border-box;
     font-family:var(--font-display); font-size:20px; font-weight:800; color:#2F8F5B;
   }
-  .prod-card.pendente .prod-value{ color:#B7C6D3; border-color:#E3E9EF; }
-  .prod-card .prod-note{ font-size:8px; color:#B7C6D3; margin-top:1px; }
+  .prod-card.pendente .prod-value{ color:#A9B1CF; border-color:#DCE0F0; }
+  .prod-card .prod-note{ font-size:8px; color:#A9B1CF; margin-top:1px; }
 
   /* ---------- COMPARATIVO + DESTAQUES (lado a lado) ---------- */
   .comp-dest-row{
@@ -508,9 +523,9 @@
     border:1px solid #F0E0A0; border-radius:8px;
     padding:10px 12px; font-family:var(--font-body); font-size:13px;
     resize:none; color:var(--texto); background:transparent; z-index:2;
-    box-sizing:border-box; outline:none;
+    box-sizing:border-box;
   }
-  textarea.destaques::placeholder{ color:#B7C6D3; }
+  textarea.destaques::placeholder{ color:#A9B1CF; }
   /* linhas guia suaves */
   .dest-lines{
     position:absolute; inset:0; padding:10px 12px;
@@ -524,8 +539,8 @@
   .mascote-destaques{ height:90px; object-fit:contain; }
 
   .footer-actions{
-    text-align:center; margin-top:8px;
-    display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;
+    margin-top:8px;
+    display:flex; align-items:center; justify-content:flex-start; gap:14px; flex-wrap:wrap;
   }
   .btn-secundario{
     background:#fff; color:var(--azul-ped); border:1.5px solid var(--azul-ped);
@@ -533,7 +548,7 @@
   }
   .se-consulta{
     display:inline-flex; align-items:center; gap:8px;
-    background:#F7FAFD; border:1.5px solid var(--azul-ped); border-radius:10px;
+    background:#F6F7FD; border:1.5px solid var(--azul-ped); border-radius:10px;
     padding:8px 16px; font-family:var(--font-body);
   }
   .se-consulta label{ font-weight:700; color:var(--azul-escuro); font-size:13.5px; white-space:nowrap; }
@@ -548,14 +563,14 @@
      os 14 registros esperados de producao/censo (7 dias x 2 turnos) estão
      completos, e se cenário/produção assistencial existem para a semana. */
   .diag-overlay{
-    display:none; position:fixed; inset:0; background:rgba(15,35,55,.55);
+    display:none; position:fixed; inset:0; background:rgba(18,22,62,.55);
     z-index:9999; align-items:flex-start; justify-content:center; padding:32px 16px;
     overflow-y:auto;
   }
   .diag-overlay.aberto{ display:flex; }
   .diag-modal{
     background:#fff; border-radius:14px; width:100%; max-width:560px;
-    box-shadow:0 12px 40px rgba(0,0,0,.25); overflow:hidden;
+    box-shadow:0 12px 40px rgba(18,22,62,.34); overflow:hidden;
   }
   .diag-modal-header{
     background:var(--azul-ped); color:#fff; padding:16px 20px;
@@ -566,7 +581,7 @@
     background:rgba(255,255,255,.18); border:none; color:#fff; width:28px; height:28px;
     border-radius:50%; cursor:pointer; font-size:16px; line-height:1; flex-shrink:0;
   }
-  .diag-modal-body{ padding:16px 20px 20px; max-height:70vh; overflow-y:auto; }
+  .diag-modal-body{ padding:16px 20px 20px; max-height:70vh; max-height:70svh; overflow-y:auto; }
   .diag-secao-titulo{
     font-family:var(--font-display); font-weight:700; font-size:13px; color:var(--azul-escuro);
     text-transform:uppercase; letter-spacing:.02em; margin:16px 0 6px; display:flex; align-items:center; gap:6px;
@@ -580,14 +595,14 @@
   .diag-grid{ display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; }
   .diag-row{
     display:flex; align-items:center; justify-content:space-between; gap:8px;
-    font-size:12.5px; padding:5px 9px; border-radius:7px; background:#F7FAFD;
+    font-size:12.5px; padding:5px 9px; border-radius:7px; background:#F6F7FD;
   }
   .diag-row.falha{ background:#FBE9E9; color:#C0392B; font-weight:600; }
   .diag-row.ok{ color:#2F6B45; }
   .diag-badge{ font-size:11px; font-weight:700; }
   .diag-resumo{
     font-size:13px; padding:10px 12px; border-radius:8px; margin-bottom:4px;
-    background:#F7FAFD; border:1.5px solid var(--azul-ped); color:var(--azul-escuro);
+    background:#F6F7FD; border:1.5px solid var(--azul-ped); color:var(--azul-escuro);
   }
   .diag-resumo.falha{ background:#FBE9E9; border-color:#C0392B; color:#C0392B; font-weight:600; }
   @media print{
@@ -617,7 +632,7 @@
   .footer-wave-front svg{ display:block; width:100%; height:auto; }
 
   .footer-faixa{
-    position:relative; z-index:3; background:#0F3D66;
+    position:relative; z-index:3; background:#1B2153;
     margin-top:-2px; padding:9px 20px; text-align:center;
     display:flex; align-items:center; justify-content:center; gap:10px;
   }
@@ -700,7 +715,7 @@
     .dash-body{ padding:14px 14px 16px; }
     .dash-grid{ grid-template-columns:1fr; gap:22px; }
     .dash-col{ padding:0; }
-    .dash-col + .dash-col{ border-left:none; border-top:1px solid #E3E9EF; padding-top:16px; }
+    .dash-col + .dash-col{ border-left:none; border-top:1px solid #DCE0F0; padding-top:16px; }
     .chart-box{ height:230px; }
     .risco-body{ flex-direction:column; gap:12px; }
     .donut-wrap{ width:190px; height:190px; margin:0 auto; }
@@ -739,20 +754,20 @@
 
   /* ---------- FAIXA DA CENTRAL DIGITAL (não sai na impressão) ---------- */
   .faixa-central{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
-  .faixa-central .header-card{ background:#fff; border-radius:12px; padding:10px 16px; font-size:14px; font-weight:700; color:#1B2A5C; text-decoration:none; box-shadow:0 4px 14px rgba(27,42,92,.08); }
+  .faixa-central .header-card{ background:#fff; border-radius:12px; padding:10px 16px; font-size:14px; font-weight:700; color:#1B2153; text-decoration:none; box-shadow:0 4px 14px rgba(27,33,83,.08); }
   #sessao{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .sessao-chip{ font-family:Figtree,sans-serif; font-size:14px; line-height:1.25; text-align:right; }
   .sessao-nome{ display:block; font-weight:700; color:#3842B4; }
   .sessao-papel{ display:block; color:#4B5270; }
-  .publicar-barra{ display:none; background:#fff; border:1.5px solid var(--borda); border-left:5px solid #0FA3AE; border-radius:14px; padding:14px 18px; margin-bottom:18px; }
-  .faixa-central .trilha{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px; font-weight:700; color:#5B6786; }
-  .faixa-central .trilha a{ color:#1B2A5C; } .faixa-central .trilha b{ color:#5B6786; }
+  .publicar-barra{ display:none; background:#fff; border:1.5px solid var(--borda); border-left:5px solid #3842B4; border-radius:14px; padding:14px 18px; margin-bottom:18px; }
+  .faixa-central .trilha{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px; font-weight:700; color:#4B5270; }
+  .faixa-central .trilha a{ color:#1B2153; } .faixa-central .trilha b{ color:#4B5270; }
   .sessao-novas{ display:inline-block; min-width:22px; padding:1px 7px; border-radius:999px; background:#F9B318; color:#1B2153; font-size:13px; font-weight:800; text-align:center; }
   .faixa-central .trilha a.voltar-central, .faixa-central a.header-card{ display:inline-flex; align-items:center; justify-content:center; gap:7px; box-sizing:border-box; min-height:44px; padding:8px 13px; border:1px solid #C9CFF0; border-radius:9px; background:#fff; box-shadow:none; color:#3842B4; font-family:Figtree,sans-serif; font-weight:600; font-size:15px; line-height:1.2; text-decoration:none; }
   .faixa-central .trilha a.voltar-central:hover, .faixa-central a.header-card:hover{ background:#E7EAFB; border-color:#3842B4; }
   .faixa-central .icone{ width:19px; height:19px; flex:none; }
   .publicar-modo{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--borda); font-size:14.5px; color:var(--azul-escuro); }
-  .publicar-modo a{ color:#0B7F88; font-weight:700; }
+  .publicar-modo a{ color:#3842B4; font-weight:700; }
   .publicar-topo{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
   .publicar-topo label{ font-weight:700; color:var(--azul-escuro); }
   .publicar-topo select{ border:1px solid var(--azul-ped); border-radius:7px; background:#fff; color:var(--azul-escuro); font:700 14px var(--font-body); padding:7px 8px; max-width:100%; }
@@ -763,9 +778,20 @@
   .publicar-ajuda{ margin:10px 0 0; font-size:13.5px; color:var(--texto-suave); line-height:1.45; }
   .publicar-msg{ margin:8px 0 0; font-size:13.5px; font-weight:700; min-height:1.2em; }
   .publicar-msg.ok{ color:#1C6B3C; } .publicar-msg.err{ color:#C22F34; }
+  :is(a,button,textarea,select,[tabindex]):focus-visible{ outline:3px solid #3842B4; outline-offset:2px; }
+  .diag-modal-header :focus-visible{ outline-color:#fff; }
   textarea.destaques[readonly]{ cursor:default; }
   textarea.destaques.editavel{ border-color:#F0A500; background:#FFFDF6; }
   .destaques-impressao{ display:none; }
+
+  /* Título de cada bloco na mesma borda esquerda do que vem embaixo. */
+  @media screen{
+    .indicadores-tab{ padding-left:12px; }
+    .cenario-tab{ padding-left:16px; }
+    .dash-tab{ padding-left:18px; }
+    .prod-tab, .comp-tab, .dest-tab{ padding-left:14px; }
+  }
+  @media screen and (max-width:640px){ .dash-tab{ padding-left:14px; } }
 
   /* ---------- IMPRESSÃO ---------- */
   @media print{
@@ -933,7 +959,7 @@
     body:not(.pode-imprimir)::before{content:"A impressão do Boletim é feita pela Direção.";display:block;padding:40px;font-size:18px;color:#1B2153;}
   }
 </style>
-<link rel="stylesheet" href="css/lista.css?v=a7b7423f">
+<link rel="stylesheet" href="css/lista.css?v=8bbf111e">
 </head>
 <body>
 
@@ -976,8 +1002,8 @@
   <div id="boletimContent" style="display:none;">
 
     <div class="header-wrap">
-      <svg class="header-bg" viewBox="0 0 1100 300" preserveAspectRatio="none"><path d="M980 0C1035 40 1010 118 1075 150 1100 165 1100 0 1100 0Z" fill="#E9F3FB"/><path d="M872 0c40 62 12 120 74 158 40 25 96 18 154 52V0Z" fill="#F2F8FD"/><circle cx="905" cy="212" r="52" fill="#F2F8FD"/></svg>
-      <svg class="header-bg" viewBox="0 0 1100 300" preserveAspectRatio="none"><circle cx="1010" cy="12" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="14" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="15" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="17" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="18" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="20" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="22" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1010" cy="25" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="27" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="28" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="30" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="31" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="33" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="35" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1010" cy="38" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="40" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="41" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="43" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="44" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="46" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="48" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1010" cy="51" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="53" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="54" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="56" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="57" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="59" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="61" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1010" cy="64" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="66" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="67" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="69" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="70" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="72" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="74" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1010" cy="77" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1023" cy="79" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1036" cy="80" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1049" cy="82" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1062" cy="83" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1075" cy="85" r="2.3" fill="#2E86DE" opacity=".45"/><circle cx="1088" cy="87" r="2.3" fill="#2E86DE" opacity=".45"/></svg>
+      <svg class="header-bg" viewBox="0 0 1100 300" preserveAspectRatio="none"><path d="M980 0C1035 40 1010 118 1075 150 1100 165 1100 0 1100 0Z" fill="#EEF0FC"/><path d="M872 0c40 62 12 120 74 158 40 25 96 18 154 52V0Z" fill="#F5F7FE"/><circle cx="905" cy="212" r="52" fill="#F5F7FE"/></svg>
+      <svg class="header-bg" viewBox="0 0 1100 300" preserveAspectRatio="none"><circle cx="1010" cy="12" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1023" cy="14" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1036" cy="15" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1049" cy="17" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1062" cy="18" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1075" cy="20" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1088" cy="22" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1010" cy="25" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1023" cy="27" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1036" cy="28" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1049" cy="30" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1062" cy="31" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1075" cy="33" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1088" cy="35" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1010" cy="38" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1023" cy="40" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1036" cy="41" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1049" cy="43" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1062" cy="44" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1075" cy="46" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1088" cy="48" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1010" cy="51" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1023" cy="53" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1036" cy="54" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1049" cy="56" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1062" cy="57" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1075" cy="59" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1088" cy="61" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1010" cy="64" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1023" cy="66" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1036" cy="67" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1049" cy="69" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1062" cy="70" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1075" cy="72" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1088" cy="74" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1010" cy="77" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1023" cy="79" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1036" cy="80" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1049" cy="82" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1062" cy="83" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1075" cy="85" r="2.3" fill="#3842B4" opacity=".45"/><circle cx="1088" cy="87" r="2.3" fill="#3842B4" opacity=".45"/></svg>
       <div class="header">
         <div class="brand">
           <img class="brand-mark" src="img/boletim/logo.png" alt="Logo UPED — Unidade Pediátrica de Juazeiro">
@@ -985,20 +1011,20 @@
         <div class="divisor-vert"></div>
         <div class="titulo-bloco">
           <h1><span class="linha1">Boletim</span><span class="linha2">Epidemiológico Semanal</span></h1>
-          <svg class="linha-deco" width="360" height="16" viewBox="0 0 360 16" fill="none"><path d="M8 8H150" stroke="#2E86DE" stroke-width="2.6" stroke-linecap="round"/><path d="M150 8H250" stroke="#E5484D" stroke-width="2.6" stroke-linecap="round"/><path d="M250 8H352" stroke="#F0A500" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="8" r="6.5" fill="#2E86DE"/><circle cx="58" cy="8" r="5.5" fill="#27AE60"/><circle cx="104" cy="8" r="5.5" fill="#27AE60"/><circle cx="150" cy="8" r="6.5" fill="#E5484D"/></svg>
+          <svg class="linha-deco" width="360" height="16" viewBox="0 0 360 16" fill="none"><path d="M8 8H150" stroke="#3842B4" stroke-width="2.6" stroke-linecap="round"/><path d="M150 8H250" stroke="#E5484D" stroke-width="2.6" stroke-linecap="round"/><path d="M250 8H352" stroke="#F0A500" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="8" r="6.5" fill="#3842B4"/><circle cx="58" cy="8" r="5.5" fill="#27AE60"/><circle cx="104" cy="8" r="5.5" fill="#27AE60"/><circle cx="150" cy="8" r="6.5" fill="#E5484D"/></svg>
         </div>
         <img class="mascote-header" src="img/boletim/mascote-topo.png" alt="Dr. Mel — mascote da UPED">
       </div>
 
       <div class="faixa-se">
         <div class="bloco">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex-shrink:0"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#1B6CA8" stroke-width="2"/><path d="M3 9.5h18" stroke="#1B6CA8" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#1B6CA8" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="10.9" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="15.3" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="6.5" y="16" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="10.9" y="16" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex-shrink:0"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#3842B4" stroke-width="2"/><path d="M3 9.5h18" stroke="#3842B4" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#3842B4" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="12" width="2.2" height="2.2" rx=".5" fill="#3842B4"/><rect x="10.9" y="12" width="2.2" height="2.2" rx=".5" fill="#3842B4"/><rect x="15.3" y="12" width="2.2" height="2.2" rx=".5" fill="#3842B4"/><rect x="6.5" y="16" width="2.2" height="2.2" rx=".5" fill="#3842B4"/><rect x="10.9" y="16" width="2.2" height="2.2" rx=".5" fill="#3842B4"/></svg>
           <span class="rot">Semana Epidemiológica Nº</span>
           <span class="caixa-se" id="hdrSE">--</span>
         </div>
         <span class="sep-vert"></span>
         <div class="bloco">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex-shrink:0"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#1B6CA8" stroke-width="2"/><path d="M3 9.5h18" stroke="#1B6CA8" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#1B6CA8" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="10.9" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="15.3" y="12" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="6.5" y="16" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/><rect x="10.9" y="16" width="2.2" height="2.2" rx=".5" fill="#1B6CA8"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex-shrink:0"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#3842B4" stroke-width="2"/><path d="M3 9.5h18" stroke="#3842B4" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#3842B4" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="12" width="2.2" height="2.2" rx=".5" fill="#3842B4"/><rect x="10.9" y="12" width="2.2" height="2.2" rx=".5" fill="#3842B4"/><rect x="15.3" y="12" width="2.2" height="2.2" rx=".5" fill="#3842B4"/><rect x="6.5" y="16" width="2.2" height="2.2" rx=".5" fill="#3842B4"/><rect x="10.9" y="16" width="2.2" height="2.2" rx=".5" fill="#3842B4"/></svg>
           <span class="rot">Período:</span>
           <span class="datas">
             <span class="camp" id="d1">__</span><span class="barra">/</span><span class="camp" id="m1">__</span><span class="barra">/</span><span class="camp ano" id="a1">____</span>
@@ -1176,8 +1202,8 @@
         <img class="footer-mascote-left" src="img/boletim/rodape-esq.png" alt="Pingo">
         <img class="footer-mascote-right" src="img/boletim/rodape-dir.png" alt="Xaxá">
       </div>
-      <div class="footer-waves-back"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0,45 C150,10 300,70 480,40 C660,10 780,60 960,35 C1080,18 1150,40 1200,30 L1200,90 L0,90 Z" fill="#DCEEFB"/><path d="M0,60 C180,30 340,85 520,55 C700,25 860,80 1040,50 C1120,35 1170,55 1200,48 L1200,90 L0,90 Z" fill="#8FC6EE"/></svg></div>
-      <div class="footer-wave-front"><svg viewBox="0 0 1200 46" preserveAspectRatio="none"><path d="M0,22 C160,2 320,34 500,18 C700,0 900,30 1080,14 C1130,8 1170,16 1200,12 L1200,46 L0,46 Z" fill="#0F3D66"/></svg></div>
+      <div class="footer-waves-back"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0,45 C150,10 300,70 480,40 C660,10 780,60 960,35 C1080,18 1150,40 1200,30 L1200,90 L0,90 Z" fill="#E1E5FA"/><path d="M0,60 C180,30 340,85 520,55 C700,25 860,80 1040,50 C1120,35 1170,55 1200,48 L1200,90 L0,90 Z" fill="#AAB2EC"/></svg></div>
+      <div class="footer-wave-front"><svg viewBox="0 0 1200 46" preserveAspectRatio="none"><path d="M0,22 C160,2 320,34 500,18 C700,0 900,30 1080,14 C1130,8 1170,16 1200,12 L1200,46 L0,46 Z" fill="#1B2153"/></svg></div>
       <div class="footer-faixa">
         <div class="footer-dots left"><svg width="34" height="24" viewBox="0 0 34 24"><circle cx="0" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="10" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="20" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="30" cy="0" r="1.6" fill="#fff" opacity=".55"/><circle cx="0" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="10" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="20" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="30" cy="8" r="1.6" fill="#fff" opacity=".55"/><circle cx="0" cy="16" r="1.6" fill="#fff" opacity=".55"/><circle cx="10" cy="16" r="1.6" fill="#fff" opacity=".55"/><circle cx="20" cy="16" r="1.6" fill="#fff" opacity=".55"/><circle cx="30" cy="16" r="1.6" fill="#fff" opacity=".55"/></svg></div>
         <svg class="footer-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C0.3 8.2 2.2 4 6.2 4c2.1 0 3.7 1.2 4.8 2.9C12.1 5.2 13.7 4 15.8 4c4 0 5.9 4.2 4.2 7.7C19.5 16.4 12 21 12 21z" fill="#F0A500"/></svg>
@@ -1189,7 +1215,7 @@
 
     <div class="footer-actions">
       <div class="se-consulta">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#1B6CA8" stroke-width="2"/><path d="M3 9.5h18" stroke="#1B6CA8" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#1B6CA8" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#3842B4" stroke-width="2"/><path d="M3 9.5h18" stroke="#3842B4" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#3842B4" stroke-width="2" stroke-linecap="round"/></svg>
         <label for="seSelector">Consultar semana:</label>
         <select id="seSelector"></select>
       </div>
@@ -1206,7 +1232,7 @@
 <script src="js/firebase-config.js?v=c62caf6a"></script>
 <script src="js/auth.js?v=7a87dd62"></script>
 <script src="js/sessao.js?v=28518903"></script>
-<script src="js/boletim-publicacao.js?v=9240b2b7"></script>
+<script src="js/boletim-publicacao.js?v=62522cdd"></script>
 <script>
 /* =========================================================================
    CONFIGURAÇÃO DO FIREBASE
@@ -1701,16 +1727,16 @@ function varSeta(v){ return v>0.5?'▲':(v<-0.5?'▼':'—'); }
 
 function renderKPIs(atual, anterior){
   const kpis = [
-    {label:"M\u00c9DIA DE\nINTERNAMENTOS", cor:"#2E86DE", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><rect x=\"4\" y=\"44\" width=\"7\" height=\"8\" rx=\"2.5\" fill=\"#2E86DE\"/><rect x=\"43\" y=\"44\" width=\"7\" height=\"8\" rx=\"2.5\" fill=\"#2E86DE\"/><rect x=\"4\" y=\"36\" width=\"46\" height=\"8\" rx=\"4\" fill=\"#2E86DE\"/><rect x=\"4\" y=\"12\" width=\"4\" height=\"24\" rx=\"2\" fill=\"#2E86DE\"/><rect x=\"8\" y=\"22\" width=\"32\" height=\"14\" rx=\"4\" fill=\"#2E86DE\"/><circle cx=\"14\" cy=\"18\" r=\"6\" fill=\"#2E86DE\"/><rect x=\"35\" y=\"25\" width=\"4\" height=\"12\" rx=\"1.8\" fill=\"#fff\"/><rect x=\"31.5\" y=\"28.5\" width=\"11\" height=\"4\" rx=\"1.8\" fill=\"#fff\"/></svg>", val:fmt(atual.mediaInternamentos,1), varv:anterior?variacaoPct(atual.mediaInternamentos,anterior.mediaInternamentos):null},
+    {label:"M\u00c9DIA DE\nINTERNAMENTOS", cor:"#3842B4", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><rect x=\"4\" y=\"44\" width=\"7\" height=\"8\" rx=\"2.5\" fill=\"#3842B4\"/><rect x=\"43\" y=\"44\" width=\"7\" height=\"8\" rx=\"2.5\" fill=\"#3842B4\"/><rect x=\"4\" y=\"36\" width=\"46\" height=\"8\" rx=\"4\" fill=\"#3842B4\"/><rect x=\"4\" y=\"12\" width=\"4\" height=\"24\" rx=\"2\" fill=\"#3842B4\"/><rect x=\"8\" y=\"22\" width=\"32\" height=\"14\" rx=\"4\" fill=\"#3842B4\"/><circle cx=\"14\" cy=\"18\" r=\"6\" fill=\"#3842B4\"/><rect x=\"35\" y=\"25\" width=\"4\" height=\"12\" rx=\"1.8\" fill=\"#fff\"/><rect x=\"31.5\" y=\"28.5\" width=\"11\" height=\"4\" rx=\"1.8\" fill=\"#fff\"/></svg>", val:fmt(atual.mediaInternamentos,1), varv:anterior?variacaoPct(atual.mediaInternamentos,anterior.mediaInternamentos):null},
     {label:"TOTAL DE\nATENDIMENTOS", cor:"#27AE60", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><circle cx=\"27\" cy=\"12\" r=\"7\" fill=\"#27AE60\"/><path d=\"M14 48c0-7.2 5.8-13 13-13s13 5.8 13 48\" stroke=\"#27AE60\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"11\" cy=\"16\" r=\"5.5\" fill=\"#27AE60\" opacity=\".75\"/><path d=\"M2 48c0-5.8 4-10.5 9.5-10.5\" stroke=\"#27AE60\" stroke-width=\"3.5\" stroke-linecap=\"round\" fill=\"none\" opacity=\".75\"/><circle cx=\"43\" cy=\"16\" r=\"5.5\" fill=\"#27AE60\" opacity=\".75\"/><path d=\"M52 48c0-5.8-4-10.5-9.5-10.5\" stroke=\"#27AE60\" stroke-width=\"3.5\" stroke-linecap=\"round\" fill=\"none\" opacity=\".75\"/></svg>", val:fmt(atual.totalAtendimentos,0), varv:anterior?variacaoPct(atual.totalAtendimentos,anterior.totalAtendimentos):null},
     {label:"M\u00c9DIA DE ATENDIMENTOS\nPLANT\u00c3O DIURNO", cor:"#D4890A", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><circle cx=\"27\" cy=\"27\" r=\"10\" fill=\"#D4890A\"/><line x1=\"27\" y1=\"4\" x2=\"27\" y2=\"10\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"27\" y1=\"44\" x2=\"27\" y2=\"50\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"4\" y1=\"27\" x2=\"10\" y2=\"27\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"44\" y1=\"27\" x2=\"50\" y2=\"27\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"10.5\" y1=\"10.5\" x2=\"15\" y2=\"15\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"39\" y1=\"39\" x2=\"43.5\" y2=\"43.5\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"43.5\" y1=\"10.5\" x2=\"39\" y2=\"15\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><line x1=\"15\" y1=\"39\" x2=\"10.5\" y2=\"43.5\" stroke=\"#D4890A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></svg>", val:fmt(atual.mediaDiurno,1), varv:anterior?variacaoPct(atual.mediaDiurno,anterior.mediaDiurno):null},
-    {label:"M\u00c9DIA DE ATENDIMENTOS\nPLANT\u00c3O NOTURNO", cor:"#0F4A78", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><path d=\"M38 28A15 15 0 1 1 26 13a11 11 0 0 0 12 15z\" fill=\"#0F4A78\"/><polygon points=\"43,5 44.8,10.5 50.5,10.5 45.9,13.8 47.7,19.3 43,16 38.3,19.3 40.1,13.8 35.5,10.5 41.2,10.5\" fill=\"#0F4A78\" opacity=\".9\"/><polygon points=\"46,28 47,31 50,31 47.5,32.8 48.5,35.8 46,34 43.5,35.8 44.5,32.8 42,31 45,31\" fill=\"#0F4A78\" opacity=\".6\"/></svg>", val:fmt(atual.mediaNoturno,1), varv:anterior?variacaoPct(atual.mediaNoturno,anterior.mediaNoturno):null},
+    {label:"M\u00c9DIA DE ATENDIMENTOS\nPLANT\u00c3O NOTURNO", cor:"#1B2153", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><path d=\"M38 28A15 15 0 1 1 26 13a11 11 0 0 0 12 15z\" fill=\"#1B2153\"/><polygon points=\"43,5 44.8,10.5 50.5,10.5 45.9,13.8 47.7,19.3 43,16 38.3,19.3 40.1,13.8 35.5,10.5 41.2,10.5\" fill=\"#1B2153\" opacity=\".9\"/><polygon points=\"46,28 47,31 50,31 47.5,32.8 48.5,35.8 46,34 43.5,35.8 44.5,32.8 42,31 45,31\" fill=\"#1B2153\" opacity=\".6\"/></svg>", val:fmt(atual.mediaNoturno,1), varv:anterior?variacaoPct(atual.mediaNoturno,anterior.mediaNoturno):null},
     {label:"TAXA DE OCUPA\u00c7\u00c3O DOS\nLEITOS (%)", cor:"#27AE60", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><rect x=\"26\" y=\"5\" width=\"26\" height=\"18\" rx=\"3.5\" fill=\"#27AE60\"/><rect x=\"28.5\" y=\"7.5\" width=\"21\" height=\"13\" rx=\"2\" fill=\"#fff\"/><polyline points=\"30,14 33,14 36,9 39,21 42,14 45,14 48,14\" stroke=\"#27AE60\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"39\" y1=\"23\" x2=\"39\" y2=\"32\" stroke=\"#27AE60\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><rect x=\"3\" y=\"32\" width=\"36\" height=\"7\" rx=\"3.5\" fill=\"#27AE60\"/><rect x=\"3\" y=\"39\" width=\"6\" height=\"7\" rx=\"2\" fill=\"#27AE60\"/><rect x=\"33\" y=\"39\" width=\"6\" height=\"7\" rx=\"2\" fill=\"#27AE60\"/><rect x=\"3\" y=\"17\" width=\"3.5\" height=\"15\" rx=\"1.8\" fill=\"#27AE60\"/><rect x=\"6.5\" y=\"24\" width=\"24\" height=\"8\" rx=\"3.5\" fill=\"#27AE60\"/><circle cx=\"11\" cy=\"21\" r=\"4.5\" fill=\"#27AE60\"/></svg>", val:fmt(atual.taxaOcupacao,0)+'%', varv:anterior?variacaoPct(atual.taxaOcupacao,anterior.taxaOcupacao):null},
     {label:"TOTAL DE PACIENTES\nREGULADOS", cor:"#E5484D", svg:"<svg width=\"54\" height=\"54\" viewBox=\"0 0 54 54\" fill=\"none\"><rect x=\"2\" y=\"20\" width=\"38\" height=\"23\" rx=\"4\" fill=\"#E5484D\"/><path d=\"M40 28h6l4 8v7H40V28z\" fill=\"#E5484D\"/><rect x=\"41.5\" y=\"29.5\" width=\"7\" height=\"8\" rx=\"2\" fill=\"#fff\" opacity=\".55\"/><circle cx=\"11\" cy=\"44.5\" r=\"5.5\" fill=\"#fff\" stroke=\"#E5484D\" stroke-width=\"3\"/><circle cx=\"11\" cy=\"44.5\" r=\"2\" fill=\"#E5484D\"/><circle cx=\"37\" cy=\"44.5\" r=\"5.5\" fill=\"#fff\" stroke=\"#E5484D\" stroke-width=\"3\"/><circle cx=\"37\" cy=\"44.5\" r=\"2\" fill=\"#E5484D\"/><rect x=\"5.5\" y=\"22.5\" width=\"16\" height=\"10\" rx=\"2\" fill=\"#fff\" opacity=\".45\"/><rect x=\"26\" y=\"23\" width=\"4\" height=\"13\" rx=\"1.8\" fill=\"#fff\"/><rect x=\"22.5\" y=\"26.5\" width=\"11\" height=\"5\" rx=\"1.8\" fill=\"#fff\"/><rect x=\"15\" y=\"17\" width=\"10\" height=\"4\" rx=\"2\" fill=\"#E5484D\" stroke=\"#fff\" stroke-width=\".8\"/><rect x=\"27\" y=\"17\" width=\"10\" height=\"4\" rx=\"2\" fill=\"#E5484D\" stroke=\"#fff\" stroke-width=\".8\"/></svg>", val:fmt(atual.pacientesRegulados,0), varv:anterior?variacaoPct(atual.pacientesRegulados,anterior.pacientesRegulados):null}
   ];
   document.getElementById('kpiGrid').innerHTML = kpis.map(k => {
     const varHtml = k.varv === null
-      ? '<div class="kpi-var-box" style="border-color:#E3E9EF"><span class="kpi-var flat">—</span></div>'
+      ? '<div class="kpi-var-box" style="border-color:#DCE0F0"><span class="kpi-var flat">—</span></div>'
       : `<div class="kpi-var-box" style="border-color:${k.cor}"><span class="kpi-var ${varClass(k.varv)}">${varSeta(k.varv)} ${fmt(Math.abs(k.varv),1)}%</span></div>`;
     const labelHtml = k.label.replace(/\n/g, '<br>');
     return `
@@ -1948,7 +1974,7 @@ function renderCharts(prodMap, semanaAtualKey, prodSemanaAtual){
         const val = data.datasets[0].data[i];
         if(!val) return;
         ctx.font = `bold ${isSmall ? 7.7 : 10}px sans-serif`;
-        ctx.fillStyle = '#1B4F72';
+        ctx.fillStyle = '#1B2153';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
         ctx.fillText(val, bar.x, bar.y - 2);
@@ -1960,17 +1986,18 @@ function renderCharts(prodMap, semanaAtualKey, prodSemanaAtual){
   const maxPorDia = Math.max(...porDia, 1);
   const yMax = Math.ceil(maxPorDia * 1.18); // margem acima da maior barra para caber o rótulo
 
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
   const ctxDias = document.getElementById('chartDias');
   if(charts.dias) charts.dias.destroy();
   charts.dias = new Chart(ctxDias, {
     type:'bar',
-    data:{ labels:diasSemanaLabels, datasets:[{ data:porDia, backgroundColor:'#1B6CA8', borderRadius:5,
+    data:{ labels:diasSemanaLabels, datasets:[{ data:porDia, backgroundColor:'#3842B4', borderRadius:5,
       borderSkipped:false }] },
     options:{
       plugins:{ legend:{display:false} },
       scales:{
-        x:{ grid:{display:false}, ticks:{font:(ctx)=>({size:ctx.chart.height<130?11:10, weight:'700'}), color:'#5A7A96'} },
-        y:{ beginAtZero:true, max:yMax, grid:{color:'rgba(0,0,0,.06)'}, ticks:{font:{size:10}} }
+        x:{ grid:{display:false}, ticks:{font:(ctx)=>({size:ctx.chart.height<130?11:10, weight:'700'}), color:'#5A6285'} },
+        y:{ beginAtZero:true, max:yMax, grid:{color:'rgba(27,33,83,.08)'}, ticks:{font:{size:10}} }
       },
       maintainAspectRatio:false
     },
@@ -1990,7 +2017,7 @@ function renderCharts(prodMap, semanaAtualKey, prodSemanaAtual){
   if(charts.evo) charts.evo.destroy();
   charts.evo = new Chart(ctxEvo, {
     type:'line',
-    data:{ labels: ultimas4, datasets:[{ data: totaisEvolucao, borderColor:'#1B6CA8', backgroundColor:'rgba(27,108,168,.12)', fill:true, tension:.3, pointRadius:4 }] },
+    data:{ labels: ultimas4, datasets:[{ data: totaisEvolucao, borderColor:'#3842B4', backgroundColor:'rgba(56,66,180,.12)', fill:true, tension:.3, pointRadius:4 }] },
     options:{ plugins:{legend:{display:false}}, scales:{x:{ticks:{font:(ctx)=>({size:ctx.chart.height<130?13:12})}}, y:{beginAtZero:true}}, maintainAspectRatio:false }
   });
 
@@ -2324,5 +2351,6 @@ if(!firebaseConfigPlantao){
 }
 </script>
 <script src="js/lista.js?v=fefe8545"></script>
+<script src="js/app.js?v=772fce94"></script>
 </body>
 </html>

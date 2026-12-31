@@ -23,7 +23,7 @@
       if (nome === 'Ocultar' || nome === 'Reativar') b.textContent = nome === 'Ocultar' ? 'Ocultar do site' : 'Mostrar no site';
       b.onclick = async ev => {
         desistiu = false;
-        if (formSujo && !b.matches('.excluir') && !await confirmar('O que você digitou ainda não foi salvo.', 'Sair sem salvar')) return;
+        if (formSujo && !b.matches('.excluir') && !await confirmar('O que você digitou ainda não foi salvo.', 'Descartar')) return;
         await acao.call(b, ev);
         if (!desistiu && estado.form === chave) fecharForm(chave);
       };

@@ -61,12 +61,16 @@ async function montarSessao(atalhos) {
 // Quantas notificações e ideias novas esperam por esta pessoa, no botão Painel.
 async function avisarNovas(botao, u) {
   try {
-    const partes = await Promise.all(['notificacoes', 'ideias'].filter(a => podeEditar(a, u))
-      .map(a => db.collection(a).where('status', '==', 'nova').get()));
+    const areas = ['notificacoes', 'ideias'].filter(a => podeEditar(a, u));
+    const partes = await Promise.all(areas.map(a => db.collection(a).where('status', '==', 'nova').get()));
     const total = partes.reduce((soma, snap) => soma + snap.size, 0);
     if (!total) return;
     const aviso = total === 1 ? '1 novidade no painel' : total + ' novidades no painel';
     botao.title = aviso;
     botao.insertAdjacentHTML('beforeend', ` <span class="sessao-novas" aria-label="${aviso}">${total > 99 ? '99+' : total}</span>`);
+    if (typeof avisar !== 'function' || guardar('sessionStorage', 'novidades') === String(total)) return;
+    guardar('sessionStorage', 'novidades', String(total));
+    const NOME = { notificacoes: ['notificação nova', 'notificações novas', 'alerta'], ideias: ['ideia nova', 'ideias novas', 'ideia'] };
+    areas.forEach((a, i) => { const n = partes[i].size; if (n) setTimeout(() => avisar({ titulo: `${n} ${NOME[a][n > 1 ? 1 : 0]}`, texto: 'Toque para ver no painel', icone: NOME[a][2], href: 'admin.html?area=' + a }), 900 + i * 700); });
   } catch (e) { console.error('Novidades do painel:', e); }
 }

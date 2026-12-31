@@ -1,15 +1,5 @@
-// Barra do topo (menu no celular) e data na abertura da Home.
+// Data na abertura da Home. O menu do topo fica em js/movimento.js.
 (function () {
-  const botao = document.querySelector('.menu-botao');
-  const menu = document.getElementById('menu');
-  if (botao && menu) {
-    const abrir = sim => { menu.classList.toggle('aberto', sim); botao.setAttribute('aria-expanded', sim); };
-    botao.addEventListener('click', () => abrir(!menu.classList.contains('aberto')));
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && menu.classList.contains('aberto')) { abrir(false); botao.focus(); }
-    });
-  }
-
   const el = document.getElementById('dataHoje');
   if (!el) return;
   function mostrar() {

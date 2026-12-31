@@ -66,7 +66,7 @@ function montarBiblioteca({ colecao, vazio, complemento }) {
 
   function lista(termo) {
     const filtrados = docs.filter(d => (!categoriaAtiva || categoriaDe(d) === categoriaAtiva)
-      && (!termo || normalizar(`${d.titulo} ${d.categoria} ${d.descricao} ${d.referencia}`).includes(termo)));
+      && (!termo || contem(normalizar(`${d.titulo} ${d.categoria || ''} ${d.descricao || ''} ${d.referencia || ''}`), termo)));
     const abas = ['', ...categorias()].map(c =>
       `<button class="dia-tab ${c === categoriaAtiva ? 'dia-tab-ativa' : ''}" data-cat="${esc(c)}">${esc(c || 'Todas')}</button>`).join('');
     const cards = filtrados.map(d => {
@@ -99,10 +99,13 @@ function montarBiblioteca({ colecao, vazio, complemento }) {
   raiz.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (!('inicio' in b.dataset) && !('cat' in b.dataset)) return; // três pontinhos
     if ('inicio' in b.dataset) { emLista = false; categoriaAtiva = ''; busca.value = ''; }
     else { emLista = true; categoriaAtiva = b.dataset.cat; }
-    renderizar();
-    if (raiz.getBoundingClientRect().top < 0) raiz.scrollIntoView();
+    trocarCrescendo(b.closest('.cat'), () => {
+      renderizar();
+      if (raiz.getBoundingClientRect().top < 0) raiz.scrollIntoView();
+    }, () => raiz.querySelector('.pops-grid'));
   });
   busca.addEventListener('input', renderizar);
 

@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=87bd77f9">
+<link rel="stylesheet" href="css/movimento.css?v=5503e2a5">
+<script src="js/inicio.js?v=882ea4aa"></script>
 </head>
 <body>
 <header class="barra">
@@ -20,7 +22,7 @@
       <a href="documentos.html">Documentos</a>
       <a href="educacao.html" aria-current=page>Educação</a>
       <a href="qualidade.html">Qualidade</a>
-      <a href="boletim.html">Indicadores</a>
+      <a href="boletim.html">Boletim</a>
       <a href="comunica.html">Direção Comunica</a>
       <a href="ideias.html">Ideias</a>
       <a href="contatos.html">Contatos</a>
@@ -75,14 +77,15 @@
   </div>
 </footer>
 
-<script src="js/icones.js?v=25db3498"></script>
-<script src="js/topo.js?v=930df513"></script>
+<script src="js/icones.js?v=5ef99dbd"></script>
+<script src="js/movimento.js?v=a9485741"></script>
+<script src="js/topo.js?v=f951ac74"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js?v=c62caf6a"></script>
 <script src="js/auth.js?v=663fb991"></script>
-<script src="js/sessao.js?v=5a2ef5d5"></script>
+<script src="js/sessao.js?v=a4d52e1d"></script>
 <script>
   const ABAS = [
     { id: 'curso', nome: 'Cursos com certificado', vazio: 'Nenhum curso cadastrado ainda.' },
@@ -225,6 +228,10 @@
       </div>`;
   }
 
+  const itemTem = (i, termo) => contem(normalizar([i.titulo, i.descricao, i.local, i.responsavel, i.publico].filter(Boolean).join(' ')), termo);
+  const cursoTem = (c, termo) => contem(normalizar([c.titulo, c.descricao, c.instrutor, c.local].filter(Boolean).join(' ')), termo);
+  const abaTem = (id, termo) => id === 'curso' ? cursos.some(c => cursoTem(c, termo)) : itens.some(i => i.tipo === id && itemTem(i, termo));
+
   function renderizar() {
     const termo = normalizar(document.getElementById('busca').value.trim());
     const aba = ABAS.find(a => a.id === abaAtiva);
@@ -232,7 +239,7 @@
     if (abaAtiva === 'curso') { renderizarCursos(termo); return; }
 
     const doTipo = itens.filter(i => i.tipo === abaAtiva);
-    const lista = doTipo.filter(i => !termo || normalizar(`${i.titulo} ${i.descricao} ${i.local} ${i.responsavel} ${i.publico}`).includes(termo));
+    const lista = doTipo.filter(i => !termo || itemTem(i, termo));
 
     if (doTipo.length === 0) { el.innerHTML = `<p class="doc-meta" style="margin:14px 4px;">${aba.vazio}</p>`; return; }
     if (lista.length === 0) { el.innerHTML = '<p class="doc-meta" style="margin:14px 4px;">Nada encontrado para essa busca.</p>'; return; }
@@ -263,7 +270,7 @@
   function renderizarCursos(termo) {
     const el = document.getElementById('conteudo');
     let h = '';
-    const lista = cursos.filter(c => !termo || normalizar(`${c.titulo} ${c.descricao} ${c.instrutor} ${c.local}`).includes(termo));
+    const lista = cursos.filter(c => !termo || cursoTem(c, termo));
     if (cursos.length === 0) {
       el.innerHTML = h + '<p class="doc-meta" style="margin:14px 4px;">Nenhum curso cadastrado ainda.</p>';
       return;
@@ -313,8 +320,14 @@
   });
 
   document.getElementById('busca').addEventListener('input', () => {
+    const termo = normalizar(document.getElementById('busca').value.trim());
+    // Durante a busca a agenda sai da frente, para o resultado aparecer logo abaixo
+    const agenda = document.querySelector('.agenda');
+    agenda.hidden = agenda.previousElementSibling.hidden = !!termo;
+    // Se o que a pessoa procura está em outra aba, abre essa aba
+    const outra = termo && !abaTem(abaAtiva, termo) && ABAS.find(a => abaTem(a.id, termo));
+    if (outra) { abaAtiva = outra.id; montarAbas(); }
     renderizar();
-    document.getElementById('catalogo').scrollIntoView({ block: 'nearest' });
   });
   montarAbas();
   montarAgenda();

@@ -6,6 +6,8 @@
 <title>Painel — Central Digital UPED</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=87bd77f9">
+<link rel="stylesheet" href="css/movimento.css?v=5503e2a5">
+<script src="js/inicio.js?v=882ea4aa"></script>
 </head>
 <body>
   <header class="painel-topo">
@@ -619,7 +621,8 @@
 <script src="js/email.js?v=b685d108"></script>
 <script src="js/comunicados.js?v=f34443b6"></script>
 <script src="js/ideias.js?v=4247298d"></script>
-<script src="js/icones.js?v=25db3498"></script>
+<script src="js/icones.js?v=5ef99dbd"></script>
+<script src="js/movimento.js?v=a9485741"></script>
 <script>
   const DIAS = [
     { key: 'segunda', label: 'Segunda' }, { key: 'terca', label: 'Terça' },
@@ -656,7 +659,7 @@
       { nome: 'Documentos Institucionais', icone: '<img src="img/visual/solar.webp" alt="">', cor: 'menu-cor b-vermelho', areas: ['documentos'] },
       { nome: 'Educação Permanente', icone: '<img src="img/visual/pingo.webp" alt="">', cor: 'menu-cor b-verde', areas: ['cursos', 'educacao'] },
       { nome: 'Qualidade e Segurança', icone: '<img src="img/visual/bura.webp" alt="">', cor: 'menu-cor b-azul', areas: ['alertas', 'indicadores', 'notificacoes'] },
-      { nome: 'Indicadores', icone: '<img src="img/visual/mourisco.webp" alt="">', cor: 'menu-cor b-verde', areas: ['boletim'] },
+      { nome: 'Boletim', icone: '<img src="img/visual/mourisco.webp" alt="">', cor: 'menu-cor b-verde', areas: ['boletim'] },
       { nome: 'Direção Comunica', icone: '<img src="img/visual/xaxa.webp" alt="">', cor: 'menu-cor b-azul', areas: ['comunicados'] },
       { nome: 'Banco de Ideias', icone: '<img src="img/visual/jaca.webp" alt="">', cor: 'menu-cor b-vermelho', areas: ['ideias'] },
       { nome: 'Contatos', icone: '<img src="img/visual/carran.webp" alt="">', cor: 'menu-cor b-amarelo', areas: ['contatos'] },
@@ -1386,7 +1389,7 @@
   async function excluirAniv(id) {
     const a = anivCache.find(x => x.id === id);
     if (!a) return;
-    if (!confirm(`Excluir ${a.nome} (${fmtData(a.dia, a.mes)}) da lista? Não dá para desfazer.`)) return;
+    if (!await confirmar(`Excluir ${a.nome} (${fmtData(a.dia, a.mes)}) da lista? Não dá para desfazer.`, 'Excluir')) return;
     try {
       await db.collection('aniversariantes').doc(id).delete();
       if (anivEditandoId === id) limparFormAniv();
@@ -1934,8 +1937,8 @@
     }
   }
 
-  function excluirNotif(id) {
-    if (!confirm('Excluir esta notificação? Não dá para desfazer.')) return;
+  async function excluirNotif(id) {
+    if (!await confirmar('Excluir esta notificação? Não dá para desfazer.', 'Excluir')) return;
     db.collection('notificacoes').doc(id).delete()
       .then(carregarListaNotif)
       .catch(e => alert('Erro ao excluir: ' + e.message));
@@ -2513,7 +2516,7 @@
       msg.className = 'admin-msg err';
       return;
     }
-    if (!confirm(`Emitir certificado para ${presentes.length} pessoa(s)? Quem já tem não recebe outro.`)) return;
+    if (!await confirmar(`Emitir certificado para ${presentes.length} pessoa(s)? Quem já tem não recebe outro.`, 'Emitir')) return;
     try {
       for (let i = 0; i < presentes.length; i += 200) {
         await gravarCertificados(presentes.slice(i, i + 200));
@@ -2618,7 +2621,7 @@
 
   async function excluirIdeia(id) {
     const i = ideiasItens.find(x => x.id === id);
-    if (!i || !confirm(`Excluir a ideia "${i.titulo}" para sempre? Não dá para desfazer.`)) return;
+    if (!i || !await confirmar(`Excluir a ideia "${i.titulo}" para sempre? Não dá para desfazer.`, 'Excluir')) return;
     const lote = db.batch();
     lote.delete(db.collection('ideias').doc(id));
     lote.delete(db.collection('ideias_publicas').doc(id));
@@ -2815,7 +2818,7 @@
     if (!email && !id) return msgAcesso('Preencha o e-mail.', 'err');
     if (!admin && modulos.length === 0) return msgAcesso('Marque pelo menos um item.', 'err');
     if (admin && (!antes || antes.papel !== 'admin')
-      && !confirm(`${nome} terá acesso total, inclusive para cadastrar e bloquear pessoas. Confirmar?`)) return;
+      && !await confirmar(`${nome} terá acesso total, inclusive para cadastrar e bloquear pessoas. Confirmar?`)) return;
 
     // Quem já tinha papel de setor (nutricao, rh...) continua com ele como rótulo.
     const papel = admin ? 'admin' : (antes && antes.papel && antes.papel !== 'admin' ? antes.papel : 'equipe');
@@ -2856,7 +2859,7 @@
     const p = acessosCache[id];
     if (!p) return;
     const bloquear = p.ativo !== false;
-    if (bloquear && !confirm(`Bloquear o acesso de ${p.nome || p.email || 'esta pessoa'}?`)) return;
+    if (bloquear && !await confirmar(`Bloquear o acesso de ${p.nome || p.email || 'esta pessoa'}?`, 'Bloquear')) return;
     try {
       await db.collection('usuarios').doc(id).update({
         ativo: !bloquear,
@@ -2931,6 +2934,7 @@
   async function alternarAtivo(colecao, id, estavaAtivo, recarregar) {
     try {
       await db.collection(colecao).doc(id).update({ ativo: !estavaAtivo });
+      avisar({ titulo: estavaAtivo ? 'Ocultado do site' : 'Visível no site' });
       recarregar();
     } catch (e) {
       alert('Erro ao atualizar: ' + e.message);
@@ -2939,10 +2943,11 @@
 
   // ---- Excluir de vez (sem volta — diferente de ocultar) ----
   async function excluirItem(colecao, id, titulo, recarregar) {
-    const confirmado = confirm(colecao === 'contatos' ? `Excluir "${titulo}" dos contatos?` : `Excluir "${titulo}" para sempre? Não dá para desfazer.`);
+    const confirmado = await confirmar(colecao === 'contatos' ? `Excluir "${titulo}" dos contatos?` : `Excluir "${titulo}" para sempre? Não dá para desfazer.`, 'Excluir');
     if (!confirmado) return;
     try {
       await db.collection(colecao).doc(id).delete();
+      avisar({ titulo: 'Excluído', texto: titulo });
       recarregar();
     } catch (e) {
       alert('Erro ao excluir: ' + e.message);

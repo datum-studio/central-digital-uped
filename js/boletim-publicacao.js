@@ -6,7 +6,7 @@
   boletins/{SE53_2026}: { semana, destaques, publicado, atualizadoEm, atualizadoPor }
 
   boletim.html           leitura: todo mundo, inclusive quem edita, vê só o que está publicado
-  boletim.html?editar=1  edição: aberta pelo painel (Indicadores), só para quem tem o módulo;
+  boletim.html?editar=1  edição: aberta pelo painel (Boletim), só para quem tem o módulo;
                          mostra todas as semanas completas e a barra de publicar
   Quem garante a permissão é o firestore.rules.
   Depende de js/firebase-config.js, js/auth.js e js/sessao.js.

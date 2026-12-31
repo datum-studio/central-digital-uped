@@ -223,7 +223,7 @@ está logado vê apenas o link Entrar.
 ## Boletim Epidemiológico (`boletim.html`)
 
 Os números entram sozinhos, do Sistema de Plantão (`uped-plantao`) e das planilhas
-(`uped-cenario-epi`). Quem tem o módulo Boletim na tela Acessos (a Direção já tem) abre o Boletim em Indicadores, no painel
+(`uped-cenario-epi`). Quem tem o módulo Boletim na tela Acessos (a Direção já tem) abre o Boletim no painel
 (`boletim.html?editar=1`), escreve os Destaques da Semana e clica em "Publicar no
 site". O público só vê as semanas publicadas. Só aparecem semanas completas (7 dias,
 diurno e noturno). Exige o bloco `boletins` do `firestore.rules` publicado no Firebase.

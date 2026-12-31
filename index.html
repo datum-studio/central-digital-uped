@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=87bd77f9">
-<link rel="stylesheet" href="css/movimento.css?v=1b735a9b">
+<link rel="stylesheet" href="css/movimento.css?v=a190f013">
 <script src="js/inicio.js?v=882ea4aa"></script>
 </head>
 <body>
@@ -111,13 +111,13 @@
       </section>
     </div>
     <div class="pilha">
-      <section class="dyn-card cardapio c-vermelho">
-        <h3 class="dyn-head"><i data-icone="talher"></i>Cardápio de hoje</h3>
-        <div id="cardapioConteudo"><p class="doc-meta">Carregando…</p></div>
-      </section>
       <section class="dyn-card bday c-verde">
         <div class="festa"><h3 class="dyn-head">Aniversariantes do mês</h3><i class="balao b1"></i><i class="balao b2"></i><i class="balao b3"></i><img src="img/visual/xaxa.webp" alt=""></div>
         <div id="aniversariantesConteudo"><p class="doc-meta">Carregando…</p></div>
+      </section>
+      <section class="dyn-card cardapio c-vermelho">
+        <h3 class="dyn-head"><i data-icone="talher"></i>Cardápio de hoje</h3>
+        <div id="cardapioConteudo"><p class="doc-meta">Carregando…</p></div>
       </section>
     </div>
   </div>
@@ -245,13 +245,12 @@
     const caixa = elem(`<div><div class="roda roda-dias" role="group" aria-label="Cardápio de cada dia">${dias.map((k, i) => {
       const d = cardapioSemanaAtual.dias[k];
       return `<div class="roda-cartao ${cores[i % 4]}"><h3>${nomesDia[k]}</h3><div class="roda-lista elastico"><ul>${itensDoDia(d)}</ul></div></div>`;
-    }).join('')}</div><div class="roda-setas"><button aria-label="Dia anterior">${icone('voltar')}</button><span role="status"></span><button aria-label="Próximo dia">${icone('ir')}</button></div></div>`);
+    }).join('')}</div><span class="so-leitor" role="status"></span></div>`);
     abrirFolha('Cardápio da semana', caixa);
-    const roda = caixa.querySelector('.roda'), nome = caixa.querySelector('.roda-setas span'), setas = caixa.querySelectorAll('.roda-setas button');
-    const c = carrossel(roda, Math.max(0, dias.indexOf(diaSemanaKeyAtual)), i => { nome.textContent = nomesDia[dias[i]]; });
+    const roda = caixa.querySelector('.roda'), nome = caixa.querySelector('[role=status]');
+    carrossel(roda, Math.max(0, dias.indexOf(diaSemanaKeyAtual)), i => { nome.textContent = nomesDia[dias[i]]; });
     mostrarQueTemMais(roda.querySelectorAll('.roda-lista'));
-    setas[0].onclick = () => c.passo(-1);
-    setas[1].onclick = () => c.passo(1);
+    roda.focus({ preventScroll: true }); // as setas do teclado também trocam o dia
   }
 
   // ---- UPED News: os 3 avisos mais recentes. A lista completa fica em Direção Comunica (comunica.html) ----

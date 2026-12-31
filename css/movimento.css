@@ -121,14 +121,13 @@
   .roda-turma img{position:absolute;left:50%;bottom:0;height:178px;width:auto;max-width:none;translate:-50% 0;-webkit-user-drag:none;} .roda-turma .roda-cartao:is(.b-verde,.b-azul) img{height:166px;}
   .com-doca .abertura-home~.wrap:first-of-type{padding-top:28px;}
 }
-.roda-dias{--roda-a:clamp(230px,calc(100vh - 290px),500px);--roda-h:calc(var(--roda-a) + 26px);--roda-l:min(290px,72vw);margin:0 -24px;} .roda-dias .roda-cartao{display:flex;flex-direction:column;padding:20px 8px 10px 20px;box-shadow:0 14px 28px rgba(27,33,83,.2);} .roda-dias h3{flex:none;margin:0 0 8px;font-family:var(--titulo);font-weight:700;font-size:27px;line-height:1;}
-@supports(height:1dvh){.roda-dias{--roda-a:clamp(230px,calc(100dvh - 290px),500px);}}
+.roda-dias{--roda-a:clamp(230px,calc(100vh - 230px),500px);--roda-h:calc(var(--roda-a) + 30px);--roda-l:min(290px,72vw);margin:0 -24px;} .roda-dias .roda-cartao{display:flex;flex-direction:column;padding:20px 8px 10px 20px;box-shadow:0 14px 28px rgba(27,33,83,.2);} .roda-dias h3{flex:none;margin:0 0 8px;font-family:var(--titulo);font-weight:700;font-size:27px;line-height:1;}
+@supports(height:1dvh){.roda-dias{--roda-a:clamp(230px,calc(100dvh - 230px),500px);}}
 .roda-lista{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:12px;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--t) 55%,transparent) transparent;} .roda-cartao[aria-hidden=true] .roda-lista{overflow:hidden;}
 .roda-lista ul{margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35;} .roda-lista li{padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--t) 26%,transparent);} .roda-lista li:last-child{border:0;}
 .tem-mais .roda-lista{-webkit-mask-image:linear-gradient(#000 calc(100% - 64px),transparent);mask-image:linear-gradient(#000 calc(100% - 64px),transparent);}
 .tem-mais::after{content:"";position:absolute;left:50%;bottom:16px;width:12px;height:12px;margin-left:-6px;border:solid var(--t);border-width:0 3px 3px 0;border-radius:2px;rotate:45deg;pointer-events:none;} .mov .tem-mais[aria-hidden=false]::after{animation:desce-seta 1.3s ease-in-out infinite;} @keyframes desce-seta{50%{transform:translate(4px,4px);}}
 .refeicao{font-family:var(--titulo);font-weight:700;font-size:20px;line-height:1.2;} .refeicao::first-letter{text-transform:uppercase;} .roda-lista .refeicao{padding-top:12px;} .roda-lista .refeicao:first-child{padding-top:2px;} .menu-list .refeicao{list-style:none;margin:10px 0 2px -20px;color:var(--c);} .menu-list .refeicao:first-child{margin-top:0;}
-.roda-setas{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:10px;font-weight:700;color:var(--navy);} .roda-setas span{min-width:110px;text-align:center;} .roda-setas button{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:#E7EAFB;color:var(--navy);cursor:pointer;} .roda-setas button .icone{width:22px;height:22px;}
 
 /* ---- Aniversariantes do mês ---- */
 .dyn-card.bday{position:relative;padding:0;margin-top:30px;} .bday>div:not(.festa,.confetes){padding:16px 20px 20px;}
@@ -144,6 +143,9 @@
 /* O botão flutuante não pode cobrir o rodapé */
 @media(max-width:1500px){ .rodape-dentro{padding-right:112px;} }
 @media(max-width:640px){ .rodape-dentro{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-start;padding:10px 88px 10px 16px;gap:14px;} .rodape ul{display:none;} .rodape img{width:60px;} }
+
+@media(min-width:901px){ .dyn-card.bday{margin-top:0;} }
+.roda-dias .roda-cartao{cursor:grab;} .roda-dias .roda-cartao[aria-hidden=true]{cursor:pointer;} .roda-dias:active .roda-cartao{cursor:grabbing;} .roda-dias:focus{outline:none;} .roda-dias:focus-visible .roda-cartao[aria-hidden=false]{outline:3px solid var(--navy);outline-offset:3px;}
 
 /* ---- Arrastar para pôr em ordem ---- */
 .secao-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;} .secao-linha .secao{margin:0;} .btn-organizar{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid #C9CFF0;border-radius:9px;background:#fff;color:var(--navy);font-family:var(--corpo);font-weight:600;font-size:15px;cursor:pointer;flex:none;} .btn-organizar:hover{background:#E7EAFB;}

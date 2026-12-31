@@ -132,6 +132,14 @@ service cloud.firestore {
       allow write: if pode("cursos", []);
     }
 
+    // Uma inscrição e um check-in por pessoa em cada curso: o id é sempre curso + cpfHash.
+    // Sem isto, um robô poderia gravar a mesma pessoa milhares de vezes.
+    function idDaPessoa(id) {
+      let d = request.resource.data;
+      return d.cpfHash is string && d.cpfHash.matches('^[0-9a-f]{32}$')
+        && id == d.cursoId + '_' + d.cpfHash;
+    }
+
     // Inscrições — qualquer pessoa se inscreve sem login, desde que as inscrições
     // daquele curso estejam abertas. Só quem tem o módulo Cursos lê, altera e apaga, e também
     // pode inscrever alguém pelo painel, mesmo com as inscrições fechadas.
@@ -147,7 +155,7 @@ service cloud.firestore {
                     && get(/databases/$(database)/documents/cursos/$(request.resource.data.cursoId)).data.inscricoesAbertas == true
                     && request.resource.data.nome is string
                     && request.resource.data.nome.size() >= 3 && request.resource.data.nome.size() <= 120
-                    && request.resource.data.cpfHash is string && request.resource.data.cpfHash.size() == 32
+                    && idDaPessoa(id)
                     && request.resource.data.email is string && request.resource.data.email.size() <= 150
                     && request.resource.data.telefone is string && request.resource.data.telefone.size() <= 30
                     && request.resource.data.setor is string && request.resource.data.setor.size() <= 80
@@ -167,7 +175,7 @@ service cloud.firestore {
                     && get(/databases/$(database)/documents/cursos/$(request.resource.data.cursoId)).data.checkinAberto == true
                     && request.resource.data.nome is string
                     && request.resource.data.nome.size() >= 3 && request.resource.data.nome.size() <= 120
-                    && request.resource.data.cpfHash is string && request.resource.data.cpfHash.size() == 32
+                    && idDaPessoa(id)
                     && request.resource.data.em == request.time;
     }
 

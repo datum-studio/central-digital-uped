@@ -53,9 +53,16 @@ function cpfHash(valor) {
   return hash128(limparCpf(valor) + '|' + SAL_UPED);
 }
 
-// Código impresso no certificado. É sempre o mesmo para a mesma pessoa no mesmo
-// curso, então reemitir não gera código novo nem duplica registro.
-function codigoCertificado(cursoId, hashDoCpf) {
+// Código impresso no certificado: sorteado. Não pode sair do CPF, porque quem visse
+// o certificado conseguiria testar todos os CPFs até achar o da pessoa.
+function novoCodigoCertificado() {
+  const h = [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  return 'UPED-' + h.slice(0, 3) + '-' + h.slice(3, 6) + '-' + h.slice(6, 9);
+}
+
+// Código dos certificados emitidos até 31/12/2026, que saía do CPF. Serve só para
+// reconhecer os antigos; nunca usar em certificado novo.
+function codigoAntigo(cursoId, hashDoCpf) {
   const bruto = hash128(cursoId + '|' + hashDoCpf).slice(0, 9).toUpperCase();
   return 'UPED-' + bruto.slice(0, 3) + '-' + bruto.slice(3, 6) + '-' + bruto.slice(6, 9);
 }

@@ -184,7 +184,7 @@ Para ligar:
 
 1. Em https://script.google.com, crie um projeto novo e cole o conteúdo de
    `apps-script/Code.gs`.
-2. Troque a linha `var CHAVE = 'troque-esta-chave';` por uma frase sua.
+2. Confira se a linha `var CHAVE` está igual à `EMAIL_CHAVE` de `js/email-config.js`.
 3. Implantar → Nova implantação → Tipo: **app da Web** → Executar como: **eu** →
    Quem pode acessar: **qualquer pessoa** → Implantar. Autorize na primeira vez.
 4. Copie o endereço gerado (termina em `/exec`).
@@ -236,3 +236,15 @@ Os números entram sozinhos, do Sistema de Plantão (`uped-plantao`) e das plani
 site". O público só vê as semanas publicadas. Só aparecem semanas completas (7 dias,
 diurno e noturno). Exige o bloco `boletins` do `firestore.rules` publicado no Firebase.
 As imagens ficam em `img/boletim/` e a parte de publicar em `js/boletim-publicacao.js`.
+
+## Segurança
+
+- **Quem protege os dados são as regras** (`firestore.rules`). A `apiKey` do Firebase é pública por natureza.
+- **Bibliotecas** ficam em `js/vendor/`, sem depender de outros sites: Firebase 10.13.0, jsPDF 4.2.1,
+  Chart.js 4.4.0 e qrcode-generator 1.4.4. Para atualizar, troque o arquivo e o `?v=` nas páginas.
+- **Política de conteúdo**: a primeira linha do `<head>` de cada página diz de onde ela pode carregar coisas.
+  Serviço ou imagem de outro site só funciona se o endereço entrar ali, em todas as páginas que o usam.
+- **Sessão**: termina depois de 2 horas sem uso (`js/auth.js`).
+- **Código do certificado** é sorteado. Nunca gerar a partir do CPF: daria para descobrir o CPF pelo código.
+- **E-mail**: `apps-script/Code.gs` só aceita link do próprio portal. Mudou o arquivo, cole de novo no Apps
+  Script (mantendo a CHAVE em uso) e publique uma nova versão.

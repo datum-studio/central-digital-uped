@@ -5,12 +5,17 @@
 */
 let etapaEscolhida = null;      // etapa que a pessoa abriu; vazia, vale a do momento
 let pararDeOuvir = [];
-let chegou = {};                // o que já veio do banco: { inscricoes, checkins, validacoes }
+let chegou = {};                // o que já veio do banco: { inscricoes, checkins, validacoes, certificados }
 const ETAPAS = ['Inscrições', 'Check-in', 'Certificados'];
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 function estaPresente(p) { return p.presente || p.fezCheckin; }
-function temCertificado(p) { return (chegou.validacoes || {})[codigoCertificado(cursoAbertoId, p.cpfHash)] === true; }
+// Código do certificado da pessoa neste curso, ou ''. Os antigos só aparecem em validacoes.
+function codigoDe(p) {
+  const antigo = codigoAntigo(cursoAbertoId, p.cpfHash);
+  return (chegou.certificados || {})[p.cpfHash] || ((chegou.validacoes || {})[antigo] ? antigo : '');
+}
+function temCertificado(p) { return !!codigoDe(p); }
 function semCertificado() { return inscritosLista.filter(p => estaPresente(p) && !temCertificado(p)); }
 
 function momentoDoCurso(c) {
@@ -41,13 +46,15 @@ function carregarInscritos() {
   document.getElementById('etapaPainel').innerHTML = '';
   document.getElementById('buscaInscrito').hidden = true;
   document.getElementById('listaInscritos').innerHTML = '<p class="doc-meta"><span class="carregando">Carregando…</span></p>';
-  pararDeOuvir = ['inscricoes', 'checkins', 'validacoes'].map(colecao =>
-    db.collection(colecao).where('cursoId', '==', idCurso).onSnapshot(snap => {
+  pararDeOuvir = ['inscricoes', 'checkins', 'validacoes', 'certificados'].map(colecao =>
+    db.collection(colecao).where(...(colecao === 'certificados' ? ['cursos', 'array-contains', idCurso] : ['cursoId', '==', idCurso])).onSnapshot(snap => {
       if (cursoAbertoId !== idCurso) return;
       chegou[colecao] = colecao === 'validacoes'
         ? Object.fromEntries(snap.docs.map(d => [d.id, true]))
+        : colecao === 'certificados'
+        ? Object.fromEntries(snap.docs.map(d => [d.id, ((d.data().itens || []).find(i => i.cursoId === idCurso) || {}).codigo]))
         : snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (chegou.inscricoes && chegou.checkins && chegou.validacoes) { juntarInscritos(); desenharCurso(); }
+      if (chegou.inscricoes && chegou.checkins && chegou.validacoes && chegou.certificados) { juntarInscritos(); desenharCurso(); }
     }, e => {
       if (cursoAbertoId !== idCurso) return;
       console.error('Erro ao carregar inscritos:', e);
@@ -192,7 +199,7 @@ async function copiarLinkDoCurso(botao) {
 // ---- Lista ----
 function renderizarInscritos() {
   const el = document.getElementById('listaInscritos');
-  if (!chegou.inscricoes || !chegou.checkins || !chegou.validacoes) return;
+  if (!chegou.inscricoes || !chegou.checkins || !chegou.validacoes || !chegou.certificados) return;
   if (!noPainel()) { el.innerHTML = ''; return; }
   const aberta = etapaEscolhida ?? etapaDoMomento(cursosCache[cursoAbertoId] || {});
   const busca = document.getElementById('buscaInscrito').value.trim();
@@ -212,7 +219,7 @@ function renderizarInscritos() {
     const acao = aberta === 1
       ? `<button type="button" class="btn-toggle marcar ${pres ? 'feito' : ''}" onclick="alternarPresenca('${h}')" aria-label="${pres ? 'Desmarcar' : 'Marcar'} presença de ${esc(p.nome)}">${pres ? icone('certo') + 'Presente' + hora : 'Marcar presença'}</button>`
       : aberta === 2
-        ? (cert ? `<span class="status-pill status-visivel">Emitido</span><a class="btn-toggle editar" href="certificado.html?codigo=${encodeURIComponent(codigoCertificado(cursoAbertoId, p.cpfHash))}" target="_blank" rel="noopener">Abrir</a>`
+        ? (cert ? `<span class="status-pill status-visivel">Emitido</span><a class="btn-toggle editar" href="certificado.html?codigo=${encodeURIComponent(codigoDe(p))}" target="_blank" rel="noopener">Abrir</a>`
           : `<button type="button" class="btn-toggle editar" onclick="emitirUm('${h}')">Emitir</button>`)
         : pres ? '<span class="status-pill status-visivel">Presente</span>' : '';
     return `<div class="inscrito">

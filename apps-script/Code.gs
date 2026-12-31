@@ -11,11 +11,18 @@
  * nome, curso, data e link, e passam por limpeza antes de ir para o e-mail.
  */
 
-// Troque por uma frase sua. Ela precisa ser idêntica à de js/email-config.js.
-var CHAVE = 'troque-esta-chave';
+// Precisa ser idêntica à de js/email-config.js.
+var CHAVE = 'Esse é um teste';
 
 // Trava de segurança: máximo de mensagens por dia, somando os dois modelos.
 var LIMITE_DIARIO = 120;
+
+// E no máximo 5 a cada 6 horas para o mesmo endereço.
+var LIMITE_POR_PESSOA = 5;
+
+// Os botões do e-mail só abrem páginas do portal. Sem isto, um golpista poderia usar
+// o remetente da UPED para mandar link falso.
+var PORTAL = 'https://centraldigitaluped.datumstudio.com.br/';
 
 var UNIDADE = 'Unidade Pediátrica de Juazeiro — UPED';
 var AZUL = '#1B2A5C';
@@ -23,16 +30,21 @@ var TEAL = '#0FA3AE';
 
 function doGet() {
   return ContentService
-    .createTextOutput('Enviador da Central Digital UPED no ar. Enviadas hoje: ' + enviadasHoje() + '.')
+    .createTextOutput('Enviador da Central Digital UPED no ar.')
     .setMimeType(ContentService.MimeType.TEXT);
 }
 
 function doPost(e) {
+  var trava = LockService.getScriptLock();
   try {
+    trava.waitLock(20000);
     var d = JSON.parse(e.postData.contents);
     if (d.chave !== CHAVE) return resposta(false, 'chave invalida');
     if (!ehEmail(d.para)) return resposta(false, 'destinatario invalido');
     if (enviadasHoje() >= LIMITE_DIARIO) return resposta(false, 'limite diario atingido');
+    var pessoa = chaveDaPessoa(d.para), cache = CacheService.getScriptCache();
+    var paraEla = Number(cache.get(pessoa)) || 0;
+    if (paraEla >= LIMITE_POR_PESSOA) return resposta(false, 'limite deste endereco atingido');
 
     var nome = limpar(d.nome, 120);
     var curso = limpar(d.curso, 160);
@@ -57,9 +69,13 @@ function doPost(e) {
     }
 
     contar();
+    cache.put(pessoa, String(paraEla + 1), 21600);
     return resposta(true, 'enviado');
   } catch (err) {
-    return resposta(false, String(err));
+    console.error(err);
+    return resposta(false, 'erro');
+  } finally {
+    trava.releaseLock();
   }
 }
 
@@ -75,14 +91,21 @@ function ehEmail(v) {
   return typeof v === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && v.length < 150;
 }
 
-// Tira qualquer marcação, para o texto recebido nunca virar HTML no e-mail.
+// Tira qualquer marcação, para o texto recebido nunca virar HTML no e-mail, e separa
+// endereços de site ("golpe.com"), para o leitor de e-mail não os transformar em link.
 function limpar(v, max) {
-  return String(v == null ? '' : v).replace(/[<>&"']/g, ' ').slice(0, max).trim();
+  return String(v == null ? '' : v).replace(/[<>&"'\r\n]/g, ' ').replace(/:\/\/|www\./gi, ' ')
+    .replace(/\.(?=[a-z])/gi, '. ').slice(0, max).trim();
+}
+
+function chaveDaPessoa(email) {
+  var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(email).trim().toLowerCase());
+  return 'para_' + Utilities.base64Encode(b);
 }
 
 function limparLink(v) {
   var s = String(v == null ? '' : v);
-  return /^https?:\/\/[^\s"'<>]+$/.test(s) && s.length < 400 ? s : '';
+  return s.indexOf(PORTAL) === 0 && /^[^\s"'<>\\]+$/.test(s) && s.length < 400 ? s : '';
 }
 
 function chaveDoDia() {

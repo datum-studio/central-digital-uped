@@ -2,11 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
 <title>Boletim Epidemiológico — Central Digital UPED</title>
 <link rel="icon" type="image/png" href="img/boletim/icone.png">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="js/vendor/chart.umd.js?v=680f1ff7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1198,11 +1199,11 @@
   </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="js/vendor/firebase-app-compat.js?v=0c898ce8"></script>
+<script src="js/vendor/firebase-auth-compat.js?v=7a96bf1b"></script>
+<script src="js/vendor/firebase-firestore-compat.js?v=42e0ab0a"></script>
 <script src="js/firebase-config.js?v=c62caf6a"></script>
-<script src="js/auth.js?v=1b6b6d79"></script>
+<script src="js/auth.js?v=44f5335d"></script>
 <script src="js/sessao.js?v=0af4a517"></script>
 <script src="js/boletim-publicacao.js?v=9240b2b7"></script>
 <script>
@@ -2256,13 +2257,15 @@ if(!firebaseConfigPlantao){
   document.getElementById('loaderMsg').style.display = 'none';
   document.getElementById('configWarning').style.display = 'block';
 } else {
-  const script1 = document.createElement('script');
-  script1.type = 'module';
-  script1.textContent = `
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    const app = initializeApp(${JSON.stringify(firebaseConfigPlantao)});
-    const db = getFirestore(app);
+  // Os números vêm de outros dois bancos. Tira qualquer marcação do texto deles,
+  // para nada de lá virar código dentro do portal.
+  const semMarcacao = v => typeof v === 'string' ? v.replace(/[<>"'`]/g, '')
+    : Array.isArray(v) ? v.map(semMarcacao)
+    : v && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [semMarcacao(k), semMarcacao(x)]))
+    : v;
+
+  (() => {
+    const db = firebase.initializeApp(firebaseConfigPlantao, 'plantao').firestore();
 
     window.__statusConexao = { plantao: null, cenario: null };
 
@@ -2270,20 +2273,19 @@ if(!firebaseConfigPlantao){
     // Se não estiver configurado, ou se a busca falhar, o boletim segue
     // normalmente sem esse bloco preenchido.
     let dbCenario = null;
-    const cenarioConfig = ${JSON.stringify(firebaseConfigCenario)};
+    const cenarioConfig = firebaseConfigCenario;
     if(cenarioConfig){
-      const appCenario = initializeApp(cenarioConfig, 'cenario');
-      dbCenario = getFirestore(appCenario);
+      dbCenario = firebase.initializeApp(cenarioConfig, 'cenario').firestore();
     } else {
       window.__statusConexao.cenario = 'nao-configurado';
     }
 
     async function carregar(){
       try{
-        const prodSnap = await getDocs(collection(db,'producao'));
-        const censoSnap = await getDocs(collection(db,'censo'));
-        const producao = prodSnap.docs.map(d=>({id:d.id, ...d.data()}));
-        const censo = censoSnap.docs.map(d=>({id:d.id, ...d.data()}));
+        const prodSnap = await db.collection('producao').get();
+        const censoSnap = await db.collection('censo').get();
+        const producao = prodSnap.docs.map(d=>semMarcacao({id:d.id, ...d.data()}));
+        const censo = censoSnap.docs.map(d=>semMarcacao({id:d.id, ...d.data()}));
         window.__statusConexao.plantao = 'ok';
 
         let cenarioDocs = [];
@@ -2291,16 +2293,16 @@ if(!firebaseConfigPlantao){
         if(dbCenario){
           let cenarioOk = true, producaoAssistOk = true;
           try{
-            const cenarioSnap = await getDocs(collection(dbCenario,'cenarioEpidemiologico'));
-            cenarioDocs = cenarioSnap.docs.map(d=>({id:d.id, ...d.data()}));
+            const cenarioSnap = await dbCenario.collection('cenarioEpidemiologico').get();
+            cenarioDocs = cenarioSnap.docs.map(d=>semMarcacao({id:d.id, ...d.data()}));
           } catch(errCenario){
             cenarioOk = false;
             window.__statusConexao.cenarioErro = errCenario.message;
             console.warn('Cenário Epidemiológico: não foi possível carregar (bloco fica vazio):', errCenario.message);
           }
           try{
-            const producaoSnap = await getDocs(collection(dbCenario,'producaoAssistencial'));
-            producaoAssistencialDocs = producaoSnap.docs.map(d=>({id:d.id, ...d.data()}));
+            const producaoSnap = await dbCenario.collection('producaoAssistencial').get();
+            producaoAssistencialDocs = producaoSnap.docs.map(d=>semMarcacao({id:d.id, ...d.data()}));
           } catch(errProd){
             producaoAssistOk = false;
             window.__statusConexao.cenarioErro = window.__statusConexao.cenarioErro || errProd.message;
@@ -2317,8 +2319,7 @@ if(!firebaseConfigPlantao){
       }
     }
     carregar();
-  `;
-  document.head.appendChild(script1);
+  })();
 }
 </script>
 <script src="js/lista.js?v=fefe8545"></script>

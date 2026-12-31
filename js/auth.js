@@ -9,11 +9,43 @@
   antigos, sem essa lista, continuam valendo pelo papel (nutricao, rh, direcao...).
 */
 
+// O portal não abre dentro de outro site: evita que alguém o use de isca para cliques.
+if (window.top !== window.self) {
+  document.documentElement.style.display = 'none';
+  try { window.top.location = window.self.location.href; } catch (e) { console.error(e); }
+}
+
+// Computador do setor é de todo mundo: depois de 2 horas sem uso, a sessão termina sozinha.
+// O último uso vale para todas as abas do portal.
+const sessaoParada = (() => {
+  const LIMITE = 2 * 60 * 60 * 1000, CHAVE = 'ultimoUso';
+  const ler = () => { try { return Number(localStorage.getItem(CHAVE)) || 0; } catch (e) { return 0; } };
+  const marcar = () => { try { localStorage.setItem(CHAVE, Date.now()); } catch (e) {} };
+  const venceu = () => { const t = ler(); return t > 0 && Date.now() - t > LIMITE; };
+  let saindo = false;
+  const conferir = () => {
+    if (saindo || !auth.currentUser || !venceu()) return false;
+    saindo = true;
+    auth.signOut().then(() => { marcar(); location.reload(); }, e => { saindo = false; console.error('Sair:', e); });
+    return true;
+  };
+  const uso = () => { if (!venceu() && Date.now() - ler() > 30000) marcar(); else conferir(); };
+  ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(ev => addEventListener(ev, uso, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
+  setInterval(conferir, 60000);
+  return { venceu, marcar };
+})();
+
 // Retorna { uid, email, nome, papel } do usuário logado, ou null se não logado.
 async function getUsuarioAtual() {
   return new Promise((resolve) => {
     auth.onAuthStateChanged(async (user) => {
       if (!user) return resolve(null);
+      if (sessaoParada.venceu()) {
+        await auth.signOut().catch(e => console.error('Sair:', e));
+        sessaoParada.marcar();
+        return resolve(null);
+      }
       try {
         const doc = await db.collection("usuarios").doc(user.uid).get();
         if (!doc.exists) {
@@ -30,6 +62,7 @@ async function getUsuarioAtual() {
 }
 
 async function login(email, senha) {
+  sessaoParada.marcar();
   return auth.signInWithEmailAndPassword(email, senha);
 }
 

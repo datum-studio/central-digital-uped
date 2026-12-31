@@ -6,7 +6,7 @@ const ACOES = [
   [/^salvar[A-Z]/, 'Salvando…'], [/^excluir[A-Z]/, 'Excluindo…'], [/^(alternar|mudarStatus)[A-Z]/, 'Atualizando…'],
   [/^emitir(Um|Todos)$/, 'Emitindo…'], [/^importarLote$/, 'Importando…'], [/^inscrever/, 'Enviando…'],
   [/^enviar(Ideia|Notificacao)$/, 'Enviando…'], [/^fazerCheckin$/, 'Confirmando…'], [/^buscar$/, 'Procurando…'],
-  [/^validar$/, 'Conferindo…'], [/^(pedirSenha|reenviarLinkSenha)$/, 'Enviando…'], [/^sair$/, 'Saindo…'],
+  [/^validar$/, 'Conferindo…'], [/^(pedirSenha|reenviarLinkSenha)$/, 'Enviando…'], [/^sair$/, 'Saindo…'], [/^(trocar|pausar)Codigo$/, 'Salvando…'],
 ];
 
 // ---- Faixa no alto: uma só, com o que está acontecendo ----

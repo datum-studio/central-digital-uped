@@ -19,6 +19,12 @@ service cloud.firestore {
       return logado() && ativo(usuario()) && usuario().get("papel", "") == "admin";
     }
 
+    // Equipe: qualquer pessoa com cadastro ativo. É quem lê o portal.
+    // Sem login só abrem: um curso pelo link, inscrição, check-in e certificados.
+    function membro() {
+      return logado() && ativo(usuario());
+    }
+
     // Quem pode usar um módulo: admin sempre; os demais, se o módulo estiver na lista
     // "modulos" do cadastro (tela Acessos). Cadastros antigos, sem essa lista, seguem
     // valendo pelo papel. Os nomes dos módulos são os mesmos de js/auth.js.
@@ -35,12 +41,36 @@ service cloud.firestore {
     // ficar sem ninguém que administre. Ninguém apaga: para tirar o acesso, bloqueia.
     match /usuarios/{uid} {
       allow read: if logado() && (request.auth.uid == uid || ehAdmin());
-      allow create: if ehAdmin() && cadastroValido();
+      allow create: if (ehAdmin() && cadastroValido()) || entraComCodigo(uid);
       allow update: if ehAdmin() && cadastroValido()
                     && (request.auth.uid != uid
                         || (request.resource.data.papel == "admin"
                             && request.resource.data.get("ativo", true) == true));
       allow delete: if false;
+    }
+
+    // Primeiro acesso: a pessoa cria o próprio cadastro com o código da equipe. Entra só para ler:
+    // papel, módulos e situação são fixos aqui. Quem foi bloqueado já tem cadastro e não passa.
+    function entraComCodigo(uid) {
+      let d = request.resource.data;
+      let acesso = get(/databases/$(database)/documents/config/acesso).data;
+      return logado() && request.auth.uid == uid
+        && d.keys().hasOnly(["nome", "email", "papel", "modulos", "ativo", "codigo", "criadoEm"])
+        && d.keys().hasAll(["nome", "email", "papel", "modulos", "ativo", "codigo", "criadoEm"])
+        && acesso.aberto == true
+        && d.codigo is string && d.codigo == acesso.codigo
+        && d.papel == "equipe" && d.modulos == [] && d.ativo == true
+        && d.nome is string && d.nome.size() >= 3 && d.nome.size() <= 120
+        && d.email == request.auth.token.email
+        && d.criadoEm == request.time;
+    }
+
+    // Código da equipe: só o administrador vê e troca.
+    match /config/acesso {
+      allow read: if ehAdmin();
+      allow write: if ehAdmin()
+                   && request.resource.data.codigo.matches('^[A-Z0-9]{8}$')
+                   && request.resource.data.aberto is bool;
     }
 
     function cadastroValido() {
@@ -52,63 +82,63 @@ service cloud.firestore {
         && d.get("ativo", true) is bool;
     }
 
-    // Cardápio da semana — leitura pública (a Home não exige login), escrita só Nutrição/admin.
+    // Cardápio da semana — leitura da equipe, escrita só Nutrição/admin.
     match /cardapio/{semanaId} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("cardapio", ["nutricao"]);
     }
 
-    // Documento em destaque — leitura pública, escrita Direção/NEP/admin.
+    // Documento em destaque — leitura da equipe, escrita Direção/NEP/admin.
     match /destaque/{docId} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("destaque", ["direcao", "educacao_permanente"]);
     }
 
-    // Comunicados — leitura pública, escrita Direção/admin.
+    // Comunicados — leitura da equipe, escrita Direção/admin.
     match /comunicados/{id} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("comunicados", ["direcao"]);
       // Quem cuida dos cursos só publica o aviso automático de curso novo.
       allow create: if pode("cursos", []) && request.resource.data.titulo.matches("Novo curso: .*");
     }
 
-    // Aniversariantes — leitura pública, escrita RH/admin.
+    // Aniversariantes — leitura da equipe, escrita RH/admin.
     match /aniversariantes/{id} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("aniversariantes", ["rh"]);
     }
 
-    // Protocolos e POPs — leitura pública, escrita NEP/admin.
+    // Protocolos e POPs — leitura da equipe, escrita NEP/admin.
     match /pops/{id} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("pops", ["educacao_permanente"]);
     }
 
-    // Educação Permanente (treinamentos, materiais, certificados, links) — leitura pública, escrita NEP/admin.
+    // Educação Permanente (treinamentos, materiais, certificados, links) — leitura da equipe, escrita NEP/admin.
     match /educacao/{id} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("educacao", ["educacao_permanente"]);
     }
 
-    // Mural de alertas de segurança — leitura pública, escrita Qualidade/admin.
+    // Mural de alertas de segurança — leitura da equipe, escrita Qualidade/admin.
     match /alertas/{id} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("qualidade", ["qualidade"]);
     }
 
-    // Indicadores de qualidade — leitura pública, escrita Qualidade/admin.
+    // Indicadores de qualidade — leitura da equipe, escrita Qualidade/admin.
     match /indicadores/{id} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("qualidade", ["qualidade"]);
     }
 
     // Notificações de evento adverso.
-    // Qualquer pessoa pode ENVIAR (sem login, para permitir notificação anônima),
-    // mas ninguém pode ler, alterar ou apagar sem ter o módulo Notificações.
+    // Quem é da equipe pode ENVIAR. O login não é gravado, para a notificação poder ser anônima,
+    // e ninguém pode ler, alterar ou apagar sem ter o módulo Notificações.
     // A validação abaixo limita o tamanho e os campos do que entra.
     match /notificacoes/{id} {
       allow read, update, delete: if pode("notificacoes", ["qualidade", "direcao"]);
-      allow create: if request.resource.data.keys().hasOnly(
+      allow create: if membro() && request.resource.data.keys().hasOnly(
                          ["tipo", "dataEvento", "setor", "descricao", "dano", "contato", "status", "criadoEm"])
                     && request.resource.data.keys().hasAll(
                          ["tipo", "dataEvento", "setor", "descricao", "dano", "contato", "status", "criadoEm"])
@@ -126,9 +156,10 @@ service cloud.firestore {
 
     // ---- Cursos, inscrições e certificados (Educação Permanente) ----
 
-    // Cursos — leitura pública (a página de inscrição não exige login), escrita de quem tem o módulo Cursos.
+    // Cursos — cada curso abre pelo link, sem login (a inscrição precisa); a lista é da equipe. Escrita de quem tem o módulo Cursos.
     match /cursos/{id} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if membro();
       allow write: if pode("cursos", []);
     }
 
@@ -195,23 +226,23 @@ service cloud.firestore {
     }
 
     // Boletim Epidemiológico: destaques da semana e se ela está no site.
-    // O público só lê semana publicada; rascunho, só quem tem o módulo Boletim, que também escreve.
+    // A equipe só lê semana publicada; rascunho, só quem tem o módulo Boletim, que também escreve.
     match /boletins/{semanaId} {
-      allow read: if resource.data.publicado == true || pode("boletim", ["direcao"]);
+      allow read: if (membro() && resource.data.publicado == true) || pode("boletim", ["direcao"]);
       allow write: if pode("boletim", ["direcao"]);
     }
 
-    // Contatos — leitura pública (ramais e telefones institucionais), escrita RH/Direção/admin.
+    // Contatos — leitura da equipe, escrita RH/Direção/admin.
     match /contatos/{id} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("contatos", ["rh", "direcao"]);
     }
 
-    // Banco de Ideias — qualquer pessoa ENVIA, sem login; só quem tem o módulo lê e responde.
+    // Banco de Ideias — a equipe ENVIA (o login não é gravado); só quem tem o módulo lê e responde.
     // O que aparece na página é uma cópia sem o contato, em ideias_publicas.
     match /ideias/{id} {
       allow read, update, delete: if pode("ideias", ["direcao"]);
-      allow create: if request.resource.data.keys().hasOnly(
+      allow create: if membro() && request.resource.data.keys().hasOnly(
                          ["titulo", "descricao", "setor", "autor", "contato", "mostrarNome", "status", "criadoEm"])
                     && request.resource.data.keys().hasAll(
                          ["titulo", "descricao", "setor", "autor", "contato", "mostrarNome", "status", "criadoEm"])
@@ -228,13 +259,13 @@ service cloud.firestore {
     }
 
     match /ideias_publicas/{id} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("ideias", ["direcao"]);
     }
 
-    // Documentos Institucionais — leitura pública, escrita Direção/admin.
+    // Documentos Institucionais — leitura da equipe, escrita Direção/admin.
     match /documentos/{id} {
-      allow read: if true;
+      allow read: if membro();
       allow write: if pode("documentos", ["direcao"]);
     }
   }

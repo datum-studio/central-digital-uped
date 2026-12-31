@@ -633,3 +633,20 @@ small{font-size:14px;} .switch-linha small,.admin-section label small{font-size:
 @media(min-width:1500px){ .abertura:not(.abertura-home) .abertura-mascote img{height:416px;} .abertura:not(.abertura-home):not(:has(.busca-caixa,.btn-claro)) .abertura-mascote img{height:372px;} }
 @media(min-width:961px) and (max-width:1199px){ .abertura-texto>#atalhos{position:static;margin-top:18px;} }
 .com-lista{max-width:none;}
+
+/* Portal só da equipe: quem chega sem login às páginas abertas (curso e certificados) não vê o menu. */
+.visitante :is(.menu,.menu-botao,.doca,.so-equipe){display:none !important;}
+.visitante.com-doca body{padding-bottom:0;} .visitante .rodape{display:block;} .visitante a[href="index.html"]{pointer-events:none;} .visitante #sessao{margin-left:auto;}
+/* Tela de entrada */
+.entrada{overflow-x:clip;}
+.auth-modos{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;background:#EEF0FA;border-radius:999px;}
+.auth-box .auth-modos button{min-height:44px;padding:8px 6px;background:none;color:var(--navy);font-size:15px;}
+.auth-box .auth-modos button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(27,33,83,.18);}
+.auth-box .auth-nota{margin:-6px 0 0;}
+.auth-box .auth-manter{display:flex;align-items:center;gap:10px;margin:16px 0;cursor:pointer;} .auth-box .auth-manter input{width:22px;height:22px;min-height:0;margin:0;flex:none;}
+.auth-manter small{display:block;font-weight:400;font-size:14px;color:var(--ink-soft);}
+.auth-link{text-align:center;margin:14px 0 0;} .auth-cert{border-top:1px solid var(--c-borda);padding-top:14px;}
+/* Código da equipe, em Acessos */
+.codigo-equipe{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin:14px 0 6px;padding:18px 20px;background:#EEF0FA;border-radius:16px;}
+.codigo-equipe p{margin:0;} .codigo-equipe .codigo-valor{font-size:26px;font-weight:800;letter-spacing:.06em;color:var(--navy);} .codigo-equipe .btn-toggle{margin:0;} .codigo-equipe .editar{background:#fff;}
+.codigo-equipe .codigo-botoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto;} .codigo-equipe .desligado{text-decoration:line-through;opacity:.55;}

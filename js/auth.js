@@ -3,6 +3,7 @@
   ---------------------------------------------
   Cada usuário autenticado tem um documento em /usuarios/{uid} com:
     { nome, email, papel, modulos: ["pops", "cursos", ...], ativo }
+  O portal é só da equipe: quem tem cadastro ativo lê tudo; "modulos" diz o que a pessoa edita.
 
   papel "admin" acessa tudo e é o único que abre a tela Acessos (admin.html), onde
   as pessoas são cadastradas. Para os demais vale a lista "modulos". Cadastros
@@ -16,17 +17,19 @@ if (window.top !== window.self) {
 }
 
 // Computador do setor é de todo mundo: depois de 2 horas sem uso, a sessão termina sozinha.
+// Só não termina no aparelho em que a pessoa marcou "Continuar conectado" ao entrar.
 // O último uso vale para todas as abas do portal.
 const sessaoParada = (() => {
   const LIMITE = 2 * 60 * 60 * 1000, CHAVE = 'ultimoUso';
   const ler = () => { try { return Number(localStorage.getItem(CHAVE)) || 0; } catch (e) { return 0; } };
   const marcar = () => { try { localStorage.setItem(CHAVE, Date.now()); } catch (e) {} };
-  const venceu = () => { const t = ler(); return t > 0 && Date.now() - t > LIMITE; };
+  const manter = () => { try { return localStorage.getItem('manterConectado') === '1'; } catch (e) { return false; } };
+  const venceu = () => { if (manter()) return false; const t = ler(); return t > 0 && Date.now() - t > LIMITE; };
   let saindo = false;
   const conferir = () => {
     if (saindo || !auth.currentUser || !venceu()) return false;
     saindo = true;
-    auth.signOut().then(() => { marcar(); location.reload(); }, e => { saindo = false; console.error('Sair:', e); });
+    logout().then(() => { marcar(); location.reload(); }, e => { saindo = false; console.error('Sair:', e); });
     return true;
   };
   const uso = () => { if (!venceu() && Date.now() - ler() > 30000) marcar(); else conferir(); };
@@ -37,19 +40,25 @@ const sessaoParada = (() => {
 })();
 
 // Retorna { uid, email, nome, papel } do usuário logado, ou null se não logado.
-async function getUsuarioAtual() {
+// Lê o cadastro uma vez por página, mesmo que várias partes perguntem.
+let usuarioDaPagina = null;
+function getUsuarioAtual() {
+  return usuarioDaPagina || (usuarioDaPagina = lerUsuarioAtual());
+}
+function lerUsuarioAtual() {
   return new Promise((resolve) => {
-    auth.onAuthStateChanged(async (user) => {
+    const parar = auth.onAuthStateChanged(async (user) => {
+      parar();
       if (!user) return resolve(null);
       if (sessaoParada.venceu()) {
-        await auth.signOut().catch(e => console.error('Sair:', e));
+        await logout().catch(e => console.error('Sair:', e));
         sessaoParada.marcar();
         return resolve(null);
       }
       try {
         const doc = await db.collection("usuarios").doc(user.uid).get();
         if (!doc.exists) {
-          resolve({ uid: user.uid, email: user.email, nome: user.email, papel: null });
+          resolve({ uid: user.uid, email: user.email, nome: user.email, papel: null, semCadastro: true });
         } else {
           resolve({ uid: user.uid, email: user.email, ...doc.data() });
         }
@@ -59,6 +68,30 @@ async function getUsuarioAtual() {
       }
     });
   });
+}
+
+// Marca do aparelho lida por js/porteiro.js. Não dá acesso a nada: só evita a página piscar.
+function marcarAparelho(entrou, manter) {
+  try {
+    if (entrou) localStorage.setItem('equipe', '1'); else localStorage.removeItem('equipe');
+    if (entrou && manter) localStorage.setItem('manterConectado', '1');
+    else if (manter !== undefined) localStorage.removeItem('manterConectado');
+  } catch (e) {}
+}
+
+// Páginas da equipe: sem login, sem cadastro ou bloqueado, vai para a tela de entrada.
+async function conferirEntrada() {
+  const u = await getUsuarioAtual();
+  const pode = !!u && !u.semCadastro && u.ativo !== false;
+  if (pode || (u && u.falhou)) { // sem internet, a página abre, mas o banco não entrega nada
+    if (pode) marcarAparelho(true);
+    document.documentElement.style.visibility = '';
+    document.documentElement.classList.remove('visitante');
+    return;
+  }
+  marcarAparelho(false);
+  if (window.PAGINA_DA_EQUIPE) location.replace('login.html');
+  else document.documentElement.classList.add('visitante');
 }
 
 async function login(email, senha) {
@@ -73,7 +106,38 @@ async function enviarLinkSenha(email) {
 }
 
 async function logout() {
-  return auth.signOut();
+  await auth.signOut();
+  marcarAparelho(false, false);
+}
+
+// Primeiro acesso com o código da equipe. O papel e os módulos são fixos: a regra do banco recusa
+// qualquer outra coisa e confere o código, que o site não conhece.
+async function criarAcesso({ nome, email, senha, codigo }) {
+  sessaoParada.marcar();
+  let user, nova = true;
+  try {
+    ({ user } = await auth.createUserWithEmailAndPassword(email, senha));
+  } catch (e) {
+    if (e.code !== 'auth/email-already-in-use') throw e;
+    // Conta que ficou sem cadastro (a internet caiu no meio): com a senha certa, continua daqui.
+    try { ({ user } = await auth.signInWithEmailAndPassword(email, senha)); } catch (e2) { throw e; }
+    nova = false;
+  }
+  const ref = db.collection('usuarios').doc(user.uid);
+  try {
+    if (!nova) {
+      const doc = await ref.get();
+      if (doc.exists) return doc.data();
+    }
+    const dados = { nome, email: user.email, papel: 'equipe', modulos: [], ativo: true, codigo };
+    await ref.set({ ...dados, criadoEm: firebase.firestore.FieldValue.serverTimestamp() });
+    return dados;
+  } catch (e) {
+    // Código errado: a conta não pode ficar solta, senão o e-mail ficaria preso.
+    if (nova) await user.delete().catch(err => console.error('Conta sem cadastro:', err));
+    await logout().catch(() => {});
+    throw e;
+  }
 }
 
 // Módulos do portal (espelha firestore.rules). Para criar um módulo novo, some uma
@@ -116,3 +180,6 @@ function podeEditar(area, u) {
   if (area === "acessos") return ehAdministrador(u);
   return modulosDoUsuario(u).includes(area);
 }
+
+// login.html e admin.html cuidam da própria entrada; as páginas com js/porteiro.js passam por aqui.
+if (window.PAGINA_DA_EQUIPE || document.documentElement.classList.contains('visitante')) conferirEntrada();

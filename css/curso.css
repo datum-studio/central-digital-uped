@@ -1,9 +1,7 @@
 /* Página de divulgação do curso (curso.html) e janela "Divulgar curso" (painel). */
 
 /* Quem chega pelo link vê só o curso, sem o menu do portal. Quem entrou com login continua com o menu. */
-.visitante :is(.barra,.doca){display:none;}
-.visitante.com-doca body{padding-bottom:0;}
-.visitante .rodape{display:block;}
+.visitante .barra{display:none;}
 
 .pg-curso{background:#FBF8F0;}
 .pg-curso .wrap{max-width:980px;padding:22px 24px 56px;}

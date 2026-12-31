@@ -7,11 +7,11 @@
 <meta name="color-scheme" content="only light">
 <title>Painel — Central Digital UPED</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9b16e05f">
+<link rel="stylesheet" href="css/style.css?v=8f9884db">
 <link rel="stylesheet" href="css/movimento.css?v=37c9afd4">
 <script src="js/inicio.js?v=882ea4aa"></script>
 <link rel="stylesheet" href="css/lista.css?v=a7b7423f">
-<link rel="stylesheet" href="css/curso.css?v=eca5b3de">
+<link rel="stylesheet" href="css/curso.css?v=b86be26f">
 </head>
 <body>
   <header class="painel-topo">
@@ -609,6 +609,7 @@
         </div>
         <button class="btn-novo" onclick="novoItem('acesso')">+ Nova pessoa</button>
       </div>
+      <div id="codigoEquipe" class="codigo-equipe"><span class="carregando">Carregando…</span></div>
       <dialog id="painelAcesso" class="folha folha-lateral" aria-labelledby="titulo-acesso">
         <div class="folha-topo"><h2 id="titulo-acesso">Nova pessoa</h2><button type="button" class="mv-fechar" aria-label="Fechar" onclick="cancelarForm('acesso')"><i data-icone="fechar"></i></button></div>
         <div class="folha-corpo">
@@ -620,11 +621,11 @@
             <p class="doc-meta" id="acessoNotaSenha">A pessoa recebe um link para criar a senha.</p>
             <label for="acessoTipo">Tipo de acesso</label>
             <select id="acessoTipo" onchange="atualizarTipoAcesso()">
-              <option value="equipe">Só o que eu marcar</option>
+              <option value="equipe">Equipe (lê tudo e edita o que eu marcar)</option>
               <option value="admin">Administrador (acesso total)</option>
             </select>
             <div id="acessoModulosBloco">
-              <div class="modulos-topo"><b id="acessoModulosNome">Pode usar</b><button type="button" class="btn-toggle quieto" onclick="marcarTodosModulos()">Marcar todos</button></div>
+              <div class="modulos-topo"><b id="acessoModulosNome">Pode editar</b><button type="button" class="btn-toggle quieto" onclick="marcarTodosModulos()">Marcar todos</button></div>
               <div id="acessoModulos" class="curso-switches" role="group" aria-labelledby="acessoModulosNome"></div>
             </div>
             <div id="acessoMais" class="form-mais"></div>
@@ -644,7 +645,7 @@
 <script src="js/vendor/firebase-auth-compat.js?v=7a96bf1b"></script>
 <script src="js/vendor/firebase-firestore-compat.js?v=42e0ab0a"></script>
 <script src="js/firebase-config.js?v=c62caf6a"></script>
-<script src="js/auth.js?v=44f5335d"></script>
+<script src="js/auth.js?v=7a87dd62"></script>
 <script src="js/cert.js?v=3aa3932d"></script>
 <script src="js/email-config.js?v=2e6b3cd2"></script>
 <script src="js/email.js?v=b685d108"></script>
@@ -684,7 +685,7 @@
     { area: 'destaque', titulo: 'Documento em Destaque', elId: 'areaDestaque', pagina: 'index.html', form: 'destaque', onAbrir: () => carregarListaDestaques() },
     { area: 'aniversariantes', titulo: 'Aniversariantes do Mês', elId: 'areaAniv', pagina: 'index.html', form: 'aniv', onAbrir: () => carregarListaAniv() },
     { area: 'cardapio', titulo: 'Cardápio de Hoje', elId: 'areaCardapio', pagina: 'index.html', onAbrir: () => montarFormularioCardapio() },
-    { area: 'acessos', titulo: 'Acessos', elId: 'areaAcessos', form: 'acesso', onAbrir: () => carregarListaAcessos() },
+    { area: 'acessos', titulo: 'Acessos', elId: 'areaAcessos', form: 'acesso', onAbrir: () => { carregarCodigo(); carregarListaAcessos(); } },
   ];
   const chaveArea = a => a.id || a.area;
 
@@ -707,7 +708,7 @@
       { nome: 'UPED News', icone: icone('megafone'), cor: 'menu-cor menu-traco', areas: ['comunicados'], nota: 'Vem de Direção Comunica' },
     ] },
     { titulo: 'Administração', cards: [
-      { nome: 'Acessos', icone: icone('chave'), cor: 'menu-cor menu-traco', areas: ['acessos'], nota: 'Quem usa o painel' },
+      { nome: 'Acessos', icone: icone('chave'), cor: 'menu-cor menu-traco', areas: ['acessos'], nota: 'Quem entra no portal' },
     ] },
   ];
 
@@ -2611,7 +2612,7 @@
 
   function erroAcesso(e) {
     const conhecidos = {
-      'auth/email-already-in-use': 'Este e-mail já tem conta. Procure a pessoa na lista. Se não estiver lá, a conta foi criada direto no Firebase.',
+      'auth/email-already-in-use': 'Este e-mail já tem conta. Procure a pessoa na lista. Se não estiver lá, peça para ela entrar com o código da equipe.',
       'auth/invalid-email': 'Confira o e-mail digitado.',
       'auth/admin-restricted-operation': 'O Firebase está bloqueando a criação de contas. Em Authentication, Configurações, Ações do usuário, marque "Ativar criação (inscrição)".',
       'auth/operation-not-allowed': 'O Firebase está bloqueando a criação de contas. Confira se o login por E-mail/senha está ativo em Authentication.',
@@ -2660,7 +2661,6 @@
     const antes = id ? acessosCache[id] : null;
     if (!nome) return msgAcesso('Preencha o nome.', 'err');
     if (!email && !id) return msgAcesso('Preencha o e-mail.', 'err');
-    if (!admin && modulos.length === 0) return msgAcesso('Marque pelo menos um item.', 'err');
     if (admin && (!antes || antes.papel !== 'admin')
       && !await confirmar(`${nome} terá acesso total, inclusive para cadastrar e bloquear pessoas. Confirmar?`)) return;
 
@@ -2705,7 +2705,7 @@
     const p = acessosCache[id];
     if (!p || id === usuario.uid) return;
     const nome = p.nome || p.email || 'esta pessoa';
-    if (!await confirmar(`Excluir o login de ${nome}? A pessoa perde o acesso ao painel na hora.${p.email ? '' : ' Falta o e-mail dela: sem ele, não dá para cadastrar de novo depois.'}`, 'Excluir')) return;
+    if (!await confirmar(`Excluir o login de ${nome}? A pessoa perde o acesso ao portal na hora.${p.email ? '' : ' Falta o e-mail dela: sem ele, não dá para cadastrar de novo depois.'}`, 'Excluir')) return;
     try {
       await db.collection('usuarios').doc(id).update({
         excluido: true, ativo: false, papel: 'equipe', modulos: [],
@@ -2713,7 +2713,7 @@
         atualizadoPor: usuario.nome || usuario.email,
       });
       if (acessoEditandoId === id) fecharForm('acesso');
-      msgAcesso(`Login de ${nome} excluído.`, 'ok');
+      msgAcesso(`Login de ${nome} excluído. Troque também o código da equipe, para a pessoa não se cadastrar com outro e-mail.`, 'ok');
       carregarListaAcessos();
     } catch (e) {
       msgAcesso(erroAcesso(e), 'err');
@@ -2732,7 +2732,7 @@
         atualizadoPor: usuario.nome || usuario.email,
       });
       if (acessoEditandoId === id) fecharForm('acesso');
-      msgAcesso(bloquear ? 'Acesso bloqueado.' : 'Acesso liberado de novo.', 'ok');
+      msgAcesso(bloquear ? 'Acesso bloqueado. Troque também o código da equipe, para a pessoa não se cadastrar com outro e-mail.' : 'Acesso liberado de novo.', 'ok');
       carregarListaAcessos();
     } catch (e) {
       msgAcesso(erroAcesso(e), 'err');
@@ -2757,6 +2757,68 @@
     contatos: 'Contatos', destaque: 'Destaque', aniversariantes: 'Aniversariantes', cardapio: 'Cardápio',
   };
 
+  // ---- Código da equipe: com ele, cada pessoa cria o próprio acesso em login.html ----
+  let codigoAtual = null; // { codigo, aberto }
+  const mostrarCodigo = c => c.slice(0, 4) + '-' + c.slice(4);
+
+  function desenharCodigo() {
+    const el = document.getElementById('codigoEquipe'), c = codigoAtual;
+    el.innerHTML = !c
+      ? `<p>Com um código, cada pessoa da equipe cria o próprio acesso.</p><div class="codigo-botoes"><button type="button" class="btn-toggle editar" onclick="trocarCodigo()">Criar código</button></div>`
+      : `<div><p class="doc-meta">Código da equipe${c.aberto ? '' : ' (cadastros pausados)'}</p><p class="codigo-valor ${c.aberto ? '' : 'desligado'}">${esc(mostrarCodigo(c.codigo))}</p></div>
+        <div class="codigo-botoes">${c.aberto ? '<button type="button" class="btn-toggle editar" onclick="copiarConvite()">Copiar convite</button>' : ''}
+          <button type="button" class="btn-toggle quieto" onclick="trocarCodigo()">Trocar código</button>
+          <button type="button" class="btn-toggle quieto" onclick="pausarCodigo()">${c.aberto ? 'Pausar cadastros' : 'Voltar a aceitar'}</button></div>`;
+  }
+
+  async function carregarCodigo() {
+    try {
+      const doc = await db.collection('config').doc('acesso').get();
+      codigoAtual = doc.exists ? doc.data() : null;
+      desenharCodigo();
+    } catch (e) {
+      console.error('Código da equipe:', e);
+      document.getElementById('codigoEquipe').innerHTML = `<p class="doc-meta">${esc(erroAcesso(e))}</p>`;
+    }
+  }
+
+  async function gravarCodigo(codigo, aberto) {
+    try {
+      await db.collection('config').doc('acesso').set({
+        codigo, aberto,
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+        atualizadoPor: usuario.nome || usuario.email,
+      });
+      codigoAtual = { codigo, aberto };
+      desenharCodigo();
+      return true;
+    } catch (e) {
+      msgAcesso(erroAcesso(e), 'err');
+      return false;
+    }
+  }
+
+  // Sorteado, sem 0/O e 1/I/L, para ninguém errar ao digitar nem adivinhar.
+  async function trocarCodigo() {
+    if (codigoAtual && !await confirmar('Trocar o código? O atual para de valer. Quem já tem acesso continua entrando.', 'Trocar')) return;
+    const letras = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let codigo = '';
+    while (codigo.length < 8) { const n = crypto.getRandomValues(new Uint8Array(1))[0]; if (n < 248) codigo += letras[n % 31]; }
+    if (await gravarCodigo(codigo, true)) msgAcesso('Código novo pronto. Copie o convite e mande para a equipe.', 'ok');
+  }
+
+  async function pausarCodigo() {
+    const aberto = !codigoAtual.aberto;
+    if (await gravarCodigo(codigoAtual.codigo, aberto)) msgAcesso(aberto ? 'Cadastros abertos de novo.' : 'Cadastros pausados. Quem já tem acesso continua entrando.', 'ok');
+  }
+
+  async function copiarConvite() {
+    const c = codigoAtual.codigo, link = new URL('login.html#codigo=' + c, location.href).href;
+    const texto = `Oi, equipe! A Central Digital UPED agora é só nossa.\n\nCrie seu acesso aqui: ${link}\n\nCódigo da equipe: ${mostrarCodigo(c)}\n\nNão passe para quem não é da UPED.`;
+    try { await navigator.clipboard.writeText(texto); msgAcesso('Convite copiado. É só colar no grupo da equipe.', 'ok'); }
+    catch (e) { mostrarAviso(texto); }
+  }
+
   async function carregarListaAcessos() {
     const el = document.getElementById('listaAcessos');
     try {
@@ -2770,7 +2832,7 @@
       el.innerHTML = itens.map(p => {
         const ativo = p.ativo !== false, nome = String(p.nome || p.email || 'Sem nome').trim() || 'Sem nome';
         const mods = modulosDoUsuario({ ...p, ativo: true }).map(m => NOME_CURTO[m] || MODULOS[m].nome);
-        const resumo = p.papel === 'admin' ? 'Acesso total' : !mods.length ? 'Sem acesso' : mods.length < 3 ? mods.join(' e ') : mods.length + ' módulos';
+        const resumo = p.papel === 'admin' ? 'Acesso total' : !mods.length ? 'Só leitura' : mods.length < 3 ? mods.join(' e ') : mods.length + ' módulos';
         const partes = nome.trim().split(/\s+/), iniciais = (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
         return `
           <div class="destaque-admin-row pessoa ${ativo ? '' : 'linha-oculta'}" data-busca="${esc(p.email || '')}" ${p.email ? '' : 'data-falta="1"'}>
@@ -2845,6 +2907,6 @@
   })();
 </script>
 <script src="js/lista.js?v=fefe8545"></script>
-<script src="js/resposta.js?v=3ae70e86"></script>
+<script src="js/resposta.js?v=df5ca75a"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Entrar — Central Digital UPED</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9b16e05f">
+<link rel="stylesheet" href="css/style.css?v=8f9884db">
 <link rel="stylesheet" href="css/movimento.css?v=37c9afd4">
 <script src="js/inicio.js?v=882ea4aa"></script>
 </head>
@@ -17,15 +17,31 @@
   <div class="auth-box">
     <img class="auth-logo" src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro">
     <h2>Central Digital UPED</h2>
+    <div class="auth-modos" role="group" aria-label="Como entrar">
+      <button type="button" id="modoEntrar" aria-pressed="true" onclick="trocarModo('entrar')">Já tenho acesso</button>
+      <button type="button" id="modoCriar" aria-pressed="false" onclick="trocarModo('criar')">Primeiro acesso</button>
+    </div>
     <p id="erro" class="auth-error" role="alert"></p>
-    <label for="email">E-mail</label>
-    <input type="email" id="email" autocomplete="username" autocapitalize="none" placeholder="seu.email@uped.org.br">
-    <label for="senha">Senha</label>
-    <input type="password" id="senha" autocomplete="current-password" placeholder="••••••••">
-    <button id="btnEntrar" onclick="entrar()">Entrar</button>
-    <p style="text-align:center;margin-top:14px;"><a href="#" onclick="pedirSenha(); return false;" style="color:var(--navy);font-size:15px;font-weight:700;">Primeiro acesso ou esqueci a senha</a></p>
+    <form id="formEntrada" novalidate>
+      <div id="campoNome" hidden>
+        <label for="nome">Nome e sobrenome</label>
+        <input type="text" id="nome" autocomplete="name" maxlength="120">
+      </div>
+      <label for="email">E-mail</label>
+      <input type="email" id="email" autocomplete="username" autocapitalize="none" maxlength="150" placeholder="seu.email@exemplo.com">
+      <label for="senha" id="rotuloSenha">Senha</label>
+      <input type="password" id="senha" autocomplete="current-password" placeholder="••••••••">
+      <div id="campoCodigo" hidden>
+        <label for="codigo">Código da equipe</label>
+        <input type="text" id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX">
+        <p class="doc-meta auth-nota">Peça à Direção. Você usa só esta vez.</p>
+      </div>
+      <label class="check-linha auth-manter"><input type="checkbox" id="manter"><span>Continuar conectado<small>Só no seu celular ou computador</small></span></label>
+      <button type="submit" id="btnEntrar">Entrar</button>
+    </form>
+    <p id="linhaSenha" class="auth-link"><a href="#" onclick="pedirSenha(); return false;">Esqueci a senha</a></p>
     <p id="aviso" class="admin-msg ok" style="text-align:center;"></p>
-    <p class="login-inicio"><a class="btn-linha btn-inicio" href="index.html"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>Início</a></p>
+    <p class="auth-link auth-cert"><a href="certificados.html">Buscar meu certificado de curso</a></p>
   </div>
   </div></main>
 <footer class="rodape">
@@ -46,7 +62,7 @@
 <script src="js/vendor/firebase-auth-compat.js?v=7a96bf1b"></script>
 <script src="js/vendor/firebase-firestore-compat.js?v=42e0ab0a"></script>
 <script src="js/firebase-config.js?v=c62caf6a"></script>
-<script src="js/auth.js?v=44f5335d"></script>
+<script src="js/auth.js?v=7a87dd62"></script>
 <script>
   const ERROS = {
     'auth/network-request-failed': 'Sem internet. Confira a conexão e tente de novo.',
@@ -56,22 +72,75 @@
     'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/invalid-login-credentials': 'E-mail ou senha incorretos.',
     'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'E-mail ou senha incorretos.',
   };
-  let entrando = false;
-  async function entrar() {
-    const email = document.getElementById('email').value.trim(), senha = document.getElementById('senha').value;
-    const erro = document.getElementById('erro');
+  const ERROS_CRIAR = {
+    ...ERROS,
+    'permission-denied': 'O código não confere. Peça o código atual à Direção.',
+    'auth/email-already-in-use': 'Este e-mail já tem acesso. Use "Já tenho acesso" ou troque a senha.',
+    'auth/weak-password': 'Crie uma senha com pelo menos 8 caracteres.',
+  };
+  const el = id => document.getElementById(id);
+  const BLOQUEADO = 'Este acesso está bloqueado. Fale com a Direção.';
+  let entrando = false, criando = false;
+  const limparCodigo = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+
+  function trocarModo(modo) {
     if (entrando) return;
-    erro.textContent = '';
-    if (!email || !senha) { erro.textContent = 'Digite o e-mail e a senha.'; document.getElementById(email ? 'senha' : 'email').focus(); return; }
+    criando = modo === 'criar';
+    el('modoEntrar').setAttribute('aria-pressed', !criando);
+    el('modoCriar').setAttribute('aria-pressed', criando);
+    el('campoNome').hidden = el('campoCodigo').hidden = !criando;
+    el('linhaSenha').hidden = criando;
+    el('rotuloSenha').textContent = criando ? 'Crie uma senha' : 'Senha';
+    el('senha').autocomplete = criando ? 'new-password' : 'current-password';
+    el('senha').placeholder = criando ? 'Pelo menos 8 caracteres' : '••••••••';
+    el('btnEntrar').textContent = criando ? 'Criar meu acesso' : 'Entrar';
+    el('erro').textContent = el('aviso').textContent = '';
+  }
+
+  // Confere o que falta e devolve o texto do erro, já com o cursor no campo certo.
+  function faltaPreencher(d) {
+    const falta = (id, texto) => { el(id).focus(); return texto; };
+    if (criando && !/\S+\s+\S+/.test(d.nome)) return falta('nome', 'Escreva seu nome e sobrenome.');
+    if (!d.email) return falta('email', 'Digite o e-mail.');
+    if (!d.senha) return falta('senha', 'Digite a senha.');
+    if (criando && d.senha.length < 8) return falta('senha', ERROS_CRIAR['auth/weak-password']);
+    if (criando && d.codigo.length !== 8) return falta('codigo', 'O código da equipe tem 8 letras e números.');
+    return '';
+  }
+
+  async function entrar() {
+    if (entrando) return;
+    const d = {
+      nome: el('nome').value.trim().replace(/\s+/g, ' '), email: el('email').value.trim().toLowerCase(),
+      senha: el('senha').value, codigo: limparCodigo(el('codigo').value),
+    };
+    el('aviso').textContent = '';
+    el('erro').textContent = faltaPreencher(d);
+    if (el('erro').textContent) return;
     entrando = true;
+    let cadastro;
     try {
-      await esperar(document.getElementById('btnEntrar'), 'Entrando…', () => login(email, senha));
+      await esperar(el('btnEntrar'), criando ? 'Criando…' : 'Entrando…', async () => {
+        if (criando) { cadastro = await criarAcesso(d); return; }
+        const { user } = await login(d.email, d.senha);
+        const doc = await db.collection('usuarios').doc(user.uid).get();
+        cadastro = doc.exists ? doc.data() : null;
+      });
     } catch (e) {
       entrando = false;
-      erro.textContent = ERROS[e.code] || 'Não foi possível entrar agora. Tente de novo.';
+      el('erro').textContent = (criando ? ERROS_CRIAR : ERROS)[e.code] || 'Não foi possível entrar agora. Tente de novo.';
       console.error(e);
       return;
     }
+    if (!cadastro || cadastro.ativo === false) {
+      await logout().catch(e => console.error('Sair:', e));
+      entrando = false;
+      if (cadastro) { el('erro').textContent = BLOQUEADO; return; }
+      trocarModo('criar');
+      el('erro').textContent = 'Falta o código da equipe. Complete seu cadastro.';
+      return;
+    }
+    marcarAparelho(true, el('manter').checked);
     // Deu certo: mostra na hora e já vai abrindo a página.
     const caixa = document.querySelector('.auth-box');
     caixa.innerHTML = `<div class="entrou" role="status"><h2>Tudo certo!</h2><p><span class="carregando">Abrindo a página inicial…</span></p></div>`;
@@ -99,8 +168,24 @@
     }
     aviso.textContent = 'Se o e-mail estiver cadastrado, o link chega em instantes. Olhe o spam.';
   }
-  document.getElementById('senha').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+  el('formEntrada').addEventListener('submit', e => { e.preventDefault(); entrar(); });
+  el('codigo').addEventListener('input', () => { const c = limparCodigo(el('codigo').value); el('codigo').value = c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c; });
+  // No celular, que é da pessoa, já vem marcado. No computador, que costuma ser do setor, não.
+  el('manter').checked = matchMedia('(pointer: coarse) and (max-width: 640px)').matches;
+
+  // O convite traz o código no endereço: login.html#codigo=XXXXXXXX
+  const doConvite = limparCodigo((/codigo=([^&]+)/.exec(location.hash) || [])[1] || '');
+  if (doConvite) { trocarModo('criar'); el('codigo').value = doConvite; el('codigo').dispatchEvent(new Event('input')); }
+
+  // Quem já entrou vai direto para a página inicial.
+  getUsuarioAtual().then(async u => {
+    if (!u || u.falhou || entrando) return;
+    if (!u.semCadastro && u.ativo !== false) { marcarAparelho(true); location.replace('index.html'); return; }
+    await logout();
+    if (u.semCadastro) trocarModo('criar');
+    el('erro').textContent = u.semCadastro ? 'Falta o código da equipe. Complete seu cadastro.' : BLOQUEADO;
+  }).catch(e => console.error('Sessão:', e));
 </script>
-<script src="js/resposta.js?v=3ae70e86"></script>
+<script src="js/resposta.js?v=df5ca75a"></script>
 </body>
 </html>

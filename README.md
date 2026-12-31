@@ -18,12 +18,17 @@ editáveis de verdade.
 No Console do Firebase, vá em **Firestore Database → Regras** e cole o conteúdo
 de `firestore.rules` deste projeto. Clique em **Publicar**.
 
-> A leitura de `cardapio`, `destaque`, `comunicados`, `aniversariantes`, `pops`,
-> `documentos`, `educacao`, `alertas` e `indicadores` é
-> pública de propósito — a Home não exige login, só as telas de edição exigem.
-> Se você editar as regras direto no Console (em vez de colar este arquivo),
-> confira se ficou `allow read: if true;` nessas coleções — do
-> contrário a Home trava em "Carregando…" pra sempre.
+> O portal é só da equipe: a leitura exige cadastro ativo (`membro()`, nas regras).
+> Sem login só abrem um curso pelo link, a inscrição, o check-in (quando ligado) e os certificados.
+> Cole sempre o arquivo inteiro, em vez de editar as regras direto no Console.
+
+### Código da equipe
+
+Em **Acessos**, o administrador cria o código e usa "Copiar convite". Cada pessoa entra em
+"Primeiro acesso" (`login.html`), põe nome, e-mail, senha e o código, e passa a ler o portal. Quem
+edita continua sendo só quem o administrador marcar. O código fica em `config/acesso`, que só o
+administrador lê; quem confere é a regra do banco. Ao bloquear alguém, troque também o código.
+As páginas fechadas têm `js/porteiro.js` no `<head>`; página nova da equipe precisa dessa linha.
 
 ## 3. Cadastrar quem acessa o painel
 
@@ -44,7 +49,7 @@ administradores veem):
   bloquear nem rebaixar a si mesmo, para o portal não ficar sem administrador.
 
 Os módulos controlam quem **edita** pelo painel. As páginas do portal continuam
-abertas para leitura. Cadastros antigos, feitos só com `papel`, seguem valendo como
+abertas para leitura a toda a equipe. Cadastros antigos, feitos só com `papel`, seguem valendo como
 antes até alguém editar a pessoa em Acessos.
 
 A lista de módulos fica em `js/auth.js` (`MODULOS`) e cada coleção tem a regra
@@ -73,7 +78,8 @@ alguns minutos o site fica disponível em `https://<seu-usuario>.github.io/<repo
 ## Estrutura de dados usada nesta fase
 
 ```
-usuarios/{uid}          → { nome, email, papel, modulos: [...], ativo, atualizadoEm, atualizadoPor }   (só admin escreve; cada pessoa lê o próprio)
+usuarios/{uid}          → { nome, email, papel, modulos: [...], ativo, atualizadoEm, atualizadoPor }   (admin escreve; cada pessoa lê o próprio e cria o próprio com o código da equipe)
+config/acesso           → { codigo, aberto, atualizadoEm, atualizadoPor }   (código da equipe; só admin)
 cardapio/atual           → { dias: { segunda: {almoco:[...], sobremesa, jantar:[...], sobremesaJantar}, ... }, semanaInicio, atualizadoPor }
 destaque/{id}            → { titulo, arquivoUrl, atualizadoEm, atualizadoPor }
 aniversariantes/{id}     → { nome, dia, mes, atualizadoPor }   (editável pelo RH/admin; só dia e mês, sem ano)
@@ -83,15 +89,15 @@ educacao/{id}            → { tipo (treinamento|material|certificado|link), tit
 alertas/{id}             → { titulo, corpo, nivel (informativo|atencao|urgente), ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; aparece em qualidade.html)
 alertas/metas-seguranca  → { ativo: false, metas: [{ texto, visivel }] }   (quadro Metas de segurança do paciente, em qualidade.html; editado no painel, js/metas.js)
 indicadores/{id}         → { nome, mes (AAAA-MM), valor, meta, unidade, sentido (maior|menor), observacao, ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; um lançamento por indicador/mês)
-notificacoes/{id}        → { tipo, dataEvento, setor, descricao, dano, contato, status (nova|analise|concluida), criadoEm }   (qualquer pessoa CRIA sem login; só Qualidade/Direção/admin leem, alteram e excluem)
-cursos/{id}              → { titulo, descricao, dataInicio, dataFim, cargaHoraria, horario, local, instrutor, vagas, inscricoesAbertas, checkinAberto, assinaturaImg (PNG em base64), assinaturaNome, assinaturaCargo, textoCertificado, ativo, atualizadoEm, atualizadoPor }   (escreve quem tem o módulo Cursos; leitura pública)
+notificacoes/{id}        → { tipo, dataEvento, setor, descricao, dano, contato, status (nova|analise|concluida), criadoEm }   (a equipe CRIA; só Qualidade/Direção/admin leem, alteram e excluem)
+cursos/{id}              → { titulo, descricao, dataInicio, dataFim, cargaHoraria, horario, local, instrutor, vagas, inscricoesAbertas, checkinAberto, assinaturaImg (PNG em base64), assinaturaNome, assinaturaCargo, textoCertificado, ativo, atualizadoEm, atualizadoPor }   (escreve quem tem o módulo Cursos; cada curso abre pelo link; a lista é da equipe)
 inscricoes/{cursoId}_{cpfHash} → { cursoId, nome, cpfHash, email, telefone, setor, cargo, criadoEm, presente, presenteEm, presentePor }   (criação pública enquanto as inscrições estiverem abertas; leitura de quem tem o módulo Cursos)
 checkins/{cursoId}_{cpfHash}   → { cursoId, nome, cpfHash, em }   (criação pública enquanto o check-in estiver aberto; leitura de quem tem o módulo Cursos)
 certificados/{cpfHash}   → { nome, itens: [ { codigo, cursoId, cursoTitulo, cargaHoraria, data } ] }   (get público pelo id; a coleção não pode ser listada)
 validacoes/{codigo}      → { nome, cursoId, cursoTitulo, cargaHoraria, dataConclusao, emitidoEm }   (get público, para validar o código impresso)
-boletins/{SE53_2026}     → { semana, destaques, publicado, atualizadoEm, atualizadoPor }   (módulo Boletim/admin; o público só lê se publicado; página boletim.html)
+boletins/{SE53_2026}     → { semana, destaques, publicado, atualizadoEm, atualizadoPor }   (módulo Boletim/admin; a equipe só lê se publicado; página boletim.html)
 contatos/{id}            → { grupo, nome, ramal, telefone, email, observacao, ativo, atualizadoEm, atualizadoPor }   (RH/Direção/admin; página contatos.html)
-ideias/{id}              → { titulo, descricao, setor, autor, contato, mostrarNome, status (nova|analise|aprovada|implantada|arquivada), criadoEm, resposta }   (qualquer pessoa CRIA sem login; só o módulo Banco de Ideias lê)
+ideias/{id}              → { titulo, descricao, setor, autor, contato, mostrarNome, status (nova|analise|aprovada|implantada|arquivada), criadoEm, resposta }   (a equipe CRIA; só o módulo Banco de Ideias lê)
 ideias_publicas/{id}     → { titulo, descricao, setor, autor, status, resposta, publicadaEm }   (cópia sem o contato; é o que aparece em ideias.html)
 documentos/{id}          → { titulo, categoria, referencia, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pela Direção/admin; página pública documentos.html)
 ```
@@ -112,9 +118,8 @@ documentos/{id}          → { titulo, categoria, referencia, descricao, arquivo
 
 ## Notificação de evento adverso
 
-A coleção `notificacoes` é a única em que qualquer pessoa pode **criar** um
-documento sem estar logada — é o que permite a notificação anônima pela página
-`qualidade.html`. As regras não deixam ninguém **ler**, alterar ou apagar sem o
+Na coleção `notificacoes`, qualquer pessoa da equipe pode **criar** um documento pela
+página `qualidade.html`. O login não é gravado, então a notificação pode ser anônima. As regras não deixam ninguém **ler**, alterar ou apagar sem o
 módulo Notificações, e limitam o tamanho e os campos do que
 entra. O formulário tem ainda um campo-armadilha invisível contra robôs.
 
@@ -242,7 +247,7 @@ está logado vê apenas o link Entrar.
 Os números entram sozinhos, do Sistema de Plantão (`uped-plantao`) e das planilhas
 (`uped-cenario-epi`). Quem tem o módulo Boletim na tela Acessos (a Direção já tem) abre o Boletim no painel
 (`boletim.html?editar=1`), escreve os Destaques da Semana e clica em "Publicar no
-site". O público só vê as semanas publicadas. Só aparecem semanas completas (7 dias,
+site". A equipe só vê as semanas publicadas. Só aparecem semanas completas (7 dias,
 diurno e noturno). Exige o bloco `boletins` do `firestore.rules` publicado no Firebase.
 As imagens ficam em `img/boletim/` e a parte de publicar em `js/boletim-publicacao.js`.
 
@@ -253,7 +258,7 @@ As imagens ficam em `img/boletim/` e a parte de publicar em `js/boletim-publicac
   Chart.js 4.4.0 e qrcode-generator 1.4.4. Para atualizar, troque o arquivo e o `?v=` nas páginas.
 - **Política de conteúdo**: a primeira linha do `<head>` de cada página diz de onde ela pode carregar coisas.
   Serviço ou imagem de outro site só funciona se o endereço entrar ali, em todas as páginas que o usam.
-- **Sessão**: termina depois de 2 horas sem uso (`js/auth.js`).
+- **Sessão**: termina depois de 2 horas sem uso (`js/auth.js`), a não ser que a pessoa marque "Continuar conectado" ao entrar.
 - **Código do certificado** é sorteado. Nunca gerar a partir do CPF: daria para descobrir o CPF pelo código.
 - **E-mail**: `apps-script/Code.gs` só aceita link do próprio portal. Mudou o arquivo, cole de novo no Apps
   Script (mantendo a CHAVE em uso) e publique uma nova versão.

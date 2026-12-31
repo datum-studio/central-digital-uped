@@ -7,7 +7,7 @@
 <title>Painel — Central Digital UPED</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=9b16e05f">
-<link rel="stylesheet" href="css/movimento.css?v=eec27e6d">
+<link rel="stylesheet" href="css/movimento.css?v=954a5e12">
 <script src="js/inicio.js?v=882ea4aa"></script>
 <link rel="stylesheet" href="css/lista.css?v=a7b7423f">
 </head>
@@ -27,7 +27,7 @@
   </header>
 
   <!-- Fica presa no topo: de qualquer ponto da área dá para voltar ao painel. -->
-  <nav id="trilhaPainel" class="trilha trilha-painel" aria-label="Você está em" hidden></nav>
+  <nav id="trilhaPainel" class="trilha trilha-painel" aria-label="Voltar" hidden></nav>
 
   <div class="admin-wrap">
 
@@ -593,28 +593,29 @@
         </div>
         <button class="btn-novo" onclick="novoItem('acesso')">+ Nova pessoa</button>
       </div>
-      <div id="formAcesso" class="form-bloco" hidden>
-        <h3 id="titulo-acesso">Nova pessoa</h3>
-      <p class="area-intro">A senha é criada pelo link que vai por e-mail.</p>
-      <label for="acessoNome">Nome</label>
-      <input type="text" id="acessoNome" maxlength="120" placeholder="Ex.: Maria Santos">
-      <label for="acessoEmail">E-mail</label>
-      <input type="email" id="acessoEmail" maxlength="150" placeholder="maria@exemplo.com">
-      <label for="acessoTipo">Tipo de acesso</label>
-      <select id="acessoTipo" onchange="atualizarTipoAcesso()">
-        <option value="equipe">Só o que eu marcar</option>
-        <option value="admin">Administrador (acesso total)</option>
-      </select>
-      <div id="acessoModulosBloco">
-        <label>Pode usar</label>
-        <div id="acessoModulos" class="curso-switches"></div>
-        <a href="#" onclick="marcarTodosModulos(); return false;" style="color:var(--navy);font-size:15px;font-weight:700;">Marcar todos</a>
-      </div>
-      <div class="form-botoes">
-        <button id="btnSalvarAcesso" onclick="salvarAcesso()">Cadastrar pessoa</button>
-        <button id="btnCancelarAcesso" class="btn-cancelar" onclick="cancelarForm('acesso')">Cancelar</button>
-      </div>
-      </div>
+      <dialog id="painelAcesso" class="folha folha-lateral" aria-labelledby="titulo-acesso">
+        <div class="folha-topo"><h2 id="titulo-acesso">Nova pessoa</h2><button type="button" class="mv-fechar" aria-label="Fechar" onclick="cancelarForm('acesso')"><i data-icone="fechar"></i></button></div>
+        <div class="folha-corpo">
+          <div id="formAcesso" class="form-bloco" hidden>
+            <label for="acessoNome">Nome</label>
+            <input type="text" id="acessoNome" maxlength="120" placeholder="Ex.: Maria Santos">
+            <label for="acessoEmail">E-mail</label>
+            <input type="email" id="acessoEmail" maxlength="150" placeholder="maria@exemplo.com">
+            <p class="doc-meta" id="acessoNotaSenha">A pessoa recebe um link para criar a senha.</p>
+            <label for="acessoTipo">Tipo de acesso</label>
+            <select id="acessoTipo" onchange="atualizarTipoAcesso()">
+              <option value="equipe">Só o que eu marcar</option>
+              <option value="admin">Administrador (acesso total)</option>
+            </select>
+            <div id="acessoModulosBloco">
+              <div class="modulos-topo"><b id="acessoModulosNome">Pode usar</b><button type="button" class="btn-toggle quieto" onclick="marcarTodosModulos()">Marcar todos</button></div>
+              <div id="acessoModulos" class="curso-switches" role="group" aria-labelledby="acessoModulosNome"></div>
+            </div>
+            <div id="acessoMais" class="form-mais"></div>
+          </div>
+        </div>
+        <div class="painel-pe"><p id="msgAcessoPainel" class="admin-msg" role="status"></p><button type="button" id="btnSalvarAcesso" class="btn-reto largo" onclick="salvarAcesso()">Cadastrar pessoa</button></div>
+      </dialog>
       <p id="msgAcesso" class="admin-msg" role="status"></p>
       <div id="itens-acesso">
       <div id="listaAcessos" style="margin-top:10px;"><span class="carregando">Carregando…</span></div>
@@ -634,9 +635,10 @@
 <script src="js/comunicados.js?v=84963a6e"></script>
 <script src="js/ideias.js?v=4247298d"></script>
 <script src="js/icones.js?v=e6b40181"></script>
-<script src="js/movimento.js?v=82f00b2d"></script>
+<script src="js/movimento.js?v=bbc24d58"></script>
 <script src="js/cardapio.js?v=e69cb67c"></script>
 <script src="js/curso-etapas.js?v=fdfa7993"></script>
+<script src="js/listas.js?v=a61eb05c"></script>
 <script>
   const DIAS = [
     { key: 'segunda', label: 'Segunda' }, { key: 'terca', label: 'Terça' },
@@ -740,7 +742,7 @@
     antesDeSair(() => {
       history.pushState(novo, '', enderecoDe(novo));
       mostrarEstado(novo);
-      window.scrollTo(0, 0);
+      if (novo.form !== 'acesso') window.scrollTo(0, 0);
     });
   }
 
@@ -758,6 +760,7 @@
   function mostrarEstado(novo) {
     const antes = estado;
     let def = areasLiberadas.find(a => chaveArea(a) === novo.area && a.elId);
+    if (!def || novo.form !== 'acesso') painelAcesso.mostrar(false);
     if (!def) novo = {};
     estado = novo;
     AREAS.filter(a => a.elId).forEach(a => { document.getElementById(a.elId).style.display = a === def ? 'block' : 'none'; });
@@ -787,15 +790,12 @@
     el.hidden = !def;
     document.title = (def ? def.titulo + ' — ' : '') + 'Painel — Central Digital UPED';
     if (!def) return;
-    const grupo = MENU.flatMap(g => g.cards).find(c => c.areas.includes(estado.area));
-    const partes = ['<a href="admin.html" data-ir="">' + icone('voltar') + 'Painel</a>'];
-    if (grupo && grupo.areas.length > 1) partes.push(`<span>${grupo.nome}</span>`);
-    const fim = estado.form ? document.getElementById('titulo-' + estado.form).textContent
-      : estado.curso ? (cursosCache[estado.curso]?.titulo || 'Inscritos') : '';
-    partes.push(fim ? `<a href="${enderecoDe({ area: estado.area })}" data-ir="${estado.area}">${def.titulo}</a>` : `<b aria-current="page">${def.titulo}</b>`);
-    if (fim) partes.push(`<b aria-current="page">${esc(fim)}</b>`);
+    const dentro = estado.curso || (estado.form && estado.form !== 'acesso'); // o acesso abre por cima da lista
+    const partes = dentro
+      ? [`<a href="${enderecoDe({ area: estado.area })}" data-ir="${estado.area}">${icone('voltar')}Voltar para ${def.titulo}</a>`, '<a href="admin.html" data-ir="">Painel</a>']
+      : [`<a href="admin.html" data-ir="">${icone('voltar')}Voltar para o painel</a>`];
     const pagina = estado.curso ? 'curso.html?id=' + encodeURIComponent(estado.curso) : def.pagina;
-    el.innerHTML = '<div class="trilha-partes">' + partes.join('<span aria-hidden="true">›</span>') + '</div>'
+    el.innerHTML = '<div class="trilha-partes">' + partes.join('') + '</div>'
       + (pagina ? `<a class="trilha-ver" href="${esc(pagina)}">${pagina === 'index.html' ? 'Ver na Home' : 'Ver a página'}</a>` : '');
     el.querySelectorAll('[data-ir]').forEach(a => a.addEventListener('click', ev => {
       ev.preventDefault();
@@ -865,6 +865,8 @@
 
   // ---- Abrir e fechar o formulário de uma área ----
   function mostrarForm(chave, aberto) {
+    document.querySelectorAll('.form-mais:not(#acessoMais)').forEach(m => m.remove());
+    if (chave === 'acesso') { document.getElementById('formAcesso').hidden = false; painelAcesso.mostrar(aberto); return; } // a lista continua atrás
     document.getElementById(FORMS[chave].el).hidden = !aberto;
     document.getElementById('topo-' + chave).hidden = aberto;
     document.getElementById('itens-' + chave).hidden = aberto;
@@ -891,10 +893,11 @@
   // Depois de salvar ou cancelar: volta para a lista da área.
   function fecharForm(chave) {
     formSujo = false;
-    FORMS[chave].limpar();
+    if (chave === 'acesso') acessoEditandoId = null; // o painel limpa ao abrir de novo, não enquanto sai da tela
+    else FORMS[chave].limpar();
     if (!estado.form) return;
     mostrarEstado({ area: estado.area });
-    window.scrollTo(0, 0);
+    if (chave !== 'acesso') window.scrollTo(0, 0);
     history.back(); // tira do histórico a entrada do formulário
   }
 
@@ -943,10 +946,10 @@
               </p>
             </div>
             <div class="row-actions">
-            <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarAtivo('destaque', '${doc.id}', ${ativo}, carregarListaDestaques)">
+            <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="return alternarAtivo('destaque', '${doc.id}', ${ativo}, carregarListaDestaques)">
               ${ativo ? 'Ocultar' : 'Reativar'}
             </button>
-            <button class="btn-toggle excluir" onclick="excluirItem('destaque', '${doc.id}', ${jsArg(d.titulo || '')}, carregarListaDestaques)">
+            <button class="btn-toggle excluir" onclick="return excluirItem('destaque', '${doc.id}', ${jsArg(d.titulo || '')}, carregarListaDestaques)">
               Excluir
             </button>
             </div>
@@ -1067,10 +1070,10 @@
             </div>
             <div class="row-actions">
             <button class="btn-toggle editar" onclick="editarComunicado('${doc.id}')">Editar</button>
-            <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarAtivo('comunicados', '${doc.id}', ${ativo}, carregarListaComunicados)">
+            <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="return alternarAtivo('comunicados', '${doc.id}', ${ativo}, carregarListaComunicados)">
               ${ativo ? 'Ocultar' : 'Reativar'}
             </button>
-            <button class="btn-toggle excluir" onclick="excluirItem('comunicados', '${doc.id}', ${jsArg(d.titulo || '')}, carregarListaComunicados)">
+            <button class="btn-toggle excluir" onclick="return excluirItem('comunicados', '${doc.id}', ${jsArg(d.titulo || '')}, carregarListaComunicados)">
               Excluir
             </button>
             </div>
@@ -1155,7 +1158,7 @@
   }
 
   function excluirPop(id) {
-    excluirItem('pops', id, popsCache[id]?.titulo || '', () => {
+    return excluirItem('pops', id, popsCache[id]?.titulo || '', () => {
       if (popEditandoId === id) limparFormPop();
       carregarListaPops();
     });
@@ -1186,8 +1189,8 @@
             </div>
             <div class="row-actions">
               <button class="btn-toggle editar" onclick="editarPop('${d.id}')">Editar</button>
-              <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarAtivo('pops', '${d.id}', ${ativo}, carregarListaPops)">${ativo ? 'Ocultar' : 'Reativar'}</button>
-              <button class="btn-toggle excluir" onclick="excluirPop('${d.id}')">Excluir</button>
+              <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="return alternarAtivo('pops', '${d.id}', ${ativo}, carregarListaPops)">${ativo ? 'Ocultar' : 'Reativar'}</button>
+              <button class="btn-toggle excluir" onclick="return excluirPop('${d.id}')">Excluir</button>
             </div>
           </div>
         `;
@@ -1260,7 +1263,7 @@
   }
 
   function excluirDoc(id) {
-    excluirItem('documentos', id, docsCache[id]?.titulo || '', () => {
+    return excluirItem('documentos', id, docsCache[id]?.titulo || '', () => {
       if (docEditandoId === id) limparFormDoc();
       carregarListaDocs();
     });
@@ -1291,8 +1294,8 @@
             </div>
             <div class="row-actions">
               <button class="btn-toggle editar" onclick="editarDoc('${d.id}')">Editar</button>
-              <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarAtivo('documentos', '${d.id}', ${ativo}, carregarListaDocs)">${ativo ? 'Ocultar' : 'Reativar'}</button>
-              <button class="btn-toggle excluir" onclick="excluirDoc('${d.id}')">Excluir</button>
+              <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="return alternarAtivo('documentos', '${d.id}', ${ativo}, carregarListaDocs)">${ativo ? 'Ocultar' : 'Reativar'}</button>
+              <button class="btn-toggle excluir" onclick="return excluirDoc('${d.id}')">Excluir</button>
             </div>
           </div>
         `;
@@ -1414,7 +1417,7 @@
         </div>
         <div class="row-actions">
           <button class="btn-toggle editar" onclick="editarAniv('${a.id}')">Editar</button>
-          <button class="btn-toggle excluir" onclick="excluirAniv('${a.id}')">Excluir</button>
+          <button class="btn-toggle excluir" onclick="return excluirAniv('${a.id}')">Excluir</button>
         </div>
       </div>
     `).join('');
@@ -1582,7 +1585,7 @@
   }
 
   function excluirEdu(id) {
-    excluirItem('educacao', id, eduCache[id]?.titulo || '', () => {
+    return excluirItem('educacao', id, eduCache[id]?.titulo || '', () => {
       if (eduEditandoId === id) limparFormEdu();
       carregarListaEdu();
     });
@@ -1626,8 +1629,8 @@
           </div>
           <div class="row-actions">
             <button class="btn-toggle editar" onclick="editarEdu('${esc(d.id)}')">Editar</button>
-            <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarAtivo('educacao', '${esc(d.id)}', ${ativo}, carregarListaEdu)">${ativo ? 'Ocultar' : 'Reativar'}</button>
-            <button class="btn-toggle excluir" onclick="excluirEdu('${esc(d.id)}')">Excluir</button>
+            <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="return alternarAtivo('educacao', '${esc(d.id)}', ${ativo}, carregarListaEdu)">${ativo ? 'Ocultar' : 'Reativar'}</button>
+            <button class="btn-toggle excluir" onclick="return excluirEdu('${esc(d.id)}')">Excluir</button>
           </div>
         </div>
       `;
@@ -1691,7 +1694,7 @@
   }
 
   function excluirAlerta(id) {
-    excluirItem('alertas', id, alertasCache[id]?.titulo || '', () => {
+    return excluirItem('alertas', id, alertasCache[id]?.titulo || '', () => {
       if (alertaEditandoId === id) limparFormAlerta();
       carregarListaAlertas();
     });
@@ -1722,8 +1725,8 @@
             </div>
             <div class="row-actions">
               <button class="btn-toggle editar" onclick="editarAlerta('${esc(d.id)}')">Editar</button>
-              <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarAtivo('alertas', '${esc(d.id)}', ${ativo}, carregarListaAlertas)">${ativo ? 'Ocultar' : 'Reativar'}</button>
-              <button class="btn-toggle excluir" onclick="excluirAlerta('${esc(d.id)}')">Excluir</button>
+              <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="return alternarAtivo('alertas', '${esc(d.id)}', ${ativo}, carregarListaAlertas)">${ativo ? 'Ocultar' : 'Reativar'}</button>
+              <button class="btn-toggle excluir" onclick="return excluirAlerta('${esc(d.id)}')">Excluir</button>
             </div>
           </div>
         `;
@@ -1813,7 +1816,7 @@
 
   function excluirInd(id) {
     const d = indCache[id];
-    excluirItem('indicadores', id, d ? `${d.nome} (${mesBr(d.mes)})` : '', () => {
+    return excluirItem('indicadores', id, d ? `${d.nome} (${mesBr(d.mes)})` : '', () => {
       if (indEditandoId === id) limparFormInd();
       carregarListaInd();
     });
@@ -1844,8 +1847,8 @@
             </div>
             <div class="row-actions">
               <button class="btn-toggle editar" onclick="editarInd('${esc(d.id)}')">Editar</button>
-              <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarAtivo('indicadores', '${esc(d.id)}', ${ativo}, carregarListaInd)">${ativo ? 'Ocultar' : 'Reativar'}</button>
-              <button class="btn-toggle excluir" onclick="excluirInd('${esc(d.id)}')">Excluir</button>
+              <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="return alternarAtivo('indicadores', '${esc(d.id)}', ${ativo}, carregarListaInd)">${ativo ? 'Ocultar' : 'Reativar'}</button>
+              <button class="btn-toggle excluir" onclick="return excluirInd('${esc(d.id)}')">Excluir</button>
             </div>
           </div>
         `;
@@ -1899,11 +1902,10 @@
           <p class="doc-meta">Grau de dano: ${esc(n.dano || 'não informado')}</p>
           <p class="doc-meta">Identificação: ${n.contato ? esc(n.contato) : 'anônima'}</p>
           <p class="doc-meta">Recebida em ${esc(enviada)}</p>
-          <div class="row-actions">
-            ${status !== 'analise' ? `<button class="btn-toggle editar" onclick="mudarStatusNotif('${esc(n.id)}','analise')">Marcar em análise</button>` : ''}
-            ${status !== 'concluida' ? `<button class="btn-toggle reativar" onclick="mudarStatusNotif('${esc(n.id)}','concluida')">Marcar concluída</button>` : ''}
-            ${status !== 'nova' ? `<button class="btn-toggle ocultar" onclick="mudarStatusNotif('${esc(n.id)}','nova')">Voltar para nova</button>` : ''}
-            <button class="btn-toggle excluir" onclick="excluirNotif('${esc(n.id)}')">Excluir</button>
+          <div class="situacao" role="group" aria-label="Situação">${Object.entries(STATUS_NOTIF).map(([st, nome]) =>
+            `<button type="button" class="btn-toggle" aria-pressed="${st === status}" ${st === status ? 'disabled' : ''} onclick="mudarStatusNotif('${esc(n.id)}','${st}')">${esc(nome)}</button>`).join('')}</div>
+          <div class="form-mais">
+            <button class="btn-toggle quieto excluir" onclick="excluirNotif('${esc(n.id)}')">Excluir</button>
           </div>
         </details>
       `;
@@ -2132,17 +2134,9 @@
     return location.href.replace(/admin\.html.*$/, '') + 'curso.html?id=' + encodeURIComponent(id);
   }
 
-  function copiarLink(id, btn) {
-    const url = linkInscricao(id);
-    const ok = () => {
-      btn.textContent = 'Link copiado!';
-      setTimeout(() => { btn.textContent = 'Copiar link de inscrição'; }, 2500);
-    };
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(ok).catch(() => prompt('Copie o link de inscrição:', url));
-    } else {
-      prompt('Copie o link de inscrição:', url);
-    }
+  async function copiarLink(id) {
+    if (await copiarTexto(linkInscricao(id))) avisar({ titulo: 'Link copiado', texto: cursosCache[id]?.titulo || '' });
+    else mostrarAviso('Não foi possível copiar. O link é: ' + linkInscricao(id));
   }
 
   async function carregarListaCursos() {
@@ -2159,26 +2153,23 @@
       el.innerHTML = itens.map(d => {
         const id = esc(d.id), oculto = d.ativo === false;
         return `
-        <div class="curso-linha ${oculto ? 'linha-oculta' : ''}">
-          <p class="doc-title">${esc(d.titulo)}</p>
-          <p class="doc-meta">
-            ${dataBr(d.dataInicio)}${d.dataFim ? ' a ' + dataBr(d.dataFim) : ''}${d.cargaHoraria ? ' · ' + esc(d.cargaHoraria) : ''}
-            <span class="status-pill ${d.inscricoesAbertas ? 'status-visivel' : 'status-neutro'}">${d.inscricoesAbertas ? 'Inscrições abertas' : 'Inscrições fechadas'}</span>
-            ${d.checkinAberto ? '<span class="status-pill notif-pill-analise">Check-in pelo celular ligado</span>' : ''}
-            ${d.assinatura1 && d.assinatura1.img ? '' : '<span class="status-pill status-oculto">Falta a assinatura</span>'}
-            ${oculto ? '<span class="status-pill status-oculto">Oculto</span>' : ''}
-          </p>
+        <div class="destaque-admin-row ${oculto ? 'linha-oculta' : ''}">
+          <div>
+            <p class="doc-title" style="margin:0;">${esc(d.titulo)}</p>
+            <p class="doc-meta" style="margin:0;">
+              ${dataBr(d.dataInicio)}${d.dataFim ? ' a ' + dataBr(d.dataFim) : ''}${d.cargaHoraria ? ' · ' + esc(d.cargaHoraria) : ''}
+              ${d.inscricoesAbertas ? '<span class="status-pill status-visivel">Inscrições abertas</span>' : ''}
+              ${d.assinatura1 && d.assinatura1.img ? '' : '<span class="status-pill status-oculto">Falta a assinatura</span>'}
+              ${oculto ? '<span class="status-pill status-oculto">Oculto</span>' : ''}
+            </p>
+          </div>
           <div class="row-actions">
             <button class="btn-toggle principal" onclick="abrirInscritos('${id}')">Abrir curso</button>
-            <button class="btn-toggle editar" onclick="copiarLink('${id}', this)">Copiar link de inscrição</button>
+            <button class="btn-toggle" onclick="copiarLink('${id}')">Copiar link de inscrição</button>
             <button class="btn-toggle editar" onclick="editarCurso('${id}')">Editar</button>
+            <button class="btn-toggle ${oculto ? 'reativar' : 'ocultar'}" onclick="alternarAtivo('cursos', '${id}', ${!oculto}, carregarListaCursos)">${oculto ? 'Mostrar no site' : 'Ocultar do site'}</button>
+            <button class="btn-toggle excluir" onclick="excluirCurso('${id}')">Excluir</button>
           </div>
-          <details class="mais-acoes"><summary>Mais opções</summary>
-            <div class="row-actions">
-              <button class="btn-toggle ${oculto ? 'reativar' : 'ocultar'}" onclick="alternarAtivo('cursos', '${id}', ${!oculto}, carregarListaCursos)">${oculto ? 'Mostrar no site' : 'Ocultar do site'}</button>
-              <button class="btn-toggle excluir" onclick="excluirCurso('${id}')">Excluir</button>
-            </div>
-          </details>
         </div>`;
       }).join('');
     } catch (e) {
@@ -2399,8 +2390,8 @@
                      <button class="btn-cancelar" onclick="salvarIdeia('${id}', false)">Tirar da página</button>`
                   : `<button onclick="salvarIdeia('${id}', true)">Publicar na página</button>
                      <button class="btn-cancelar" onclick="salvarIdeia('${id}', false)">Salvar sem publicar</button>`}
-            <button class="btn-toggle excluir" onclick="excluirIdeia('${id}')">Excluir</button>
           </div>
+          <div class="form-mais"><button class="btn-toggle quieto excluir" onclick="excluirIdeia('${id}')">Excluir</button></div>
         </details>`;
     }).join('');
   }
@@ -2513,8 +2504,8 @@
             </div>
             <div class="row-actions">
               <button class="btn-toggle editar" onclick="editarContato('${id}')">Editar</button>
-              <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarAtivo('contatos', '${id}', ${ativo}, carregarListaContatos)">${ativo ? 'Ocultar' : 'Reativar'}</button>
-              <button class="btn-toggle excluir" onclick="excluirItem('contatos', '${id}', contatosCache['${id}'].nome, carregarListaContatos)">Excluir</button>
+              <button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="return alternarAtivo('contatos', '${id}', ${ativo}, carregarListaContatos)">${ativo ? 'Ocultar' : 'Reativar'}</button>
+              <button class="btn-toggle excluir" onclick="return excluirItem('contatos', '${id}', contatosCache['${id}'].nome, carregarListaContatos)">Excluir</button>
             </div>
           </div>`;
       }).join('');
@@ -2529,7 +2520,7 @@
   let acessoEditandoId = null;
 
   function msgAcesso(texto, tipo) {
-    const msg = document.getElementById('msgAcesso');
+    const msg = document.getElementById(painelAcesso.aberto ? 'msgAcessoPainel' : 'msgAcesso');
     msg.textContent = texto;
     msg.className = 'admin-msg' + (tipo ? ' ' + tipo : '');
   }
@@ -2566,6 +2557,9 @@
     tipo.disabled = false;
     desenharModulos([]);
     atualizarTipoAcesso();
+    document.getElementById('acessoMais').innerHTML = '';
+    document.getElementById('acessoNotaSenha').hidden = false;
+    document.getElementById('msgAcessoPainel').textContent = '';
     document.getElementById('titulo-acesso').textContent = 'Nova pessoa';
     document.getElementById('btnSalvarAcesso').textContent = 'Cadastrar pessoa';
     msgAcesso('');
@@ -2585,7 +2579,12 @@
     tipo.disabled = id === usuario.uid; // ninguém tira o próprio acesso de administrador
     desenharModulos(p.papel === 'admin' ? [] : modulosDoUsuario({ ...p, ativo: true }));
     atualizarTipoAcesso();
-    document.getElementById('titulo-acesso').textContent = 'Editar acesso';
+    document.getElementById('titulo-acesso').textContent = p.nome || p.email || 'Sem nome';
+    document.getElementById('acessoNotaSenha').hidden = true;
+    const ativo = p.ativo !== false;
+    document.getElementById('acessoMais').innerHTML =
+      (p.email && ativo ? `<button type="button" class="btn-toggle quieto" onclick="reenviarLinkSenha('${esc(id)}')">Enviar link da senha</button>` : '')
+      + (id === usuario.uid ? '' : `<button type="button" class="btn-toggle quieto ${ativo ? 'excluir' : ''}" onclick="alternarBloqueio('${esc(id)}')">${ativo ? 'Bloquear acesso' : 'Desbloquear acesso'}</button>`);
     document.getElementById('btnSalvarAcesso').textContent = 'Salvar alterações';
     abrirForm('acesso');
   }
@@ -2660,7 +2659,7 @@
           msgAcesso(`${nome}: cadastro feito. O link da senha foi para ${email} e vale 1 hora. Pode cair no spam.`, 'ok');
         } catch (e) {
           console.error('Link de senha:', e);
-          msgAcesso(`${nome}: cadastro feito, mas o e-mail não saiu. Use "Enviar senha" na lista.`, 'err');
+          msgAcesso(`${nome}: cadastro feito, mas o e-mail não saiu. Abra a pessoa e use "Enviar link da senha".`, 'err');
         }
       }
       carregarListaAcessos();
@@ -2683,7 +2682,7 @@
         atualizadoEm: firebase.firestore.FieldValue.serverTimestamp(),
         atualizadoPor: usuario.nome || usuario.email,
       });
-      if (acessoEditandoId === id) limparFormAcesso();
+      if (acessoEditandoId === id) fecharForm('acesso');
       msgAcesso(bloquear ? 'Acesso bloqueado.' : 'Acesso liberado de novo.', 'ok');
       carregarListaAcessos();
     } catch (e) {
@@ -2700,7 +2699,6 @@
     } catch (e) {
       msgAcesso(erroAcesso(e), 'err');
     }
-    document.getElementById('msgAcesso').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   // Nomes curtos dos módulos, só para as etiquetas desta lista
@@ -2721,24 +2719,18 @@
       }).sort((a, b) => (a.ativo === false) - (b.ativo === false)
         || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
       el.innerHTML = itens.map(p => {
-        const ativo = p.ativo !== false;
-        const mods = modulosDoUsuario({ ...p, ativo: true });
-        const etiquetas = p.papel === 'admin' ? '<span class="tag tag-total">Acesso total</span>'
-          : mods.map(m => `<span class="tag">${esc(NOME_CURTO[m] || MODULOS[m].nome)}</span>`).join('') || '<span class="tag tag-falta">Sem acesso</span>';
-        const euMesmo = p.id === usuario.uid;
+        const ativo = p.ativo !== false, nome = p.nome || p.email || 'Sem nome';
+        const mods = modulosDoUsuario({ ...p, ativo: true }).map(m => NOME_CURTO[m] || MODULOS[m].nome);
+        const resumo = p.papel === 'admin' ? 'Acesso total' : !mods.length ? 'Sem acesso' : mods.length < 3 ? mods.join(' e ') : mods.length + ' módulos';
+        const partes = nome.trim().split(/\s+/), iniciais = (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
         return `
-          <div class="destaque-admin-row ${ativo ? '' : 'linha-oculta'}">
+          <div class="destaque-admin-row pessoa ${ativo ? '' : 'linha-oculta'}" data-busca="${esc(p.email || '')}" ${p.email ? '' : 'data-falta="1"'}>
+            <span class="iniciais ${p.papel === 'admin' ? 'total' : ''}" aria-hidden="true">${esc(iniciais)}</span>
             <div>
-              <p class="doc-title" style="margin:0;">${esc(p.nome || p.email || 'Sem nome')}${euMesmo ? ' (você)' : ''}
-                ${ativo ? '' : '<span class="status-pill status-oculto">Bloqueado</span>'}</p>
-              ${p.email ? `<p class="doc-meta" style="margin:0;">${esc(p.email)}</p>` : ''}
-              <div class="tags">${etiquetas}${p.email ? '' : '<span class="tag tag-falta">Falta o e-mail</span>'}</div>
+              <p class="doc-title" style="margin:0;">${esc(nome)}</p>
+              <p class="doc-meta" style="margin:0;">${esc(resumo)}${p.id === usuario.uid ? ' · você' : ''}${ativo ? '' : ' <span class="status-pill status-oculto">Bloqueado</span>'}</p>
             </div>
-            <div class="row-actions">
-              <button class="btn-toggle editar" onclick="editarAcesso('${esc(p.id)}')">Editar</button>
-              ${p.email && ativo ? `<button class="btn-toggle reativar" onclick="reenviarLinkSenha('${esc(p.id)}')">Enviar senha</button>` : ''}
-              ${euMesmo ? '' : `<button class="btn-toggle ${ativo ? 'ocultar' : 'reativar'}" onclick="alternarBloqueio('${esc(p.id)}')">${ativo ? 'Bloquear' : 'Desbloquear'}</button>`}
-            </div>
+            <div class="row-actions"><button class="btn-toggle editar" onclick="editarAcesso('${esc(p.id)}')">Editar</button></div>
           </div>`;
       }).join('');
     } catch (e) {

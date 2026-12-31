@@ -84,12 +84,16 @@ function montarBiblioteca({ colecao, vazio, complemento }) {
           ${link ? `<a class="btn-block" href="${esc(link)}" target="_blank" rel="noopener">Abrir documento</a>` : '<p class="doc-meta">Sem link disponível.</p>'}
         </div>`;
     }).join('');
-    return `<div class="pops-filtros"><button class="dia-tab" data-inicio>${icone('voltar')}Ver por quadros</button>${abas}</div>
+    return `<div class="pops-filtros"><button class="dia-tab" data-inicio>${icone('voltar')}Voltar para as categorias</button>${abas}</div>
       <p class="doc-meta contagem" role="status">${filtrados.length} de ${docs.length} documento(s)</p>`
       + (cards ? `<div class="pops-grid">${cards}</div>` : '<p class="doc-meta">Nada encontrado para essa busca. Tente outra palavra ou outra categoria.</p>');
   }
 
+  // A categoria aberta fica no histórico: o voltar do aparelho volta aos quadros, não sai da página.
   let emLista = false;
+  const doHistorico = () => { const h = history.state || {}; emLista = 'lista' in h; categoriaAtiva = h.lista || ''; };
+  doHistorico();
+  addEventListener('popstate', () => { doHistorico(); busca.value = ''; renderizar(); });
   function renderizar() {
     const termo = normalizar(busca.value.trim());
     if (docs.length === 0) { raiz.innerHTML = `<p class="doc-meta">${vazio}</p>`; return; }
@@ -100,8 +104,13 @@ function montarBiblioteca({ colecao, vazio, complemento }) {
     const b = e.target.closest('button');
     if (!b) return;
     if (!('inicio' in b.dataset) && !('cat' in b.dataset)) return; // três pontinhos
-    if ('inicio' in b.dataset) { emLista = false; categoriaAtiva = ''; busca.value = ''; }
-    else { emLista = true; categoriaAtiva = b.dataset.cat; }
+    if ('inicio' in b.dataset) {
+      if (emLista) return history.back();
+      categoriaAtiva = ''; busca.value = '';
+    } else {
+      history[emLista ? 'replaceState' : 'pushState']({ lista: b.dataset.cat }, '');
+      emLista = true; categoriaAtiva = b.dataset.cat;
+    }
     trocarCrescendo(b.closest('.cat'), () => {
       renderizar();
       if (raiz.getBoundingClientRect().top < 0) raiz.scrollIntoView();

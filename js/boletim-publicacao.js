@@ -22,6 +22,11 @@ const elB = id => document.getElementById(id);
 // Pede a sessão e as publicações já no começo, em paralelo com os números.
 const publicacaoPronta = (async () => {
   const querEditar = new URLSearchParams(location.search).get('editar') === '1';
+  if (querEditar) { // aberto pelo painel: volta para ele
+    const v = document.querySelector('.voltar-central');
+    v.href = 'admin.html'; v.lastChild.textContent = 'Voltar para o painel';
+    v.querySelector('svg').innerHTML = '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>';
+  }
   const u = await montarSessao(querEditar ? [] : [{ area: 'boletim', rotulo: 'Editar boletim', href: 'boletim.html?editar=1' }]);
   if (ehAdministrador(u)) { document.body.classList.add('pode-imprimir'); elB('btnImprimir').style.display = ''; }
   if (querEditar && !u) { location.replace('login.html'); return; }

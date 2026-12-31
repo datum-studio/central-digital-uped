@@ -282,11 +282,12 @@ function trocarCrescendo(cartao, trocar, acharNovo) {
   const botao = document.querySelector('.menu-botao');
   const veu = elem('<div class="mv-veu"></div>'); barra.append(veu);
   menu.prepend(elem(`<div class="menu-topo"><span>Áreas</span><button class="mv-fechar" aria-label="Fechar o menu">${icone('fechar')}</button></div>`));
+  menu.append(elem('<div class="menu-pe"><img src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro" width="150" height="83"><span>Developed by Datum Studio</span></div>')); // no celular, faz as vezes do rodapé
   const atualizarIcones = () => menu.querySelectorAll('a:not(.menu-inicio)').forEach(a => {
     const i = a.querySelector('.icone');
     if (lateral.matches && !i) a.prepend(elem(icone(ICONE_AREA[a.getAttribute('href')] || 'documento'))); else if (!lateral.matches && i) i.remove();
   });
-  let quemAbriu = null, aberto = false;
+  let quemAbriu = null, aberto = false, vigia = null;
   function abrirMenu(sim) {
     if (sim === aberto) return;
     aberto = sim;
@@ -296,6 +297,8 @@ function trocarCrescendo(cartao, trocar, acharNovo) {
     [...barra.firstElementChild.children].forEach(x => { if (x !== menu) x.inert = sim; });
     if (botao) { botao.setAttribute('aria-expanded', sim); trocarIcone(botao, sim ? 'fechar' : 'menu'); }
     document.body.style.overflow = sim ? 'hidden' : '';
+    // No Android, o botão voltar do aparelho fecha o menu em vez de sair da página
+    if (sim && window.CloseWatcher) { vigia = new CloseWatcher(); vigia.onclose = () => { vigia = null; abrirMenu(false); }; } else if (vigia) { vigia.destroy(); vigia = null; }
     if (sim) menu.querySelector('.mv-fechar').focus(); else if (quemAbriu) quemAbriu.focus({ preventScroll: true });
   }
   if (botao) botao.addEventListener('click', () => abrirMenu(true));
@@ -478,12 +481,6 @@ async function copiarTexto(texto) {
   let ultimo = null;
   document.addEventListener('click', e => { ultimo = e.target.closest('button') || ultimo; }, true);
   function arrumar(raiz) {
-    // Painel: Editar fica à vista; ocultar, excluir e afins vão para os três pontinhos
-    raiz.querySelectorAll('.destaque-admin-row>.row-actions:not([data-pronto])').forEach(r => {
-      r.dataset.pronto = 1;
-      const outros = [...r.querySelectorAll('.btn-toggle:is(.ocultar,.reativar,.excluir)')];
-      if (outros.length) r.append(tresPontinhos(outros));
-    });
     // Documentos: copiar o link ou compartilhar
     raiz.querySelectorAll('.pop-card:not([data-pronto])').forEach(c => {
       c.dataset.pronto = 1;
@@ -537,3 +534,11 @@ async function copiarTexto(texto) {
   });
   setTimeout(() => document.querySelectorAll('.abertura-mascote img,.convite img').forEach(m => ver.observe(m)), 1400);
 })();
+
+// ---- "Voltar para…": se a pessoa veio daquela página, volta a ela como estava (busca, aba e altura) ----
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-voltar]');
+  if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  let veio = ''; try { const r = new URL(document.referrer); if (r.origin === location.origin) veio = r.pathname; } catch (x) {}
+  if (history.length > 1 && veio === a.pathname) { e.preventDefault(); history.back(); }
+});

@@ -139,6 +139,14 @@ function confirmar(pergunta, botao = 'Confirmar') {
   });
 }
 
+// Recado que a pessoa precisa ler (um erro, por exemplo), no lugar do alert() do navegador.
+function mostrarAviso(texto) {
+  const c = elem(`<div><p>${escMov(texto)}</p><div class="folha-botoes uma"><button class="btn-reto" data-ok>Entendi</button></div></div>`);
+  const d = abrirFolha('Atenção', c);
+  c.querySelector('[data-ok]').onclick = () => d.fechar();
+  c.querySelector('[data-ok]').focus();
+}
+
 // ---- Fim de lista elástico: em qualquer lista com rolagem própria e a classe "elastico" ----
 (function () {
   document.querySelectorAll('.menu,.busca-resultado,.bday-list,.aniv-previa').forEach(el => el.classList.add('elastico'));
@@ -234,7 +242,7 @@ function expandirPara(cartao, url) {
   const bloco = cartao.querySelector('.hub-bloco') || cartao, r = bloco.getBoundingClientRect();
   const cor = getComputedStyle(cartao.matches('.agenda-linha') ? document.querySelector('.abertura') : bloco).backgroundColor;
   const fundo = elem('<div class="expande"></div>'); fundo.style.background = cor; document.body.append(fundo);
-  const op = { duration: 400, easing: 'cubic-bezier(.4,0,.15,1)', fill: 'forwards' };
+  const op = { duration: 300, easing: 'cubic-bezier(.3,0,.15,1)', fill: 'forwards' };
   fundo.animate([{ clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 20px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], op);
   const img = bloco.querySelector('img');
   let copia;
@@ -247,8 +255,8 @@ function expandirPara(cartao, url) {
     copia.animate([{ transform: `translate(${m.left}px,${m.top}px) scale(${m.height / alto})` }, { transform: `translate(${fim[0]}px,${fim[1]}px) scale(1)` }], op);
   }
   guardar('sessionStorage', 'cartao', Date.now());
-  setTimeout(() => { location.href = url; }, 390);
-  setTimeout(() => { fundo.remove(); if (copia) copia.remove(); }, 4000);
+  setTimeout(() => { location.href = url; if (window.abrindoPagina) window.abrindoPagina(); }, 140); // a página já vem vindo enquanto o cartão cresce
+  setTimeout(() => { fundo.remove(); if (copia) copia.remove(); }, 20000);
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('a.hub-card, a.roda-cartao, a.agenda-linha[href^="curso.html"]');

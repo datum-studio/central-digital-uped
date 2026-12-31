@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
 <title>Entrar — Central Digital UPED</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=87bd77f9">
-<link rel="stylesheet" href="css/movimento.css?v=a190f013">
+<link rel="stylesheet" href="css/movimento.css?v=ab231a42">
 <script src="js/inicio.js?v=882ea4aa"></script>
 </head>
 <body>
@@ -15,12 +16,12 @@
   <div class="auth-box">
     <img class="auth-logo" src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro">
     <h2>Central Digital UPED</h2>
-    <p id="erro" class="auth-error"></p>
+    <p id="erro" class="auth-error" role="alert"></p>
     <label for="email">E-mail</label>
-    <input type="email" id="email" placeholder="seu.email@uped.org.br">
+    <input type="email" id="email" autocomplete="username" autocapitalize="none" placeholder="seu.email@uped.org.br">
     <label for="senha">Senha</label>
-    <input type="password" id="senha" placeholder="••••••••">
-    <button onclick="entrar()">Entrar</button>
+    <input type="password" id="senha" autocomplete="current-password" placeholder="••••••••">
+    <button id="btnEntrar" onclick="entrar()">Entrar</button>
     <p style="text-align:center;margin-top:14px;"><a href="#" onclick="pedirSenha(); return false;" style="color:var(--navy);font-size:15px;font-weight:700;">Primeiro acesso ou esqueci a senha</a></p>
     <p id="aviso" class="admin-msg ok" style="text-align:center;"></p>
     <p class="login-inicio"><a class="btn-linha btn-inicio" href="index.html"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>Início</a></p>
@@ -38,32 +39,51 @@
   </div>
 </footer>
 <script src="js/icones.js?v=5ef99dbd"></script>
-<script src="js/movimento.js?v=901d9c07"></script>
+<script src="js/movimento.js?v=82f00b2d"></script>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js?v=c62caf6a"></script>
-<script src="js/auth.js?v=663fb991"></script>
+<script src="js/auth.js?v=1b6b6d79"></script>
 <script>
   // ?volta=curso.html?id=... : só aceita páginas do próprio portal.
   function destino() {
     const volta = new URLSearchParams(location.search).get('volta') || '';
     return /^[a-z-]+\.html(\?[^#]*)?$/.test(volta) ? volta : 'admin.html';
   }
+  const ERROS = {
+    'auth/network-request-failed': 'Sem internet. Confira a conexão e tente de novo.',
+    'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos ou troque a senha.',
+    'auth/user-disabled': 'Este acesso está bloqueado. Fale com a Direção.',
+    'auth/invalid-email': 'Confira o e-mail digitado.',
+    'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/invalid-login-credentials': 'E-mail ou senha incorretos.',
+    'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'E-mail ou senha incorretos.',
+  };
+  let entrando = false;
   async function entrar() {
-    const email = document.getElementById('email').value.trim();
-    const senha = document.getElementById('senha').value;
+    const email = document.getElementById('email').value.trim(), senha = document.getElementById('senha').value;
     const erro = document.getElementById('erro');
+    if (entrando) return;
     erro.textContent = '';
+    if (!email || !senha) { erro.textContent = 'Digite o e-mail e a senha.'; document.getElementById(email ? 'senha' : 'email').focus(); return; }
+    entrando = true;
     try {
-      await login(email, senha);
-      window.location.href = destino();
+      await esperar(document.getElementById('btnEntrar'), 'Entrando…', () => login(email, senha));
     } catch (e) {
-      erro.textContent = 'E-mail ou senha incorretos.';
+      entrando = false;
+      erro.textContent = ERROS[e.code] || 'Não foi possível entrar agora. Tente de novo.';
       console.error(e);
+      return;
     }
+    // Deu certo: mostra na hora e já vai abrindo a página.
+    const caixa = document.querySelector('.auth-box');
+    caixa.innerHTML = `<div class="entrou" role="status"><h2>Tudo certo!</h2><p><span class="carregando">${destino().startsWith('admin') ? 'Abrindo o painel…' : 'Voltando para a página…'}</span></p></div>`;
+    caixa.firstChild.prepend(desenhoOk());
+    guardar('sessionStorage', 'entrou', Date.now());
+    window.location.href = destino();
   }
+  addEventListener('pageshow', e => { if (e.persisted && entrando) location.reload(); });
   // Manda o link do Firebase para a pessoa criar ou trocar a própria senha.
   async function pedirSenha() {
     const email = document.getElementById('email').value.trim();
@@ -85,5 +105,6 @@
   }
   document.getElementById('senha').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
 </script>
+<script src="js/resposta.js?v=3ae70e86"></script>
 </body>
 </html>

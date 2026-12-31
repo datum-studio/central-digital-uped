@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
 <title>Qualidade e Segurança — Central Digital UPED</title>
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=87bd77f9">
-<link rel="stylesheet" href="css/movimento.css?v=a190f013">
+<link rel="stylesheet" href="css/movimento.css?v=ab231a42">
 <script src="js/inicio.js?v=882ea4aa"></script>
+<link rel="stylesheet" href="css/lista.css?v=a7b7423f">
 </head>
 <body>
 <header class="barra">
@@ -51,7 +53,7 @@
   <div id="alertasBloco"></div>
 
   <h2 class="secao">Indicadores de qualidade</h2>
-  <div id="indicadoresBloco"><p class="doc-meta" style="margin:0 4px;">Carregando…</p></div>
+  <div id="indicadoresBloco"><p class="doc-meta" style="margin:0 4px;"><span class="carregando">Carregando…</span></p></div>
 
   <h2 class="secao" id="notificar">Notificar um evento</h2>
   <div class="duas-colunas">
@@ -131,14 +133,14 @@
 </footer>
 
 <script src="js/icones.js?v=5ef99dbd"></script>
-<script src="js/movimento.js?v=901d9c07"></script>
+<script src="js/movimento.js?v=82f00b2d"></script>
 <script src="js/topo.js?v=f951ac74"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js?v=c62caf6a"></script>
-<script src="js/auth.js?v=663fb991"></script>
-<script src="js/sessao.js?v=a4d52e1d"></script>
+<script src="js/auth.js?v=1b6b6d79"></script>
+<script src="js/sessao.js?v=a9050448"></script>
 <script>
   const NIVEIS_TXT = { informativo: 'Informativo', atencao: 'Atenção', urgente: 'Urgente' };
 
@@ -268,5 +270,7 @@
   }
   montarSessao([{ area: 'qualidade', rotulo: 'Editar alertas e indicadores' }, { area: 'notificacoes', rotulo: 'Notificações recebidas' }]);
 </script>
+<script src="js/lista.js?v=fefe8545"></script>
+<script src="js/resposta.js?v=3ae70e86"></script>
 </body>
 </html>

@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
 <title>Painel — Central Digital UPED</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=87bd77f9">
-<link rel="stylesheet" href="css/movimento.css?v=a190f013">
+<link rel="stylesheet" href="css/movimento.css?v=ab231a42">
 <script src="js/inicio.js?v=882ea4aa"></script>
+<link rel="stylesheet" href="css/lista.css?v=a7b7423f">
 </head>
 <body>
   <header class="painel-topo">
@@ -15,7 +17,7 @@
       <img class="painel-logo" src="img/visual/logo.svg" alt="UPED">
       <div>
         <h1>Painel</h1>
-        <p id="usuarioInfo">Carregando…</p>
+        <p id="usuarioInfo"></p>
       </div>
     </div>
     <div class="painel-topo-acoes">
@@ -29,6 +31,7 @@
 
   <div class="admin-wrap">
 
+    <div id="abrindoPainel" class="abrindo-painel" role="status"><img src="img/visual/pingo.webp" alt=""><span class="carregando">Abrindo o painel…</span></div>
     <div id="semPermissao" class="admin-section" style="display:none;">
       <h3>Sem acesso liberado</h3>
       <p>Seu acesso ainda não foi liberado. Fale com quem administra o portal.</p>
@@ -68,7 +71,7 @@
       </div>
       <p id="msgDestaque" class="admin-msg" role="status"></p>
       <div id="itens-destaque">
-      <div id="listaDestaques">Carregando…</div>
+      <div id="listaDestaques"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -107,7 +110,7 @@
       </div>
       <p id="msgComunicado" class="admin-msg" role="status"></p>
       <div id="itens-comunicado">
-      <div id="listaComunicados">Carregando…</div>
+      <div id="listaComunicados"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -147,7 +150,7 @@
       </div>
       <p id="msgPop" class="admin-msg" role="status"></p>
       <div id="itens-pop">
-      <div id="listaPops">Carregando…</div>
+      <div id="listaPops"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -188,7 +191,7 @@
       </div>
       <p id="msgDoc" class="admin-msg" role="status"></p>
       <div id="itens-doc">
-      <div id="listaDocs">Carregando…</div>
+      <div id="listaDocs"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -229,8 +232,8 @@
       </div>
       <p id="msgAniv" class="admin-msg" role="status"></p>
       <div id="itens-aniv">
-      <select id="anivFiltroMes" onchange="renderizarListaAniv()"><option value="0">Todos os meses</option><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select>
-      <div id="listaAniv" style="margin-top:10px;">Carregando…</div>
+      <select id="anivFiltroMes" aria-label="Mostrar o mês" onchange="renderizarListaAniv()"><option value="0">Todos os meses</option><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select>
+      <div id="listaAniv" style="margin-top:10px;"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -278,14 +281,14 @@
       </div>
       <p id="msgEdu" class="admin-msg" role="status"></p>
       <div id="itens-edu">
-      <select id="eduFiltroTipo" onchange="renderizarListaEdu()">
+      <select id="eduFiltroTipo" aria-label="Mostrar o tipo" onchange="renderizarListaEdu()">
         <option value="">Todos os tipos</option>
         <option value="treinamento">Treinamentos</option>
         <option value="material">Materiais de apoio</option>
         <option value="certificado" id="eduFiltroCert" hidden>Certificados antigos</option>
         <option value="link">Cursos externos e links</option>
       </select>
-      <div id="listaEdu" style="margin-top:10px;">Carregando…</div>
+      <div id="listaEdu" style="margin-top:10px;"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -318,7 +321,7 @@
       </div>
       <p id="msgAlerta" class="admin-msg" role="status"></p>
       <div id="itens-alerta">
-      <div id="listaAlertas" style="margin-top:10px;">Carregando…</div>
+      <div id="listaAlertas" style="margin-top:10px;"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -376,7 +379,7 @@
       </div>
       <p id="msgInd" class="admin-msg" role="status"></p>
       <div id="itens-ind">
-      <div id="listaInd" style="margin-top:10px;">Carregando…</div>
+      <div id="listaInd" style="margin-top:10px;"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -384,13 +387,13 @@
     <div id="areaNotif" class="admin-section area-detalhe" style="display:none;">
       <h3>Notificações recebidas</h3>
       <p class="area-intro">Conteúdo sigiloso.</p>
-      <select id="notifFiltro" onchange="renderizarListaNotif()">
+      <select id="notifFiltro" aria-label="Mostrar as notificações" onchange="renderizarListaNotif()">
         <option value="">Todas</option>
         <option value="nova">Novas</option>
         <option value="analise">Em análise</option>
         <option value="concluida">Concluídas</option>
       </select>
-      <div id="listaNotif" style="margin-top:12px;">Carregando…</div>
+      <div id="listaNotif" style="margin-top:12px;"><span class="carregando">Carregando…</span></div>
     </div>
 
 
@@ -482,7 +485,7 @@
       </div>
       <p id="msgCurso" class="admin-msg" role="status"></p>
       <div id="itens-curso">
-        <div id="listaCursos" style="margin-top:10px;">Carregando…</div>
+        <div id="listaCursos" style="margin-top:10px;"><span class="carregando">Carregando…</span></div>
       </div>
       </div>
 
@@ -520,7 +523,7 @@
           <p id="msgInscManual" class="admin-msg"></p>
         </div>
         <p id="msgInscritos" class="admin-msg"></p>
-        <div id="listaInscritos" style="margin-top:12px;">Carregando…</div>
+        <div id="listaInscritos" style="margin-top:12px;"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -532,7 +535,7 @@
       </div></div>
       <select id="ideiaFiltro" aria-label="Filtrar ideias" onchange="renderizarListaIdeias()"></select>
       <p id="msgIdeia" class="admin-msg" role="status"></p>
-      <div id="listaIdeias">Carregando…</div>
+      <div id="listaIdeias"><span class="carregando">Carregando…</span></div>
     </div>
 
     <!-- ÁREA: Contatos -->
@@ -569,7 +572,7 @@
       </div>
       <p id="msgContato" class="admin-msg" role="status"></p>
       <div id="itens-contato">
-        <div id="listaContatos">Carregando…</div>
+        <div id="listaContatos"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -605,7 +608,7 @@
       </div>
       <p id="msgAcesso" class="admin-msg" role="status"></p>
       <div id="itens-acesso">
-      <div id="listaAcessos" style="margin-top:10px;">Carregando…</div>
+      <div id="listaAcessos" style="margin-top:10px;"><span class="carregando">Carregando…</span></div>
       </div>
     </div>
 
@@ -615,14 +618,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js?v=c62caf6a"></script>
-<script src="js/auth.js?v=663fb991"></script>
+<script src="js/auth.js?v=1b6b6d79"></script>
 <script src="js/cert.js?v=de52e7b1"></script>
 <script src="js/email-config.js?v=2e6b3cd2"></script>
 <script src="js/email.js?v=b685d108"></script>
 <script src="js/comunicados.js?v=f34443b6"></script>
 <script src="js/ideias.js?v=4247298d"></script>
 <script src="js/icones.js?v=5ef99dbd"></script>
-<script src="js/movimento.js?v=901d9c07"></script>
+<script src="js/movimento.js?v=82f00b2d"></script>
 <script>
   const DIAS = [
     { key: 'segunda', label: 'Segunda' }, { key: 'terca', label: 'Terça' },
@@ -694,9 +697,7 @@
   let areasLiberadas = [];
 
   function sair() {
-    if (!podeSairDoForm()) return;
-    formSujo = false;
-    logout().then(() => window.location.href = 'index.html');
+    return antesDeSair(() => logout().then(() => window.location.href = 'index.html'));
   }
 
   // ---- Navegação: painel -> área -> formulário ou inscritos ----
@@ -710,8 +711,11 @@
   });
   window.addEventListener('beforeunload', e => { if (formSujo) e.preventDefault(); });
 
-  function podeSairDoForm() {
-    return !formSujo || confirm('Sair sem salvar?');
+  // Roda "seguir" na hora ou, se há algo digitado, só depois de a pessoa confirmar.
+  async function antesDeSair(seguir) {
+    if (formSujo && !await confirmar('O que você digitou ainda não foi salvo.', 'Sair sem salvar')) return;
+    formSujo = false;
+    return seguir();
   }
 
   function enderecoDe(e) {
@@ -722,17 +726,19 @@
   }
 
   function ir(novo) {
-    if (!podeSairDoForm()) return false;
-    formSujo = false;
-    history.pushState(novo, '', enderecoDe(novo));
-    mostrarEstado(novo);
-    window.scrollTo(0, 0);
-    return true;
+    antesDeSair(() => {
+      history.pushState(novo, '', enderecoDe(novo));
+      mostrarEstado(novo);
+      window.scrollTo(0, 0);
+    });
   }
 
   window.addEventListener('popstate', e => {
-    if (!podeSairDoForm()) { history.pushState(estado, '', enderecoDe(estado)); return; }
-    formSujo = false;
+    if (formSujo) { // fica onde está, pergunta e só então volta
+      history.pushState(estado, '', enderecoDe(estado));
+      antesDeSair(() => history.back());
+      return;
+    }
     // Formulário não é reaberto pelo Voltar/Avançar: mostra a lista da área.
     const { area, curso } = e.state || {};
     mostrarEstado({ area, curso });
@@ -760,7 +766,7 @@
 
   function abrirArea(area) {
     const def = AREAS.find(a => chaveArea(a) === area);
-    if (def.href) { if (podeSairDoForm()) { formSujo = false; window.location.href = def.href; } return; }
+    if (def.href) { antesDeSair(() => { window.location.href = def.href; }); return; }
     ir({ area });
   }
 
@@ -865,9 +871,10 @@
   }
 
   function cancelarForm(chave) {
-    if (!podeSairDoForm()) return;
-    document.getElementById(FORMS[chave].el).parentElement.querySelectorAll('.admin-msg').forEach(m => { m.textContent = ''; });
-    fecharForm(chave);
+    antesDeSair(() => {
+      document.getElementById(FORMS[chave].el).parentElement.querySelectorAll('.admin-msg').forEach(m => { m.textContent = ''; });
+      fecharForm(chave);
+    });
   }
 
   // Depois de salvar ou cancelar: volta para a lista da área.
@@ -1395,7 +1402,7 @@
       if (anivEditandoId === id) limparFormAniv();
       carregarListaAniv();
     } catch (e) {
-      alert('Erro ao excluir: ' + e.message);
+      mostrarAviso('Erro ao excluir: ' + e.message);
     }
   }
 
@@ -1933,15 +1940,15 @@
       });
       carregarListaNotif();
     } catch (e) {
-      alert('Erro ao atualizar: ' + e.message);
+      mostrarAviso('Erro ao atualizar: ' + e.message);
     }
   }
 
   async function excluirNotif(id) {
     if (!await confirmar('Excluir esta notificação? Não dá para desfazer.', 'Excluir')) return;
-    db.collection('notificacoes').doc(id).delete()
+    return db.collection('notificacoes').doc(id).delete()
       .then(carregarListaNotif)
-      .catch(e => alert('Erro ao excluir: ' + e.message));
+      .catch(e => mostrarAviso('Erro ao excluir: ' + e.message));
   }
 
   // ---- Cursos e Certificados ----
@@ -2129,14 +2136,14 @@
     try {
       const emitidos = await db.collection('validacoes').where('cursoId', '==', id).limit(1).get();
       if (!emitidos.empty) {
-        alert('Este curso já tem certificados emitidos e não pode ser excluído. Use "Ocultar do site".');
+        mostrarAviso('Este curso já tem certificados emitidos e não pode ser excluído. Use "Ocultar do site".');
         return;
       }
     } catch (e) {
-      alert('Não foi possível conferir se há certificados emitidos: ' + e.message);
+      mostrarAviso('Não foi possível conferir se há certificados emitidos: ' + e.message);
       return;
     }
-    excluirItem('cursos', id, cursosCache[id]?.titulo || '', () => {
+    return excluirItem('cursos', id, cursosCache[id]?.titulo || '', () => {
       if (cursoEditandoId === id) limparFormCurso();
       carregarListaCursos();
     });
@@ -2256,7 +2263,7 @@
 
   async function carregarInscritos() {
     const el = document.getElementById('listaInscritos');
-    el.innerHTML = '<p class="doc-meta">Carregando…</p>';
+    el.innerHTML = '<p class="doc-meta"><span class="carregando">Carregando…</span></p>';
     try {
       const [snapIns, snapChk] = await Promise.all([
         db.collection('inscricoes').where('cursoId', '==', cursoAbertoId).get(),
@@ -2295,7 +2302,7 @@
   function imprimirPresenca() {
     const c = cursosCache[cursoAbertoId] || {};
     const janela = window.open('', '_blank');
-    if (!janela) { alert('O navegador bloqueou a janela de impressão. Libere os pop-ups deste site e tente de novo.'); return; }
+    if (!janela) { mostrarAviso('O navegador bloqueou a janela de impressão. Libere os pop-ups deste site e tente de novo.'); return; }
     const linhas = inscritosLista.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.nome)}</td>
       <td>${esc([p.setor, p.cargo].filter(Boolean).join(' · '))}</td><td>${estaPresente(p) ? 'Presente' : ''}</td><td></td></tr>`).join('');
     const quando = [dataBr(c.dataInicio) + (c.dataFim ? ' a ' + dataBr(c.dataFim) : ''), c.horario, c.local, c.cargaHoraria,
@@ -2431,7 +2438,7 @@
       await db.collection('inscricoes').doc(idInscricao).update({ presente: !presente });
       carregarInscritos();
     } catch (e) {
-      alert('Erro ao atualizar presença: ' + e.message);
+      mostrarAviso('Erro ao atualizar presença: ' + e.message);
     }
   }
 
@@ -2492,6 +2499,8 @@
       msg.className = 'admin-msg err';
       return;
     }
+    const aviso = emailLigado() && p.email ? ' O aviso vai para o e-mail da pessoa.' : '';
+    if (!await confirmar(`Emitir o certificado de ${p.nome}?${aviso}`, 'Emitir')) return;
     try {
       await gravarCertificados([p]);
       msg.innerHTML = `Certificado de ${esc(p.nome)} emitido. Código ${esc(codigoCertificado(cursoAbertoId, cpfHash))}.`;
@@ -2625,7 +2634,7 @@
     const lote = db.batch();
     lote.delete(db.collection('ideias').doc(id));
     lote.delete(db.collection('ideias_publicas').doc(id));
-    try { await lote.commit(); carregarListaIdeias(); } catch (e) { alert('Erro ao excluir: ' + e.message); }
+    try { await lote.commit(); carregarListaIdeias(); } catch (e) { mostrarAviso('Erro ao excluir: ' + e.message); }
   }
 
   // ---- Contatos ----
@@ -2937,7 +2946,7 @@
       avisar({ titulo: estavaAtivo ? 'Ocultado do site' : 'Visível no site' });
       recarregar();
     } catch (e) {
-      alert('Erro ao atualizar: ' + e.message);
+      mostrarAviso('Erro ao atualizar: ' + e.message);
     }
   }
 
@@ -2950,14 +2959,20 @@
       avisar({ titulo: 'Excluído', texto: titulo });
       recarregar();
     } catch (e) {
-      alert('Erro ao excluir: ' + e.message);
+      mostrarAviso('Erro ao excluir: ' + e.message);
     }
   }
 
   (async () => {
     usuario = await getUsuarioAtual();
+    if (usuario && usuario.falhou) {
+      document.getElementById('abrindoPainel').innerHTML = '<p>Não deu para abrir o painel. Confira a internet.</p><button type="button" class="btn-reto" onclick="location.reload()">Tentar de novo</button>';
+      return;
+    }
     if (!usuario) { window.location.replace('login.html?volta=' + encodeURIComponent('admin.html' + location.search)); return; }
 
+    document.getElementById('abrindoPainel').hidden = true;
+    addEventListener('load', () => boasVindas(usuario)); if (document.readyState === 'complete') boasVindas(usuario);
     document.getElementById('usuarioInfo').textContent =
       `${usuario.nome || usuario.email}${ehAdministrador(usuario) ? ' · administrador' : ''}`;
 
@@ -2980,5 +2995,7 @@
     mostrarEstado(inicial);
   })();
 </script>
+<script src="js/lista.js?v=fefe8545"></script>
+<script src="js/resposta.js?v=3ae70e86"></script>
 </body>
 </html>

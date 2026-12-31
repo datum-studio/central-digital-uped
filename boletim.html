@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
 <title>Boletim Epidemiológico — Central Digital UPED</title>
 <link rel="icon" type="image/png" href="img/boletim/icone.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
@@ -930,6 +931,7 @@
     body:not(.pode-imprimir)::before{content:"A impressão do Boletim é feita pela Direção.";display:block;padding:40px;font-size:18px;color:#1B2153;}
   }
 </style>
+<link rel="stylesheet" href="css/lista.css?v=a7b7423f">
 </head>
 <body>
 
@@ -1200,9 +1202,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js?v=c62caf6a"></script>
-<script src="js/auth.js?v=663fb991"></script>
-<script src="js/sessao.js?v=a4d52e1d"></script>
-<script src="js/boletim-publicacao.js?v=a316485f"></script>
+<script src="js/auth.js?v=1b6b6d79"></script>
+<script src="js/sessao.js?v=a9050448"></script>
+<script src="js/boletim-publicacao.js?v=73160f71"></script>
 <script>
 /* =========================================================================
    CONFIGURAÇÃO DO FIREBASE
@@ -2319,5 +2321,6 @@ if(!firebaseConfigPlantao){
   document.head.appendChild(script1);
 }
 </script>
+<script src="js/lista.js?v=fefe8545"></script>
 </body>
 </html>

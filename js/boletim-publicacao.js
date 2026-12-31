@@ -81,10 +81,26 @@ function temTextoNaoSalvo() {
   return !!editorBoletim && elB('destaquesTexto').value !== destaquesSalvos;
 }
 
-function trocarSemana(semana) {
-  if (temTextoNaoSalvo() && !confirm('Os destaques desta semana ainda não foram salvos. Trocar de semana mesmo assim?')) {
-    elB('seSelector').value = elB('pubSemana').value = semanaAberta;
-    return;
+// Janela "Tem certeza?" no visual do portal (o Boletim não usa js/movimento.js). Visual em css/lista.css.
+function perguntar(pergunta, botao) {
+  return new Promise(resolver => {
+    const d = document.createElement('dialog');
+    d.className = 'pergunta';
+    d.setAttribute('aria-labelledby', 'perguntaTitulo');
+    d.innerHTML = '<h2 id="perguntaTitulo">Tem certeza?</h2><p></p><div><button type="button" data-nao>Cancelar</button><button type="button" data-sim></button></div>';
+    d.querySelector('p').textContent = pergunta;
+    d.querySelector('[data-sim]').textContent = botao;
+    const fechar = sim => { d.close(); d.remove(); resolver(sim); };
+    d.addEventListener('cancel', e => { e.preventDefault(); fechar(false); });
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-nao]')) fechar(false); else if (e.target.closest('[data-sim]')) fechar(true); });
+    document.body.append(d); d.showModal(); d.querySelector('[data-nao]').focus();
+  });
+}
+
+async function trocarSemana(semana) {
+  if (temTextoNaoSalvo()) {
+    elB('seSelector').value = elB('pubSemana').value = semanaAberta; // fica na semana até a pessoa responder
+    if (!await perguntar('Os destaques desta semana ainda não foram salvos.', 'Trocar sem salvar')) return;
   }
   avisoBoletim('');
   renderizarSemana(semana);
@@ -140,15 +156,15 @@ async function gravarBoletim(publicado, destaques, mensagem) {
   }
 }
 
-function salvarBoletim(publicar) {
+async function salvarBoletim(publicar) {
   const texto = elB('destaquesTexto').value;
-  if (publicar && !texto.trim() && !confirm('Os destaques da semana estão em branco. Publicar assim mesmo?')) return;
+  if (publicar && !texto.trim() && !await perguntar('Os destaques da semana estão em branco.', 'Publicar assim mesmo')) return;
   return gravarBoletim(publicar, texto, publicar
     ? `${semanaAberta} está no site.`
     : 'Rascunho salvo. O público ainda não vê esta semana.');
 }
 
-function tirarDoAr() {
-  if (!confirm(`Tirar a ${semanaAberta} do site? O texto continua guardado como rascunho.`)) return;
+async function tirarDoAr() {
+  if (!await perguntar(`A ${semanaAberta} sai do site. O texto continua guardado como rascunho.`, 'Tirar do ar')) return;
   return gravarBoletim(false, elB('destaquesTexto').value, `${semanaAberta} saiu do site e ficou como rascunho.`);
 }

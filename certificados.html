@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
 <title>Certificados — Central Digital UPED</title>
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=87bd77f9">
-<link rel="stylesheet" href="css/movimento.css?v=a190f013">
+<link rel="stylesheet" href="css/movimento.css?v=ab231a42">
 <script src="js/inicio.js?v=882ea4aa"></script>
 </head>
 <body>
@@ -88,15 +89,16 @@
 </footer>
 
 <script src="js/icones.js?v=5ef99dbd"></script>
-<script src="js/movimento.js?v=901d9c07"></script>
+<script src="js/movimento.js?v=82f00b2d"></script>
 <script src="js/topo.js?v=f951ac74"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js?v=c62caf6a"></script>
-<script src="js/auth.js?v=663fb991"></script>
-<script src="js/sessao.js?v=a4d52e1d"></script>
+<script src="js/auth.js?v=1b6b6d79"></script>
+<script src="js/sessao.js?v=a9050448"></script>
 <script src="js/cert.js?v=de52e7b1"></script>
+<script src="js/cert-externos.js?v=175b05b6"></script>
 <script>
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -108,42 +110,63 @@
   const campoCpf = document.getElementById('cpf');
   campoCpf.addEventListener('input', () => { campoCpf.value = formatarCpf(campoCpf.value); });
 
+  const linhaCert = (titulo, detalhe, href) => `
+    <div class="cert-item">
+      <div>
+        <p class="doc-title" style="margin:0;">${esc(titulo)}</p>
+        <p class="doc-meta" style="margin:0;">${detalhe.filter(Boolean).map(esc).join(' · ')}</p>
+      </div>
+      ${href ? `<a class="btn-toggle editar" href="${esc(href)}" target="_blank" rel="noopener">Abrir certificado</a>` : ''}
+    </div>`;
+
+  let buscaAtual = 0;
   async function buscar() {
     const msg = document.getElementById('msg');
     const res = document.getElementById('resultado');
+    const esta = ++buscaAtual;
     res.innerHTML = '';
     if (!cpfValido(campoCpf.value)) {
       msg.textContent = 'CPF inválido. Confira os números.';
       msg.className = 'admin-msg err';
       return;
     }
-    msg.textContent = 'Procurando…';
+    msg.textContent = '';
     msg.className = 'admin-msg';
+    // Os da Central aparecem logo; os do PIO e da Febris vêm do Google e chegam em seguida.
+    const deFora = certificadosExternos(campoCpf.value);
+    let quantos = 0, falhou = false;
     try {
       const doc = await db.collection('certificados').doc(cpfHash(campoCpf.value)).get();
+      if (esta !== buscaAtual) return;
       const itens = doc.exists ? (doc.data().itens || []) : [];
-      if (itens.length === 0) {
-        msg.textContent = 'Nenhum certificado para esse CPF. O da sua turma pode ainda não ter saído.';
-        msg.className = 'admin-msg err';
-        return;
+      quantos = itens.length;
+      if (quantos) {
+        res.innerHTML = `<p class="doc-meta" style="margin:16px 0 8px;">${esc(doc.data().nome || '')}</p>` +
+          [...itens].sort((a, b) => (b.data || '').localeCompare(a.data || ''))
+            .map(i => linhaCert(i.cursoTitulo, [i.cargaHoraria, dataBr(i.data), 'código ' + i.codigo], 'certificado.html?codigo=' + encodeURIComponent(i.codigo))).join('');
       }
-      msg.textContent = '';
-      const nome = doc.data().nome || '';
-      const ord = [...itens].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-      res.innerHTML = `<p class="doc-meta" style="margin:16px 0 8px;">${esc(nome)} · ${ord.length} certificado(s)</p>` +
-        ord.map(i => `
-          <div class="cert-item">
-            <div>
-              <p class="doc-title" style="margin:0;">${esc(i.cursoTitulo)}</p>
-              <p class="doc-meta" style="margin:0;">${esc(i.cargaHoraria || '')}${i.cargaHoraria && i.data ? ' · ' : ''}${dataBr(i.data)} · código ${esc(i.codigo)}</p>
-            </div>
-            <a class="btn-toggle editar" href="certificado.html?codigo=${encodeURIComponent(i.codigo)}" target="_blank" rel="noopener">Abrir certificado</a>
-          </div>`).join('');
     } catch (e) {
+      if (esta !== buscaAtual) return;
       console.error('Erro ao buscar certificados:', e);
-      msg.textContent = 'Não foi possível consultar agora (' + (e.code || e.message) + ').';
+      falhou = true;
+      msg.textContent = 'Não foi possível consultar os cursos da Central agora. Tente de novo.';
       msg.className = 'admin-msg err';
     }
+    res.insertAdjacentHTML('beforeend', '<p class="doc-meta" id="maisCursos" role="status" style="margin:12px 0 0;"><span class="carregando">Procurando em outros cursos…</span></p>');
+    deFora.then(lista => {
+      if (esta !== buscaAtual) return;
+      document.getElementById('maisCursos').remove();
+      const achados = lista.filter(x => x.codigo), avisos = lista.filter(x => x.aviso), falhas = lista.filter(x => x.falhou);
+      if (!quantos && achados.length) res.insertAdjacentHTML('beforeend', `<p class="doc-meta" style="margin:16px 0 8px;">${esc(achados[0].nome)}</p>`);
+      res.insertAdjacentHTML('beforeend',
+        achados.map(x => linhaCert(x.curso.nome, [x.curso.carga, x.curso.data, 'código ' + x.codigo], x.curso.site + '?c=' + encodeURIComponent(x.codigo))).join('')
+        + avisos.map(x => linhaCert(x.curso.nome, [x.aviso])).join('')
+        + falhas.map(x => `<p class="doc-meta" style="margin:10px 0 0;">Não deu para consultar ${esc(x.curso.nome)} agora. <a href="${esc(x.curso.site)}" target="_blank" rel="noopener">Ver no site do curso</a></p>`).join(''));
+      if (!quantos && !achados.length && !avisos.length && !falhas.length && !falhou) {
+        msg.textContent = 'Nenhum certificado para esse CPF. O da sua turma pode ainda não ter saído.';
+        msg.className = 'admin-msg err';
+      }
+    });
   }
 
   campoCpf.addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
@@ -165,18 +188,22 @@
     msg.className = 'admin-msg';
     try {
       const doc = await db.collection('validacoes').doc(codigo).get();
-      if (!doc.exists) {
-        msg.textContent = 'Nenhum certificado com esse código. Confira a digitação.';
-        msg.className = 'admin-msg err';
-        return;
+      let d = doc.exists ? doc.data() : null;
+      if (!d) {
+        const { achou, falhou } = await validarExterno(codigo);
+        if (!achou) {
+          msg.textContent = falhou ? 'Não foi possível conferir em todos os cursos agora. Tente de novo.' : 'Nenhum certificado com esse código. Confira a digitação.';
+          msg.className = 'admin-msg err';
+          return;
+        }
+        d = { nome: achou.nome, cursoTitulo: achou.evento, cargaHoraria: achou.cargaHoraria, quando: achou.data };
       }
-      const d = doc.data();
       msg.textContent = '';
       res.innerHTML = `
         <div class="cert-valido">
           <span class="status-pill status-visivel">Certificado autêntico</span>
           <p class="doc-title" style="margin:8px 0 2px;">${esc(d.nome)}</p>
-          <p class="doc-meta" style="margin:0;">${esc(d.cursoTitulo)}${d.cargaHoraria ? ' · ' + esc(d.cargaHoraria) : ''}${d.dataConclusao ? ' · ' + dataBr(d.dataConclusao) : ''}</p>
+          <p class="doc-meta" style="margin:0;">${esc(d.cursoTitulo)}${d.cargaHoraria ? ' · ' + esc(d.cargaHoraria) : ''}${d.dataConclusao ? ' · ' + dataBr(d.dataConclusao) : d.quando ? ' · ' + esc(d.quando) : ''}</p>
         </div>`;
     } catch (e) {
       console.error('Erro ao validar:', e);
@@ -186,5 +213,6 @@
   }
   montarSessao([{ area: 'cursos', rotulo: 'Editar cursos' }]);
 </script>
+<script src="js/resposta.js?v=3ae70e86"></script>
 </body>
 </html>

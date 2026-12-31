@@ -23,7 +23,7 @@ async function getUsuarioAtual() {
         }
       } catch (e) {
         console.error("Erro ao buscar papel do usuário:", e);
-        resolve({ uid: user.uid, email: user.email, nome: user.email, papel: null });
+        resolve({ uid: user.uid, email: user.email, nome: user.email, papel: null, falhou: true }); // sem resposta do servidor
       }
     });
   });

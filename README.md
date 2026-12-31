@@ -37,6 +37,9 @@ administradores veem):
   depois disso ela usa "Primeiro acesso ou esqueci a senha" na tela de login.
 - **Editar**: muda o nome, o tipo de acesso e os módulos.
 - **Bloquear**: tira o acesso na hora, sem apagar o cadastro.
+- **Excluir login**: tira o acesso e some da lista. O cadastro fica guardado, marcado como
+  `excluido`, para a mesma pessoa poder ser cadastrada de novo com o mesmo e-mail. Para
+  apagar também a conta, use Authentication, no Console do Firebase.
 - **Administrador**: usa todos os módulos e também cadastra pessoas. Ninguém consegue
   bloquear nem rebaixar a si mesmo, para o portal não ficar sem administrador.
 
@@ -78,6 +81,7 @@ comunicados/{id}         → { tipo (comunicado|aviso|reuniao|evento|campanha|cu
 pops/{id}                → { titulo, categoria, versao, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pelo NEP/admin; página pública pops.html)
 educacao/{id}            → { tipo (treinamento|material|certificado|link), titulo, data (AAAA-MM-DD), horario, local, publico, responsavel, descricao, arquivoUrl, ativo, atualizadoEm, atualizadoPor }   (editável pelo NEP/admin; página pública educacao.html)
 alertas/{id}             → { titulo, corpo, nivel (informativo|atencao|urgente), ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; aparece em qualidade.html)
+alertas/metas-seguranca  → { ativo: false, metas: [{ texto, visivel }] }   (quadro Metas de segurança do paciente, em qualidade.html; editado no painel, js/metas.js)
 indicadores/{id}         → { nome, mes (AAAA-MM), valor, meta, unidade, sentido (maior|menor), observacao, ativo, atualizadoEm, atualizadoPor }   (Qualidade/admin; um lançamento por indicador/mês)
 notificacoes/{id}        → { tipo, dataEvento, setor, descricao, dano, contato, status (nova|analise|concluida), criadoEm }   (qualquer pessoa CRIA sem login; só Qualidade/Direção/admin leem, alteram e excluem)
 cursos/{id}              → { titulo, descricao, dataInicio, dataFim, cargaHoraria, horario, local, instrutor, vagas, inscricoesAbertas, checkinAberto, assinaturaImg (PNG em base64), assinaturaNome, assinaturaCargo, textoCertificado, ativo, atualizadoEm, atualizadoPor }   (escreve quem tem o módulo Cursos; leitura pública)

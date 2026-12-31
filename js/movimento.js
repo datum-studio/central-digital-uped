@@ -84,20 +84,21 @@ const avisar = (function () {
   const abrir = sim => { aberta = sim; arrumar(); };
   return function (m) {
     if (!pilha) {
-      pilha = elem('<div class="avisos" role="status"></div>'); document.body.append(pilha);
+      pilha = elem('<div class="avisos" role="status" popover="manual"></div>'); document.body.append(pilha);
       pilha.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') abrir(true); });
       pilha.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') abrir(false); });
       pilha.addEventListener('focusin', () => abrir(true)); pilha.addEventListener('focusout', () => abrir(false));
       // No celular, o primeiro toque abre a pilha; o segundo segue o aviso.
       pilha.addEventListener('click', e => { if (!aberta && vivos().length > 1) { e.preventDefault(); abrir(true); setTimeout(() => abrir(false), 6000); } });
     }
+    if (pilha.showPopover) { if (pilha.matches(':popover-open')) pilha.hidePopover(); pilha.showPopover(); } // sempre por cima, até de janela aberta
     const a = elem(m.href ? `<a class="mv-aviso" href="${escMov(m.href)}"></a>` : '<div class="mv-aviso"></div>');
     a.append(m.icone ? elem(`<span class="disco">${icone(m.icone)}</span>`) : desenhoOk(), elem(`<span><b>${escMov(m.titulo)}</b>${m.texto ? `<small>${escMov(m.texto)}</small>` : ''}</span>`));
     a.style.transform = 'translateY(40px) scale(.96)'; a.style.opacity = 0;
     pilha.append(a); void a.offsetHeight;
     if (vivos().length > MAX) { const velho = vivos()[0]; velho.classList.add('saindo'); velho.style.opacity = 0; setTimeout(() => velho.remove(), 400); }
     arrumar();
-    setTimeout(() => sair(a), m.href ? 9000 : 5000);
+    setTimeout(() => sair(a), m.href ? 9000 : Math.max(5000, 90 * (m.titulo + (m.texto || '')).length));
   };
 })();
 
@@ -418,19 +419,22 @@ function trocarCrescendo(cartao, trocar, acharNovo) {
 
 // Arrastar que levanta: o item segue o dedo e a lista abre espaço
 function arrastarParaOrdenar(lista) {
-  let pego = null, yIni = 0, ordem = [], passo = 0, de = 0, para = 0, dy = 0;
+  let pego = null, yIni = 0, ordem = [], passo = 0, de = 0, para = 0, dy = 0, topo = 0, meios = [];
   lista.addEventListener('pointerdown', e => {
     const it = e.target.closest('.ordem-item');
-    if (!it || pego || (e.pointerType !== 'mouse' && !e.target.closest('.ordem-alca'))) return;
+    if (!it || pego || e.target.closest('textarea,.chave,.mais') || (e.pointerType !== 'mouse' && !e.target.closest('.ordem-alca'))) return;
     if (e.pointerType === 'mouse') e.preventDefault();
     lista.setPointerCapture(e.pointerId);
     pego = it; yIni = e.clientY; dy = 0; ordem = [...lista.children]; passo = it.offsetHeight + 8; de = para = ordem.indexOf(it);
+    topo = it.offsetTop; meios = ordem.map(el => el.offsetTop + el.offsetHeight / 2); // as linhas podem ter alturas diferentes
     it.classList.add('levantado');
   });
   lista.addEventListener('pointermove', e => {
     if (!pego) return;
     dy = e.clientY - yIni; pego.style.translate = `0 ${dy}px`;
-    para = Math.max(0, Math.min(ordem.length - 1, de + Math.round(dy / passo)));
+    const meio = meios[de] + dy; para = de;
+    while (para < ordem.length - 1 && dy > 0 && meio > meios[para + 1] - passo / 2) para++;
+    while (para > 0 && dy < 0 && meio < meios[para - 1] + passo / 2) para--;
     ordem.forEach((el, i) => { if (el !== pego) { const d = i > de && i <= para ? -passo : i < de && i >= para ? passo : 0; el.style.translate = d ? `0 ${d}px` : ''; } });
   });
   const largar = () => {
@@ -439,14 +443,14 @@ function arrastarParaOrdenar(lista) {
     const nova = ordem.filter(el => el !== item); nova.splice(para, 0, item);
     ordem.forEach(el => { el.style.transition = 'none'; el.style.translate = ''; });
     lista.append(...nova);
-    item.style.translate = `0 ${dy - (para - de) * passo}px`; void lista.offsetHeight; // continua onde estava na tela
+    item.style.translate = `0 ${topo + dy - item.offsetTop}px`; void lista.offsetHeight; // continua onde estava na tela
     ordem.forEach(el => { el.style.transition = ''; });
     item.classList.remove('levantado'); item.style.translate = '';
   };
   lista.addEventListener('pointerup', largar); lista.addEventListener('pointercancel', largar);
   lista.addEventListener('keydown', e => {
     const it = e.target.closest('.ordem-item'), sobe = e.key === 'ArrowUp';
-    if (!it || !(sobe || e.key === 'ArrowDown')) return;
+    if (!it || !e.target.closest('.ordem-alca') || !(sobe || e.key === 'ArrowDown')) return;
     e.preventDefault();
     const outro = sobe ? it.previousElementSibling : it.nextElementSibling;
     if (outro) { if (sobe) outro.before(it); else outro.after(it); e.target.focus(); }
@@ -502,11 +506,12 @@ async function copiarTexto(texto) {
       const alvo = m.target.nodeType === 1 ? m.target : m.target.parentElement;
       if (!alvo) return;
       if (m.type === 'childList' && m.addedNodes.length) arrumar(alvo);
-      const msg = m.type === 'childList' && alvo.closest('.admin-msg.ok');
+      const msg = m.type === 'childList' && alvo.closest('.admin-msg.ok:not(#aviso)'); // só este aviso aparece; o texto na página fica escondido (css)
       if (msg && msg.textContent && !vistos.has(msg)) {
         vistos.add(msg);
         pulsar(msg); if (ultimo && ultimo.offsetParent) pulsar(ultimo);
-        avisar({ titulo: 'Salvo', texto: msg.textContent });
+        const t = msg.textContent;
+        avisar(t.length > 44 ? { titulo: 'Pronto', texto: t } : { titulo: t });
       }
     });
   }).observe(document.body, { childList: true, subtree: true });

@@ -278,3 +278,16 @@ button.agenda-linha{width:100%;border:0;border-bottom:1px solid var(--linha);bac
 
 /* O toque responde na linha inteira. O nome nunca pode encolher ao toque: a área de clique (::after) encolheria junto e o clique se perderia. */
 .destaque-admin-row.abre{cursor:pointer;-webkit-tap-highlight-color:transparent;} .destaque-admin-row.abre:active,.destaque-admin-row.abrindo{background:#E1E6FB;}
+
+/* ---- Uma confirmação só: o aviso com o círculo. O texto verde na página fica só no login. ---- */
+.admin-msg.ok:not(#aviso){display:none;}
+.avisos[popover]{top:auto;right:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible;}
+/* O clique é da linha, não de uma área extra em volta do nome */
+.linha-abrir::after{pointer-events:none;} .destaque-admin-row.abre{user-select:none;-webkit-user-select:none;touch-action:manipulation;}
+
+/* ---- Metas de segurança no painel ---- */
+#listaDeMetas{margin-top:14px;} .meta-item{cursor:default;padding:4px 4px 4px 0;gap:8px;} .admin-section .meta-item textarea{flex:1;width:100%;min-width:0;min-height:46px;margin:0;padding:10px 8px;line-height:1.4;resize:none;overflow:hidden;border-color:transparent;background:none;user-select:text;-webkit-user-select:text;} .admin-section .meta-item textarea:hover{border-color:#C9CFF0;} .admin-section .meta-item textarea:focus{border-color:var(--navy);background:#fff;}
+.admin-section .meta-item .ordem-alca{flex:none;margin:0;padding:0;width:44px;height:48px;background:none;color:#7780A8;} .meta-oculta{background:#F3F4F9;} .admin-section .meta-oculta textarea{color:#5A6072;} .meta-item:has([aria-expanded=true]){z-index:3;} #metasPainel .form-botoes{margin-top:14px;}
+[hidden]#metasBloco{display:none;}
+.meta-item{gap:4px;} .admin-section .meta-item .ordem-alca{width:38px;}
+@media(max-width:640px){ .meta-item .chave{scale:.86;} #areaMetas{padding-inline:14px;} .meta-item{gap:0;} .admin-section .meta-item .ordem-alca{width:34px;} .meta-item .mais-botao{width:38px;} }

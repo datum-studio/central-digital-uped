@@ -168,7 +168,8 @@ instalada no computador de quem baixa.
 
 `certificado.html` gera o PDF em A4 paisagem com jsPDF, mostra a prévia na tela e
 oferece o download. O QR Code aponta para `certificados.html?v=CODIGO`, que abre a
-tela de validação já preenchida. Bibliotecas usadas, as mesmas do projeto antigo:
+tela de validação já preenchida. No celular a prévia é desenhada como imagem com o
+PDF.js 3.11.174 (`js/vendor/pdf.min.js`), porque o navegador não mostra PDF na página. Bibliotecas usadas, as mesmas do projeto antigo:
 jsPDF 2.5.2 e qrcode-generator 1.4.4, ambas por CDN.
 
 Cada curso tem duas assinaturas: a 1 (facilitador) e a 2 (direção, opcional). Com

@@ -236,7 +236,8 @@ function renderizarInscritos() {
       : aberta === 2
         ? (cert ? `<span class="status-pill status-visivel">Emitido</span><a class="btn-toggle editar" href="certificado.html?codigo=${encodeURIComponent(codigoDe(p))}" target="_blank" rel="noopener">Abrir</a>`
           : `<button type="button" class="btn-toggle editar" onclick="emitirUm('${h}')">Emitir</button>`)
-        : pres ? '<span class="status-pill status-visivel">Presente</span>' : '';
+        : (pres ? '<span class="status-pill status-visivel">Presente</span>' : '')
+          + `<button type="button" class="btn-toggle quieto excluir" onclick="excluirInscrito('${h}')" aria-label="Excluir ${esc(p.nome)} do curso">Excluir</button>`;
     return `<div class="inscrito">
         <div><p class="doc-title">${esc(p.nome)}</p>${detalhe ? `<p class="doc-meta">${detalhe}</p>` : ''}</div>
         <div class="row-actions">${acao}</div>
@@ -279,6 +280,69 @@ async function alternarPresenca(hashDoCpf) {
   } catch (e) {
     mostrarAviso('A presença não foi salva: ' + e.message);
   }
+}
+
+// Tira a pessoa do curso: inscrição, presença e certificado. Com isso o CPF pode se inscrever de novo.
+async function excluirInscrito(hashDoCpf) {
+  const p = inscritosLista.find(x => x.cpfHash === hashDoCpf), idCurso = cursoAbertoId;
+  if (!p) return;
+  const cert = temCertificado(p);
+  if (cert && !ehAdministrador(usuario)) return mostrarAviso(`${p.nome} já tem certificado deste curso. Só um administrador pode excluir.`);
+  const tambem = cert ? ' A presença e o certificado também são apagados, e o código do certificado deixa de valer.' : estaPresente(p) ? ' A presença também é apagada.' : '';
+  if (!await confirmar(`Excluir ${p.nome} deste curso?${tambem} Não dá para desfazer.`, 'Excluir')) return;
+  try {
+    if (cert) await apagarCertificado(idCurso, hashDoCpf);
+    const lote = db.batch();
+    if (p.idCheckin) lote.delete(db.collection('checkins').doc(p.idCheckin));
+    if (p.id) lote.delete(db.collection('inscricoes').doc(p.id));
+    await lote.commit();
+    avisar({ titulo: 'Excluído do curso', texto: p.nome });
+  } catch (e) {
+    mostrarAviso('Não foi possível excluir: ' + e.message);
+  }
+}
+
+// O registro em "certificados" guarda todos os cursos da pessoa: sai só o deste curso.
+function apagarCertificado(idCurso, hash) {
+  return db.runTransaction(async t => {
+    const ref = db.collection('certificados').doc(hash), doc = await t.get(ref);
+    const itens = doc.exists ? doc.data().itens || [] : [], ficam = itens.filter(i => i.cursoId !== idCurso);
+    const codigos = new Set([codigoAntigo(idCurso, hash), ...itens.filter(i => i.cursoId === idCurso).map(i => i.codigo)]);
+    codigos.forEach(c => { if (c) t.delete(db.collection('validacoes').doc(c)); });
+    if (!doc.exists || ficam.length === itens.length) return;
+    if (ficam.length) t.update(ref, { itens: ficam, cursos: firebase.firestore.FieldValue.arrayRemove(idCurso) });
+    else t.delete(ref);
+  });
+}
+
+// Apaga o curso e tudo o que é dele. O curso sai por último: se a internet cair no meio,
+// ele continua na lista e basta excluir de novo.
+async function apagarCursoInteiro(id) {
+  const doCurso = colecao => db.collection(colecao).where('cursoId', '==', id).get();
+  await db.collection('cursos').doc(id).update({ inscricoesAbertas: false, checkinAberto: false });
+  const [inscricoes, checkins, certificados] = await Promise.all([doCurso('inscricoes'), doCurso('checkins'),
+    db.collection('certificados').where('cursos', 'array-contains', id).get()]);
+  const pessoas = [...new Set([...inscricoes.docs, ...checkins.docs].map(d => d.data().cpfHash).concat(certificados.docs.map(d => d.id)))].filter(Boolean);
+  for (let i = 0; i < pessoas.length; i += 10) await Promise.all(pessoas.slice(i, i + 10).map(h => apagarCertificado(id, h)));
+  const refs = [...(await doCurso('validacoes')).docs, ...checkins.docs, ...inscricoes.docs].map(d => d.ref);
+  for (let i = 0; i < refs.length; i += 400) {
+    const lote = db.batch();
+    refs.slice(i, i + 400).forEach(r => lote.delete(r));
+    await lote.commit();
+  }
+  const fim = db.batch();
+  ['vagas', 'vagas_controle', 'cursos'].forEach(c => fim.delete(db.collection(c).doc(id)));
+  await fim.commit();
+}
+
+// O aviso "Novo curso" do UPED News. Quem cuida só dos cursos não pode apagar: devolve false.
+async function apagarAvisoDoCurso(id) {
+  try {
+    const avisos = (await db.collection('comunicados').where('tipo', '==', 'curso').get()).docs
+      .filter(d => String(d.data().link || '').split('id=')[1] === encodeURIComponent(id));
+    await Promise.all(avisos.map(d => d.ref.delete()));
+    return true;
+  } catch (e) { console.error('Aviso do curso:', e); return false; }
 }
 
 // Lista para imprimir, com espaço para assinar e linhas livres para quem chegar sem inscrição.

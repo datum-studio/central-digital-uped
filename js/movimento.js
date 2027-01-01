@@ -129,14 +129,20 @@ function abrirFolha(titulo, conteudo, aoFechar) {
 }
 
 // Pergunta antes de algo sem volta: if (!await confirmar('Excluir?', 'Excluir')) return;
-function confirmar(pergunta, botao = 'Confirmar') {
+// Com "digitar", o botão só libera depois que a pessoa escreve a palavra pedida.
+function confirmar(pergunta, botao = 'Confirmar', digitar = '') {
   return new Promise(resolver => {
     let sim = false;
-    const c = elem(`<div><p>${escMov(pergunta)}</p><div class="folha-botoes"><button class="btn-reto claro" data-nao>Cancelar</button><button class="btn-reto ${/^(Excluir|Bloquear)/.test(botao) ? 'perigo' : ''}" data-sim>${escMov(botao)}</button></div></div>`);
+    const c = elem(`<div><p>${escMov(pergunta)}</p>${digitar ? `<label class="folha-digitar">Para confirmar, escreva ${escMov(digitar)}<input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>` : ''}<div class="folha-botoes"><button class="btn-reto claro" data-nao>Cancelar</button><button class="btn-reto ${/^(Excluir|Bloquear)/.test(botao) ? 'perigo' : ''}" data-sim>${escMov(botao)}</button></div></div>`);
     const d = abrirFolha('Tem certeza?', c, () => resolver(sim));
     c.querySelector('[data-nao]').onclick = () => d.fechar();
     c.querySelector('[data-sim]').onclick = () => { sim = true; d.fechar(); };
-    c.querySelector('[data-nao]').focus();
+    const campo = c.querySelector('input'), botaoSim = c.querySelector('[data-sim]');
+    if (campo) {
+      botaoSim.disabled = true;
+      campo.oninput = () => { botaoSim.disabled = campo.value.trim().toUpperCase() !== digitar.toUpperCase(); };
+    }
+    (campo || c.querySelector('[data-nao]')).focus();
   });
 }
 

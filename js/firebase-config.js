@@ -1,5 +1,5 @@
 /*
-  Central Digital UPED — Configuração do Firebase
+  Portal UPED — Configuração do Firebase
   ------------------------------------------------
   1. Crie um projeto em https://console.firebase.google.com
   2. Ative: Authentication (método Email/Senha) e Firestore Database (modo produção)

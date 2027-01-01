@@ -383,7 +383,7 @@ function trocarCrescendo(cartao, trocar, acharNovo) {
 (function () {
   const turma = document.querySelector('.abertura-home .turma'), cards = [...document.querySelectorAll('a.hub-card')];
   if (!turma || !cards.length) return;
-  const roda = elem(`<div class="roda roda-turma" role="group" aria-label="Áreas da Central, com os mascotes">${cards.map(c => {
+  const roda = elem(`<div class="roda roda-turma" role="group" aria-label="Áreas do portal, com os mascotes">${cards.map(c => {
     const cor = [...c.querySelector('.hub-bloco').classList].find(k => k.startsWith('b-'));
     return `<a class="roda-cartao ${cor}" href="${c.getAttribute('href')}" ><span class="roda-figura"><img src="${c.querySelector('img').getAttribute('src')}" alt=""></span><b>${escMov(c.querySelector('h3').textContent)}</b></a>`;
   }).join('')}</div>`);

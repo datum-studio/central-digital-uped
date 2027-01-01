@@ -45,7 +45,7 @@
   // Na Home, um convite que some quando a pessoa fecha.
   const abertura = document.querySelector('.abertura-home');
   if (!abertura || guardar('localStorage', 'conviteApp')) return;
-  faixaApp = elem(`<section class="app-convite" aria-label="Instalar no celular"><img src="img/app/app-192.png" alt="" width="48" height="48"><p>Tenha a Central no seu celular</p><button type="button" class="btn-reto">Instalar</button><button type="button" class="mv-fechar" aria-label="Fechar">${icone('fechar')}</button></section>`);
+  faixaApp = elem(`<section class="app-convite" aria-label="Instalar no celular"><img src="img/app/app-192.png" alt="" width="48" height="48"><p>Tenha o Portal UPED no seu celular</p><button type="button" class="btn-reto">Instalar</button><button type="button" class="mv-fechar" aria-label="Fechar">${icone('fechar')}</button></section>`);
   document.querySelector('main').prepend(faixaApp);
   faixaApp.querySelector('.btn-reto').addEventListener('click', instalar);
   faixaApp.querySelector('.mv-fechar').addEventListener('click', tirarFaixa);

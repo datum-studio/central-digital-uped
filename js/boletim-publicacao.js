@@ -2,7 +2,7 @@
   Boletim Epidemiológico — destaques e publicação
   ------------------------------------------------
   Os números vêm sozinhos do Sistema de Plantão e das planilhas (ver boletim.html).
-  Aqui fica só o que quem cuida do Boletim escreve e decide, guardado na Central em
+  Aqui fica só o que quem cuida do Boletim escreve e decide, guardado no portal em
   boletins/{SE53_2026}: { semana, destaques, publicado, atualizadoEm, atualizadoPor }
 
   boletim.html           leitura: todo mundo, inclusive quem edita, vê só o que está publicado

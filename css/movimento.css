@@ -1,5 +1,5 @@
 /*
-  Central Digital UPED: movimentos e navegação no celular.
+  Portal UPED: movimentos e navegação no celular.
   Trabalha junto com js/movimento.js. Tudo que se move está atrás de html.mov.
   js/inicio.js só põe essa classe quando a pessoa não pediu "reduzir movimento"
   e o aparelho dá conta. Sem ela, as mesmas telas abrem e fecham sem animação.

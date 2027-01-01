@@ -5,14 +5,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
-<title>Certificados — Central Digital UPED</title>
+<title>Certificados — Portal UPED</title>
 <meta name="description" content="Busque o seu certificado ou confira um código.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="UPED">
 <meta property="og:title" content="Certificados UPED">
 <meta property="og:description" content="Busque o seu certificado ou confira um código.">
-<meta property="og:image" content="https://centraldigitaluped.datumstudio.com.br/img/visual/central-previa.jpg">
+<meta property="og:image" content="https://centraldigitaluped.datumstudio.com.br/img/visual/portal-previa.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,8 +20,8 @@
 <link rel="icon" type="image/svg+xml" href="img/visual/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=adedefbd">
-<link rel="stylesheet" href="css/movimento.css?v=a547a02b">
+<link rel="stylesheet" href="css/style.css?v=52ba06c2">
+<link rel="stylesheet" href="css/movimento.css?v=f5696117">
 <script src="js/porteiro.js?v=8cbdf296" data-aberta></script>
 <script src="js/inicio.js?v=88ae9546"></script>
 </head>
@@ -30,7 +30,7 @@
   <div class="barra-dentro">
     <a class="barra-logo" href="index.html"><img src="img/visual/logo.svg" alt="UPED, Unidade Pediátrica de Juazeiro: página inicial" width="126" height="70"></a>
     <button class="menu-botao" aria-expanded="false" aria-controls="menu"><i data-icone="menu"></i>Menu</button>
-    <nav class="menu" id="menu" aria-label="Áreas da Central">
+    <nav class="menu" id="menu" aria-label="Áreas do portal">
       <a class="menu-inicio" href="index.html"><i data-icone="casa"></i>Início</a>
       <a href="pops.html">Protocolos</a>
       <a href="documentos.html">Documentos</a>
@@ -102,16 +102,16 @@
 </footer>
 
 <script src="js/icones.js?v=e8be9c6a"></script>
-<script src="js/movimento.js?v=5cbe95fd"></script>
+<script src="js/movimento.js?v=cabc74b6"></script>
 <script src="js/topo.js?v=f951ac74"></script>
 <script src="js/vendor/firebase-app-compat.js?v=0c898ce8"></script>
 <script src="js/vendor/firebase-auth-compat.js?v=7a96bf1b"></script>
 <script src="js/vendor/firebase-firestore-compat.js?v=42e0ab0a"></script>
-<script src="js/firebase-config.js?v=c62caf6a"></script>
-<script src="js/auth.js?v=7a87dd62"></script>
+<script src="js/firebase-config.js?v=41660d84"></script>
+<script src="js/auth.js?v=ccaf0994"></script>
 <script src="js/sessao.js?v=28518903"></script>
 <script src="js/cert.js?v=3aa3932d"></script>
-<script src="js/cert-externos.js?v=e479f106"></script>
+<script src="js/cert-externos.js?v=f67c0b66"></script>
 <script>
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -145,7 +145,7 @@
     }
     msg.textContent = '';
     msg.className = 'admin-msg';
-    // Os da Central aparecem logo; os do PIO e da Febris vêm do Google e chegam em seguida.
+    // Os do portal aparecem logo; os do PIO e da Febris vêm do Google e chegam em seguida.
     const deFora = certificadosExternos(campoCpf.value);
     let quantos = 0, falhou = false;
     try {
@@ -162,7 +162,7 @@
       if (esta !== buscaAtual) return;
       console.error('Erro ao buscar certificados:', e);
       falhou = true;
-      msg.textContent = 'Não foi possível consultar os cursos da Central agora. Tente de novo.';
+      msg.textContent = 'Não foi possível consultar os cursos do portal agora. Tente de novo.';
       msg.className = 'admin-msg err';
     }
     res.insertAdjacentHTML('beforeend', '<p class="doc-meta" id="maisCursos" role="status" style="margin:12px 0 0;"><span class="carregando">Procurando em outros cursos…</span></p>');
@@ -227,6 +227,6 @@
   montarSessao([{ area: 'cursos', rotulo: 'Editar cursos' }]);
 </script>
 <script src="js/resposta.js?v=df5ca75a"></script>
-<script src="js/app.js?v=772fce94"></script>
+<script src="js/app.js?v=c66a6915"></script>
 </body>
 </html>

@@ -5,24 +5,24 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
-<title>Painel — Central Digital UPED</title>
-<meta name="description" content="Onde a equipe autorizada atualiza a Central.">
+<title>Painel — Portal UPED</title>
+<meta name="description" content="Onde a equipe autorizada atualiza o portal.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="UPED">
-<meta property="og:title" content="Painel da Central Digital UPED">
-<meta property="og:description" content="Onde a equipe autorizada atualiza a Central.">
-<meta property="og:image" content="https://centraldigitaluped.datumstudio.com.br/img/visual/central-previa.jpg">
+<meta property="og:title" content="Painel do Portal UPED">
+<meta property="og:description" content="Onde a equipe autorizada atualiza o portal.">
+<meta property="og:image" content="https://centraldigitaluped.datumstudio.com.br/img/visual/portal-previa.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="app.webmanifest?v=56874bf7">
+<link rel="manifest" href="app.webmanifest?v=216aecda">
 <link rel="apple-touch-icon" href="img/app/app-iphone-180.png">
-<meta name="apple-mobile-web-app-title" content="Central UPED">
+<meta name="apple-mobile-web-app-title" content="Portal UPED">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Londrina+Solid:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=adedefbd">
-<link rel="stylesheet" href="css/movimento.css?v=a547a02b">
+<link rel="stylesheet" href="css/style.css?v=52ba06c2">
+<link rel="stylesheet" href="css/movimento.css?v=f5696117">
 <script src="js/inicio.js?v=88ae9546"></script>
 <link rel="stylesheet" href="css/lista.css?v=8bbf111e">
 <link rel="stylesheet" href="css/curso.css?v=677db2ac">
@@ -658,15 +658,15 @@
 <script src="js/vendor/firebase-app-compat.js?v=0c898ce8"></script>
 <script src="js/vendor/firebase-auth-compat.js?v=7a96bf1b"></script>
 <script src="js/vendor/firebase-firestore-compat.js?v=42e0ab0a"></script>
-<script src="js/firebase-config.js?v=c62caf6a"></script>
-<script src="js/auth.js?v=7a87dd62"></script>
+<script src="js/firebase-config.js?v=41660d84"></script>
+<script src="js/auth.js?v=ccaf0994"></script>
 <script src="js/cert.js?v=3aa3932d"></script>
 <script src="js/email-config.js?v=2e6b3cd2"></script>
 <script src="js/email.js?v=b685d108"></script>
 <script src="js/comunicados.js?v=1b5a1c5f"></script>
 <script src="js/ideias.js?v=4247298d"></script>
 <script src="js/icones.js?v=e8be9c6a"></script>
-<script src="js/movimento.js?v=5cbe95fd"></script>
+<script src="js/movimento.js?v=cabc74b6"></script>
 <script src="js/cardapio.js?v=e69cb67c"></script>
 <script src="js/metas.js?v=247f9ec8"></script>
 <script src="js/vendor/qrcode.js?v=6e6189e2"></script>
@@ -823,7 +823,7 @@
     const el = document.getElementById('trilhaPainel');
     const def = AREAS.find(a => chaveArea(a) === estado.area);
     el.hidden = !def;
-    document.title = (def ? def.titulo + ' — ' : '') + 'Painel — Central Digital UPED';
+    document.title = (def ? def.titulo + ' — ' : '') + 'Painel — Portal UPED';
     if (!def) return;
     const dentro = estado.curso || (estado.form && estado.form !== 'acesso'); // o acesso abre por cima da lista
     const partes = dentro
@@ -2831,7 +2831,7 @@
 
   async function copiarConvite() {
     const c = codigoAtual.codigo, link = new URL('login.html#codigo=' + c, location.href).href;
-    const texto = `Oi, equipe! A Central Digital UPED agora é só nossa.\n\nCrie seu acesso aqui: ${link}\n\nCódigo da equipe: ${mostrarCodigo(c)}\n\nNão passe para quem não é da UPED.`;
+    const texto = `Oi, equipe! O Portal UPED agora é só nosso.\n\nCrie seu acesso aqui: ${link}\n\nCódigo da equipe: ${mostrarCodigo(c)}\n\nNão passe para quem não é da UPED.`;
     try { await navigator.clipboard.writeText(texto); msgAcesso('Convite copiado. É só colar no grupo da equipe.', 'ok'); }
     catch (e) { mostrarAviso(texto); }
   }
@@ -2925,6 +2925,6 @@
 </script>
 <script src="js/lista.js?v=fefe8545"></script>
 <script src="js/resposta.js?v=df5ca75a"></script>
-<script src="js/app.js?v=772fce94"></script>
+<script src="js/app.js?v=c66a6915"></script>
 </body>
 </html>

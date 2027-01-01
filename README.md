@@ -1,4 +1,4 @@
-# Central Digital UPED — Fase 1
+# Portal UPED — Fase 1
 
 Portal institucional colaborativo da UPED. Fase 1: estrutura principal, login por
 setor, cardápio da semana (Nutrição) e documento em destaque (Direção/NEP) já
@@ -66,7 +66,7 @@ usar qualquer servidor estático local (ex.: extensão "Live Server" do VS Code)
 ```bash
 git init
 git add .
-git commit -m "Central Digital UPED — Fase 1"
+git commit -m "Portal UPED — Fase 1"
 git branch -M main
 git remote add origin <URL_DO_SEU_REPOSITORIO>
 git push -u origin main
@@ -138,7 +138,7 @@ o certificado em `certificados.html`, informando o CPF. O check-in pelo celular 
 participante é uma opção, desligada de início (`checkinAberto`). As três etapas
 ficam em `js/curso-etapas.js`.
 
-PIO e Febris têm site próprio, mas o certificado abre na Central
+PIO e Febris têm site próprio, mas o certificado abre no portal
 (`certificado.html?curso=pio&c=CODIGO`): ver `js/cert-externos.js`.
 
 **O CPF não é gravado.** O navegador transforma o CPF num código de 32 caracteres
@@ -186,7 +186,7 @@ Direção Comunica, no painel — apagar o curso não apaga o aviso.
 
 ## E-mail de confirmação (Apps Script)
 
-A Central é um site estático: não tem servidor e, sozinha, não envia e-mail. O envio
+O portal é um site estático: não tem servidor e, sozinho, não envia e-mail. O envio
 é feito por um app da web do Apps Script, na conta Google da Datum Studio, igual ao
 sistema das capacitações. São duas mensagens: confirmação de inscrição e aviso de
 certificado disponível.
@@ -272,7 +272,7 @@ As imagens ficam em `img/boletim/` e a parte de publicar em `js/boletim-publicac
 - **Tempo**: o que se sobrepõe usa `--entra` e `--sai`. Animar só `transform` e `opacity`.
 - **Altura da tela** em `svh` ou `dvh`. **Datas** por extenso com `diaExtenso` (`js/comunicados.js`).
 - **Códigos**: classe `codigo` (zero cortado, fonte Inter em `css/codigo.woff2`, licença OFL).
-- **Página nova** leva as linhas `og:` no `<head>`. A capa é `img/visual/central-previa.jpg`.
+- **Página nova** leva as linhas `og:` no `<head>`. A capa é `img/visual/portal-previa.jpg`.
 
 ## Segurança
 

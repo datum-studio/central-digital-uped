@@ -1,5 +1,5 @@
 /**
- * Enviador de e-mails da Central Digital UPED.
+ * Enviador de e-mails do Portal UPED.
  *
  * Publique este script como app da web (Implantar > Nova implantação >
  * Tipo: app da Web > Executar como: eu > Quem pode acessar: qualquer pessoa).
@@ -22,7 +22,7 @@ var LIMITE_POR_PESSOA = 5;
 
 // Os botões do e-mail só abrem páginas do portal. Sem isto, um golpista poderia usar
 // o remetente da UPED para mandar link falso.
-var PORTAL = 'https://centraldigitaluped.datumstudio.com.br/';
+var ENDERECOS = ['https://centraldigitaluped.datumstudio.com.br/', 'https://portaluped.datumstudio.com.br/'];
 
 var UNIDADE = 'Unidade Pediátrica de Juazeiro — UPED';
 var AZUL = '#1B2A5C';
@@ -30,7 +30,7 @@ var TEAL = '#0FA3AE';
 
 function doGet() {
   return ContentService
-    .createTextOutput('Enviador da Central Digital UPED no ar.')
+    .createTextOutput('Enviador do Portal UPED no ar.')
     .setMimeType(ContentService.MimeType.TEXT);
 }
 
@@ -105,7 +105,7 @@ function chaveDaPessoa(email) {
 
 function limparLink(v) {
   var s = String(v == null ? '' : v);
-  return s.indexOf(PORTAL) === 0 && /^[^\s"'<>\\]+$/.test(s) && s.length < 400 ? s : '';
+  return ENDERECOS.some(function (e) { return s.indexOf(e) === 0; }) && /^[^\s"'<>\\]+$/.test(s) && s.length < 400 ? s : '';
 }
 
 function chaveDoDia() {
@@ -132,7 +132,7 @@ function moldura(titulo, miolo) {
     + '<div style="font-size:13px;opacity:.85;margin-top:2px;">' + UNIDADE + '</div></div>'
     + '<div style="padding:24px;color:#1B2A5C;font-size:15px;line-height:1.6;">' + miolo + '</div>'
     + '<div style="padding:16px 24px;background:#F8F9FC;color:#5B6786;font-size:12px;">'
-    + 'Mensagem automática da Central Digital UPED. Não responda este e-mail.</div>'
+    + 'Mensagem automática do Portal UPED. Não responda este e-mail.</div>'
     + '</div></div>';
 }
 
@@ -165,6 +165,6 @@ function corpoCertificado(nome, curso, link) {
     '<p>Olá, ' + (nome || 'tudo bem') + '!</p>'
     + '<p>Seu certificado de participação em <b>' + curso + '</b> já pode ser baixado.</p>'
     + botao(link, 'Baixar meu certificado')
-    + '<p style="font-size:13px;color:#5B6786;">Se o botão não abrir, entre na Central Digital, '
+    + '<p style="font-size:13px;color:#5B6786;">Se o botão não abrir, entre no Portal UPED, '
     + 'vá em Educação Permanente e clique em Emitir certificado, informando o seu CPF.</p>');
 }

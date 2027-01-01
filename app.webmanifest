@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Central Digital UPED",
-  "short_name": "Central UPED",
+  "name": "Portal UPED",
+  "short_name": "Portal UPED",
   "description": "Portal da equipe da Unidade Pediátrica de Juazeiro.",
   "lang": "pt-BR",
   "start_url": "/index.html",

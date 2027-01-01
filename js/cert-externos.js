@@ -2,7 +2,7 @@
   Certificados dos cursos feitos em sites próprios (PIO e Febris)
   ---------------------------------------------------------------
   Cada site guarda os inscritos na planilha dele e responde por um endereço do Google.
-  Aqui a Central só pergunta: nada é copiado para o Firebase. O PDF sai em certificado.html?curso=ID&c=CÓDIGO, igual ao do site
+  Aqui o portal só pergunta: nada é copiado para o Firebase. O PDF sai em certificado.html?curso=ID&c=CÓDIGO, igual ao do site
   do curso: a arte fica em js/cert-arte-ID.js e as assinaturas vêm na resposta, junto com o certificado.
 */
 const CURSOS_EXTERNOS = [

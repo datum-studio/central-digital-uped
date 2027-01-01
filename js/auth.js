@@ -1,5 +1,5 @@
 /*
-  Central Digital UPED — Autenticação e acessos
+  Portal UPED — Autenticação e acessos
   ---------------------------------------------
   Cada usuário autenticado tem um documento em /usuarios/{uid} com:
     { nome, email, papel, modulos: ["pops", "cursos", ...], ativo }
